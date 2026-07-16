@@ -35,24 +35,50 @@ app.get('/', (req, res) => {
 });
 
 app.get('/get-gestures', (req, res) => {
+
+    if (!db) {
+        return res.json([]);
+    }
+
     db.query("SELECT * FROM gesture_signatures", (err, results) => {
 
         if (err) {
-            console.log("Database unavailable, sending empty gesture list.");
+            console.log(err);
             return res.json([]);
         }
 
         res.json(results);
+
     });
+
 });
 
 app.post('/update-gesture', (req, res) => {
 
-    console.log("Training disabled on live demo.");
+    if (!db) {
+        return res.json({
+            success:false
+        });
+    }
 
-    res.json({
-        success:true,
-        message:"Training available only on local version."
+    const {name,points}=req.body;
+
+    const query=
+    "INSERT INTO gesture_signatures (gesture_name, points_json) VALUES (?, ?) ON DUPLICATE KEY UPDATE points_json=VALUES(points_json)";
+
+    db.query(query,[name,JSON.stringify(points)],err=>{
+
+        if(err){
+            console.log(err);
+            return res.json({
+                success:false
+            });
+        }
+
+        res.json({
+            success:true
+        });
+
     });
 
 });
