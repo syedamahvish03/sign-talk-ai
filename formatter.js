@@ -37,17 +37,43 @@ document.body.insertAdjacentHTML('afterbegin', loadingHtml);
 
 // --- AUTOMATIC HIDE LOGIC ---
 // This checks every 500ms if your video stream is actually playing
+let tries = 0;
+
 const checkCameraReady = setInterval(() => {
+
     const video = document.querySelector('video');
-    // If video is playing and sending data, hide the loader
+
     if (video && video.readyState >= 3) {
+
         const loader = document.getElementById('ai-loading-screen');
+
         loader.style.opacity = '0';
-        setTimeout(() => { loader.style.display = 'none'; }, 800);
+
+        setTimeout(() => {
+
+            loader.style.display = 'none';
+
+        }, 800);
+
         clearInterval(checkCameraReady);
-        console.log("🚀 AI Camera Live - Removing Loader");
+
+        console.log("Camera Ready");
+
     }
-}, 500);
+
+    tries++;
+
+    if (tries > 20) {
+
+        clearInterval(checkCameraReady);
+
+        document.getElementById('ai-loading-screen').style.display = 'none';
+
+        console.log("Loader forced to hide");
+
+    }
+
+},500);
 
 
 

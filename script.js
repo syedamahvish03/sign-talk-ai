@@ -200,12 +200,41 @@ hands.onResults(results => {
 const camera = new Camera(videoElement, { onFrame: async () => { await hands.send({ image: videoElement }); }, width: 640, height: 480 });
 
 async function loadGesturesFromDB() {
-    const r = await fetch('/get-gestures');
-    gestureLibrary = await r.json();
+    try {
+        const controller = new AbortController();
+
+        const timeout = setTimeout(() => controller.abort(), 5000);
+
+        const r = await fetch('/get-gestures', {
+            signal: controller.signal
+        });
+
+        clearTimeout(timeout);
+
+        if (!r.ok) throw new Error("Failed to load gestures");
+
+        gestureLibrary = await r.json();
+
+        console.log("Loaded Gestures:", gestureLibrary.length);
+
+    } catch (err) {
+        console.error("Could not load gestures:", err);
+
+        gestureLibrary = [];
+    }
 }
 
-window.onload = async () => { await loadGesturesFromDB(); camera.start(); };
+window.onload = async () => {
 
+    await loadGesturesFromDB();
+
+    console.log("Starting Camera...");
+
+    camera.start().catch(err => {
+        console.error(err);
+    });
+
+};
 function openModal() { document.getElementById('customModal').style.display = 'block'; }
 function closeModal() { document.getElementById('customModal').style.display = 'none'; }
 
