@@ -1,5 +1,6 @@
 node_modules/
-.envcredential-replacements.txt
+
+.env
 
 # Local Netlify folder
-.netlify
+.netlify/
