@@ -1,71 +1,274 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GestureTalk AI Pro</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+  </head>
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GestureTalk AI Pro</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
-</head>
+  <body>
+    <div class="app-container">
+      <aside class="sidebar">
+        <h1 class="logo">Gesture<span>Talk</span></h1>
+        <nav>
+          <div
+            class="mode-selector"
+            style="display: flex; gap: 10px; margin-bottom: 15px"
+          >
+            <button
+              class="nav-btn active"
+              id="mode-alpha"
+              onclick="setMode('alpha')"
+            >
+              Word Mode
+            </button>
+            <button
+              class="nav-btn"
+              id="mode-sentence"
+              onclick="setMode('sentence')"
+            >
+              Sentence Mode
+            </button>
+          </div>
+          <button class="nav-btn voice-toggle">🔇 Audio: OFF</button>
+          <button class="nav-btn add-btn" onclick="openModal()">
+            + Train New Word
+          </button>
+        </nav>
 
-<body>
-  <div class="app-container">
-    <aside class="sidebar">
-      <h1 class="logo">Gesture<span>Talk</span></h1>
-      <nav>
-        <div class="mode-selector" style="display: flex; gap: 10px; margin-bottom: 15px;">
-          <button class="nav-btn active" id="mode-alpha" onclick="setMode('alpha')">Word Mode</button>
-          <button class="nav-btn" id="mode-sentence" onclick="setMode('sentence')">Sentence Mode</button>
+        <div id="sentence-preview" style="margin-top: 20px">
+          <h3 style="color: #10b981; font-size: 14px">Live Sentence:</h3>
+          <p
+            id="sidebar-sentence-text"
+            style="font-size: 24px; color: white; margin: 5px 0"
+          >
+            ---
+          </p>
         </div>
-        <button class="nav-btn voice-toggle">🔇 Audio: OFF</button>
-        <button class="nav-btn add-btn" onclick="openModal()">+ Train New Word</button>
-      </nav>
 
-      <div id="sentence-preview" style="margin-top:20px;">
-        <h3 style="color: #10b981; font-size: 14px;">Live Sentence:</h3>
-        <p id="sidebar-sentence-text" style="font-size: 24px; color: white; margin: 5px 0;">---</p>
-      </div>
-
-      <div class="history-container">
-        <h3>History</h3>
-        <ul id="conversation-history"></ul>
-      </div>
-    </aside>
-
-    <main class="viewport">
-      <div class="video-card vision-section">
-        <video class="input_video" autoplay playsinline style="display:none;"></video>
-        <canvas class="output_canvas"></canvas>
-        <div class="result-overlay">
-          <span class="label">Detected Word</span>
-          <h2 id="gesture-display">Waiting...</h2>
+        <div class="history-container">
+          <h3>History</h3>
+          <ul id="conversation-history"></ul>
         </div>
-      </div>
+      </aside>
 
-      <div id="sentence-container">
-        <h3 style="margin:0; font-size: 12px; color: var(--accent);">Live Sentence Building:</h3>
-        <p id="main-sentence-text" style="font-size: 24px; font-weight: bold; color: white; margin: 10px 0;">---</p>
-      </div>
-    </main>
-  </div>
+      <main class="viewport">
+        <div class="video-card vision-section">
+          <video
+            class="input_video"
+            autoplay
+            playsinline
+            style="display: none"
+          ></video>
+          <canvas class="output_canvas"></canvas>
+          <div class="result-overlay">
+            <span class="label">Detected Word</span>
+            <h2 id="gesture-display">Waiting...</h2>
+          </div>
+        </div>
 
-  <div id="customModal" class="modal">
-    <div class="modal-content">
-      <span class="close" onclick="closeModal()">&times;</span>
-      <h2>Train Custom Sign</h2>
-      <input type="text" id="custom-name" placeholder="Enter word name...">
-      <button onclick="startCustomTraining()" class="nav-btn" style="margin-top:15px;">Start Recording (3 Sec)</button>
-      <p id="modal-status" style="margin-top:10px; color: var(--accent);"></p>
+        <div id="sentence-container">
+          <h3 style="margin: 0; font-size: 12px; color: var(--accent)">
+            Live Sentence Building:
+          </h3>
+          <p
+            id="main-sentence-text"
+            style="
+              font-size: 24px;
+              font-weight: bold;
+              color: white;
+              margin: 10px 0;
+            "
+          >
+            ---
+          </p>
+        </div>
+      </main>
     </div>
+
+    <div id="customModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h2>Train Custom Sign</h2>
+        <input type="text" id="custom-name" placeholder="Enter word name..." />
+        <button
+          onclick="startCustomTraining()"
+          class="nav-btn"
+          style="margin-top: 15px"
+        >
+          Start Recording (3 Sec)
+        </button>
+        <p id="modal-status" style="margin-top: 10px; color: var(--accent)"></p>
+      </div>
+    </div>
+
+   <section id="auth-screen">
+  <div class="auth-card">
+
+    <!-- Brand -->
+    <div class="auth-brand">
+      <h1>Sign Talk AI</h1>
+      <p>Communication without barriers.</p>
+    </div>
+
+    <!-- Authentication message -->
+    <div id="auth-message"></div>
+
+    <!-- =========================
+         LOGIN VIEW
+         ========================= -->
+    <div id="login-view">
+
+      <div class="auth-heading">
+        <h2>Welcome back</h2>
+        <p>Sign in to continue your conversation.</p>
+      </div>
+
+      <form id="login-form">
+
+        <div class="auth-field">
+          <label for="login-email">Email address</label>
+          <input
+            id="login-email"
+            type="email"
+            placeholder="Enter your email"
+            autocomplete="email"
+            required
+          />
+        </div>
+
+        <div class="auth-field">
+          <label for="login-password">Password</label>
+          <input
+            id="login-password"
+            type="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+
+        <button type="submit" class="auth-primary-button">
+          Sign in
+        </button>
+
+      </form>
+
+      <div class="auth-switch">
+        <span>Don't have an account?</span>
+        <button
+          type="button"
+          id="show-signup"
+          class="auth-link-button"
+        >
+          Create account
+        </button>
+      </div>
+
+    </div>
+
+    <!-- =========================
+         SIGNUP VIEW
+         ========================= -->
+    <div id="signup-view" style="display: none;">
+
+      <div class="auth-heading">
+        <h2>Create your account</h2>
+        <p>Set up your Sign Talk AI account.</p>
+      </div>
+
+      <form id="signup-form">
+
+        <div class="auth-field">
+          <label for="signup-name">Full name</label>
+          <input
+            id="signup-name"
+            type="text"
+            placeholder="Enter your full name"
+            autocomplete="name"
+            required
+          />
+        </div>
+
+        <div class="auth-field">
+          <label for="signup-email">Email address</label>
+          <input
+            id="signup-email"
+            type="email"
+            placeholder="Enter your email"
+            autocomplete="email"
+            required
+          />
+        </div>
+
+        <div class="auth-field">
+          <label for="signup-password">Password</label>
+          <input
+            id="signup-password"
+            type="password"
+            placeholder="Create a password"
+            autocomplete="new-password"
+            minlength="6"
+            required
+          />
+        </div>
+
+        <div class="auth-field">
+          <label for="signup-confirm-password">
+            Confirm password
+          </label>
+          <input
+            id="signup-confirm-password"
+            type="password"
+            placeholder="Confirm your password"
+            autocomplete="new-password"
+            minlength="6"
+            required
+          />
+        </div>
+
+        <button type="submit" class="auth-primary-button">
+          Create account
+        </button>
+
+      </form>
+
+      <div class="auth-switch">
+        <span>Already have an account?</span>
+        <button
+          type="button"
+          id="show-login"
+          class="auth-link-button"
+        >
+          Sign in
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Used by the existing auth.js -->
+    <button id="logout-button" type="button">
+      Sign out
+    </button>
+
   </div>
+</section>
 
-  <script src="script.js"></script>
-  <script src="history.js"></script>
-  <script src="formatter.js"></script>
-</body>
+    <script src="formatter.js"></script>
+    <script src="history.js"></script>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+    <script src="supabase-client.js"></script>
+    <script src="auth.js"></script>
+
+    <script src="script.js"></script>
+  </body>
 </html>

@@ -1,0 +1,13 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/get-gestures"
+  to = "/.netlify/functions/get-gestures"
+  status = 200
+
+[[redirects]]
+  from = "/update-gesture"
+  to = "/.netlify/functions/update-gesture"
+  status = 200

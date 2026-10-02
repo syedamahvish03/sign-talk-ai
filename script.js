@@ -16,9 +16,6 @@ const STABILITY_FRAMES = 25;
 let sentenceWords = [];
 let sentenceTimeout = null;
 
-let lastConfirmedWord = "";
-let lockCounter = 0;
-const LOCK_SENSITIVITY = 5; // How many frames to wait before locking (5 is very fast)
 
 // --- STABILITY CONFIGURATION ---
 let lastDetectedWord = "";
@@ -208,30 +205,7 @@ hands.onResults((results) => {
     gestureDisplay.innerText = "Show Hand";
     currentLandmarks = null;
   }
-  // --- FIND YOUR PREDICTION VARIABLE ---
-  let currentPrediction = results.gesture; // Use your existing variable name here
 
-  if (currentPrediction && currentPrediction !== "None") {
-    // If the hand is still showing the SAME gesture as the last frame
-    if (currentPrediction === lastConfirmedWord) {
-      lockCounter++;
-    } else {
-      // Hand is shifting! Reset the counter immediately
-      lockCounter = 0;
-      lastConfirmedWord = currentPrediction;
-    }
-
-    // LOCK TRIGGER: Only add the word once the counter hits the sensitivity limit
-    if (lockCounter === LOCK_SENSITIVITY) {
-      // YOUR EXISTING ADD-TO-SENTENCE LOGIC GOES HERE:
-      // Example: if (currentPrediction !== lastWordInSentence) { addToSentence(currentPrediction); }
-
-      console.log("Locked:", currentPrediction);
-
-      // Reset counter to prevent the same word from repeating a million times
-      lockCounter = -100; // This creates a "cool down" so it only logs once
-    }
-  }
   canvasCtx.restore();
 });
 
@@ -245,10 +219,10 @@ const camera = new Camera(videoElement, {
 
 async function loadGesturesFromDB() {
   try {
-    const response = await fetch("/get-gestures");
+    const response = await fetch("/.netlify/functions/get-gestures");
 
     if (!response.ok) {
-      console.log("Database unavailable.");
+      console.log("Gesture library unavailable.");
       gestureLibrary = [];
       return;
     }
@@ -257,13 +231,13 @@ async function loadGesturesFromDB() {
 
     if (Array.isArray(data)) {
       gestureLibrary = data;
+      console.log("Gesture library loaded:", gestureLibrary.length);
     } else {
-      console.log("Invalid database response.");
+      console.log("Invalid gesture library response.");
       gestureLibrary = [];
     }
   } catch (err) {
-    console.log("Running without database.");
-
+    console.error("Gesture library loading error:", err);
     gestureLibrary = [];
   }
 }
@@ -300,7 +274,7 @@ async function startCustomTraining() {
         x: p.x - base.x,
         y: p.y - base.y,
       }));
-      await fetch("/update-gesture", {
+      await fetch("/.netlify/functions/update-gesture", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: `${name}_v${i}`, points: rel }),

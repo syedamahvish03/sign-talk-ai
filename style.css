@@ -104,3 +104,258 @@ body {
     text-align: center;
     border: 1px solid var(--accent);
 }
+
+/* =========================================
+   SIGN TALK AI — AUTHENTICATION SCREEN
+   ========================================= */
+
+#auth-screen {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 20px;
+}
+
+.auth-card {
+  width: min(420px, 92%);
+  padding: 32px;
+  border-radius: 16px;
+  background: white;
+  box-sizing: border-box;
+}
+
+.auth-card h1 {
+  margin-top: 0;
+}
+
+.auth-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.auth-card input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+}
+
+.auth-card button {
+  cursor: pointer;
+}
+
+#auth-message {
+  min-height: 20px;
+  margin: 10px 0;
+}
+
+/* Hide the main Sign Talk AI application
+   while the user is logged out. */
+body:not(.authenticated) .app-container {
+  display: none;
+}
+
+/* Hide the authentication screen
+   after the user is logged in. */
+body.authenticated #auth-screen {
+  display: none;
+}
+
+
+
+/* =========================================================
+   SIGN TALK AI — AUTHENTICATION VISIBILITY + LAYOUT
+   ========================================================= */
+
+/* When the user is logged out, hide EVERY application
+   element except the authentication screen. */
+body:not(.authenticated) > *:not(#auth-screen) {
+  display: none !important;
+}
+
+/* Make the authentication screen occupy the entire viewport. */
+body:not(.authenticated) #auth-screen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  min-height: 100vh;
+  margin: 0;
+  padding: 24px;
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background:
+    radial-gradient(
+      circle at top right,
+      rgba(16, 185, 129, 0.14),
+      transparent 35%
+    ),
+    radial-gradient(
+      circle at bottom left,
+      rgba(16, 185, 129, 0.08),
+      transparent 35%
+    ),
+    var(--bg);
+
+  z-index: 99999;
+}
+
+/* Authentication card */
+body:not(.authenticated) .auth-card {
+  width: min(440px, 100%);
+  padding: 36px;
+  box-sizing: border-box;
+
+  background: rgba(30, 41, 59, 0.96);
+  color: var(--text);
+
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 22px;
+
+  box-shadow:
+    0 25px 70px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(16, 185, 129, 0.04);
+
+  backdrop-filter: blur(12px);
+}
+
+/* Authentication title */
+body:not(.authenticated) .auth-card h1 {
+  margin: 0 0 8px;
+  color: #ffffff;
+  font-size: 32px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* Authentication subtitle */
+body:not(.authenticated) .auth-card > p {
+  margin: 0 0 24px;
+  color: #94a3b8;
+  text-align: center;
+  font-size: 14px;
+}
+
+/* Authentication forms */
+body:not(.authenticated) .auth-card form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Authentication inputs */
+body:not(.authenticated) .auth-card input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+
+  box-sizing: border-box;
+
+  background: #0f172a;
+  color: #f8fafc;
+
+  border: 1px solid #334155;
+  border-radius: 10px;
+
+  font-size: 15px;
+  outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* Input focus */
+body:not(.authenticated) .auth-card input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+}
+
+/* Input placeholder */
+body:not(.authenticated) .auth-card input::placeholder {
+  color: #64748b;
+}
+
+/* Authentication buttons */
+body:not(.authenticated) .auth-card button {
+  width: 100%;
+  min-height: 48px;
+
+  border: none;
+  border-radius: 10px;
+
+  background: var(--accent);
+  color: #ffffff;
+
+  font-size: 15px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.15s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* Button hover */
+body:not(.authenticated) .auth-card button:hover {
+  background: #059669;
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.18);
+}
+
+/* Button click */
+body:not(.authenticated) .auth-card button:active {
+  transform: translateY(1px);
+}
+
+/* Authentication divider */
+body:not(.authenticated) .auth-card hr {
+  width: 100%;
+  margin: 24px 0;
+
+  border: 0;
+  border-top: 1px solid #334155;
+}
+
+/* Authentication message area */
+body:not(.authenticated) #auth-message {
+  min-height: 20px;
+  margin: 10px 0 16px;
+
+  color: #cbd5e1;
+
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Sign-out button is not needed while logged out */
+body:not(.authenticated) #logout-button {
+  display: none;
+}
+
+/* Mobile authentication layout */
+@media (max-width: 600px) {
+  body:not(.authenticated) #auth-screen {
+    padding: 16px;
+  }
+
+  body:not(.authenticated) .auth-card {
+    width: 100%;
+    padding: 26px 20px;
+    border-radius: 18px;
+  }
+
+  body:not(.authenticated) .auth-card h1 {
+    font-size: 28px;
+  }
+}
