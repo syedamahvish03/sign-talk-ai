@@ -87,8 +87,13 @@
       sign_language: signLanguage,
     });
 
-    await pb.collection(COLLECTIONS.users).requestVerification(cleanEmail);
-    return { user: toAppUser(record), verificationSent: true };
+    try {
+      await pb.collection(COLLECTIONS.users).requestVerification(cleanEmail);
+      return { user: toAppUser(record), verificationSent: true };
+    } catch (error) {
+      console.error("PocketBase verification email could not be sent:", error);
+      return { user: toAppUser(record), verificationSent: false };
+    }
   }
 
   async function signIn(email, password) {
