@@ -143,3 +143,8 @@ The client config includes `includeLegacyGestures` as a migration switch. Keep i
 The camera is started only after a signed-in account is available and its stream tracks are stopped on sign-out. Camera access is not started on the unauthenticated login screen.
 
 Microphone access is also gated behind an authenticated session; the start control remains disabled until sign-in and is disabled again on sign-out.
+
+
+## Immutable record ownership
+
+Owner-scoped update rules check both the existing record owner and any owner/parent relation fields supplied in the update request. This prevents a user from reassigning a conversation, personal sign, preference record, or message to another account, or moving a message into another user's conversation. The access-control CI test explicitly attempts these transfers and also verifies that normal owner edits still work.
