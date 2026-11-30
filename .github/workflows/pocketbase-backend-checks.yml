@@ -30,6 +30,7 @@ jobs:
           node --check pocketbase-client.js
           node --check auth.js
           node --check script.js
+          node --check formatter.js
           node --check history.js
           node --check speech-input.js
           node --check saved-conversations.js
