@@ -45,11 +45,31 @@ process.stdin.on("end", () => {
   requireOwnerRules(conversations, "conversations");
   requireOwnerRules(personalSigns, "personal_signs");
 
+  for (const [name, collection] of [
+    ["user_preferences", preferences],
+    ["conversations", conversations],
+    ["personal_signs", personalSigns],
+  ]) {
+    const rule = collection.updateRule || "";
+    if (!rule.includes("@request.data.user:isset") ||
+        !rule.includes("@request.data.user = @request.auth.id")) {
+      throw new Error(`${name} updateRule must prevent ownership reassignment.`);
+    }
+  }
+
   for (const key of ["listRule", "viewRule", "createRule", "updateRule", "deleteRule"]) {
     const rule = messages[key];
     if (typeof rule !== "string" || !rule.includes("@request.auth.id") || !rule.includes("conversation.user")) {
       throw new Error(`conversation_messages has an unsafe or missing ${key}`);
     }
+  }
+
+  const messageUpdateRule = messages.updateRule || "";
+  if (!messageUpdateRule.includes("@request.data.user:isset") ||
+      !messageUpdateRule.includes("@request.data.user = @request.auth.id") ||
+      !messageUpdateRule.includes("@request.data.conversation:isset") ||
+      !messageUpdateRule.includes("@request.data.conversation = conversation")) {
+    throw new Error("conversation_messages updateRule must prevent owner or parent reassignment");
   }
 
   const library = requireCollection("sign_library", ["name", "language_code", "description", "landmarks", "landmark_frames", "duration_ms", "frame_rate", "category", "is_published", "source"]);
