@@ -175,7 +175,7 @@
     });
   }
 
-  async function savePersonalSign({ name, languageCode = "ISL", description = "", landmarks }) {
+  async function savePersonalSign({ name, languageCode = "ISL", description = "", landmarks, landmarkFrames, durationMs, frameRate, trainingVersion = 1 }) {
     const user = requireUser();
     const cleanName = String(name || "").trim();
     const cleanLanguage = String(languageCode || "").trim().toUpperCase();
@@ -194,12 +194,38 @@
       }
     }
 
+    let cleanFrames;
+    if (landmarkFrames !== undefined) {
+      if (!Array.isArray(landmarkFrames) || landmarkFrames.length < 2 || landmarkFrames.length > 60 ||
+          landmarkFrames.some((frame) => !Array.isArray(frame) || frame.length !== 21 ||
+            frame.some((point) => !point || !Number.isFinite(point.x) || !Number.isFinite(point.y)))) {
+        throw new Error("A movement sign must contain 2–60 valid frames of 21 landmarks.");
+      }
+      cleanFrames = landmarkFrames;
+    }
+    const cleanDuration = durationMs === undefined ? undefined : Number(durationMs);
+    const cleanRate = frameRate === undefined ? undefined : Number(frameRate);
+    const cleanVersion = Number(trainingVersion);
+    if (cleanDuration !== undefined && (!Number.isFinite(cleanDuration) || cleanDuration < 100 || cleanDuration > 30000)) {
+      throw new Error("Sign duration must be between 100 and 30000 milliseconds.");
+    }
+    if (cleanRate !== undefined && (!Number.isFinite(cleanRate) || cleanRate < 1 || cleanRate > 60)) {
+      throw new Error("Sign frame rate must be between 1 and 60.");
+    }
+    if (!Number.isInteger(cleanVersion) || cleanVersion < 1) {
+      throw new Error("Training version must be a positive integer.");
+    }
+
     return getClient().collection(COLLECTIONS.personalSigns).create({
       user: user.id,
       name: cleanName,
       language_code: cleanLanguage,
       description: String(description || "").trim(),
       landmarks,
+      ...(cleanFrames ? { landmark_frames: cleanFrames } : {}),
+      ...(cleanDuration !== undefined ? { duration_ms: cleanDuration } : {}),
+      ...(cleanRate !== undefined ? { frame_rate: cleanRate } : {}),
+      training_version: cleanVersion,
       is_active: true,
     });
   }
