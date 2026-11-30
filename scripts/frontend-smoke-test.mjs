@@ -13,6 +13,8 @@ assert.ok(/class="input_video"[^>]*aria-hidden="true"/.test(html.replace(/\s+/g,
   "Camera preview and recognized-gesture status must have accessible descriptions.");
 assert.ok(/id="auth-message"[^>]*role="status"[^>]*aria-live="polite"/.test(html) && /id="modal-status"[^>]*role="status"[^>]*aria-live="polite"/.test(html),
   "Authentication and training status messages must be announced to assistive technology.");
+assert.ok(html.includes("Camera frames are processed in your browser; raw video is not uploaded or stored.") && html.includes("Only when you explicitly train a personal sign"),
+  "The live camera UI must explain local processing and explicit landmark storage.");
 assert.ok(html.includes("storage destination depends on the active account provider"),
   "Personal sign training must disclose that landmark samples are saved but raw camera video is not uploaded.");
 assert.ok(/<label[^>]*for="custom-name"/.test(html) && /id="customModal"[^>]*role="dialog"[^>]*aria-modal="true"/.test(html),
