@@ -94,3 +94,8 @@ The frontend includes a staged account-preferences panel for the user's display 
 ## Speech-to-sign visual references
 
 When the signed-in user's selected sign language has published or personal sign records with 21 landmarks, the speech panel matches recognized words and short phrases to those records and draws static hand-pose references. Personal signs are preferred for the account, and the cache refreshes after new training. This is intentionally labeled as a static cue system, not full sign-language translation: natural sign languages also use movement, orientation, facial expression, body position, and grammar that a single static hand pose cannot represent. A curated, reviewed sign dataset and temporal sign-animation format are still required for complete reverse-direction sign output.
+
+
+## Email verification and password recovery
+
+The authentication screen includes request-reset and confirm-reset forms, and reads PocketBase email action tokens from `?type=verify&token=...` or `?type=reset&token=...`. Before production use, configure PocketBase's verification and password-reset email templates to redirect to the deployed frontend with those query parameters, configure a real SMTP provider, and test both links end-to-end. Do not claim email verification or password recovery is production-ready until the deployed SMTP delivery and token round trips pass.
