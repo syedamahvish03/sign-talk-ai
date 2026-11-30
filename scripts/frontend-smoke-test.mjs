@@ -74,6 +74,8 @@ assert.ok(scriptOrder.every((position) => position >= 0), "A required frontend s
 assert.ok(scriptOrder.every((position, index) => index === 0 || scriptOrder[index - 1] < position),
   "Frontend scripts are not loaded in dependency order.");
 
+assert.ok(dockerfile.includes("--encryptionEnv=PB_ENCRYPTION_KEY") && blueprint.includes("key: PB_ENCRYPTION_KEY") && blueprint.includes("sync: false"),
+  "PocketBase settings encryption must use a private Render environment secret.");
 assert.ok(dockerfile.includes("--origins=") && blueprint.includes("POCKETBASE_ALLOWED_ORIGINS"),
   "PocketBase CORS must be restricted to the configured frontend origin.");
 assert.ok(config.includes("authProvider") && config.includes("includeLegacyGestures"), "Backend provider or legacy migration configuration is missing.");
