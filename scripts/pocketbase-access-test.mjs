@@ -107,6 +107,20 @@ const conversation = await createAs("conversations", owner, {
   started_at: new Date().toISOString(),
 });
 
+const otherConversation = await createAs("conversations", other, {
+  user: other.id,
+  title: "Other user's conversation",
+  sign_language: "ISL",
+  direction: "mixed",
+  started_at: new Date().toISOString(),
+});
+
+const ownConversationUpdate = await api(`/api/collections/conversations/records/${conversation.id}`, {
+  token: owner.token, method: "PATCH", body: { title: "Owner conversation updated" },
+});
+expect(ownConversationUpdate.ok && ownConversationUpdate.data?.title === "Owner conversation updated",
+  "Owner could not update their own conversation.");
+
 await expectDenied(
   await api(`/api/collections/conversations/records/${conversation.id}`, { token: other.token }),
   "read another user's conversation",
@@ -142,6 +156,25 @@ const message = await createAs("conversation_messages", owner, {
 await expectDenied(
   await api(`/api/collections/conversation_messages/records/${message.id}`, { token: other.token }),
   "read another user's conversation message",
+);
+
+const ownMessageUpdate = await api(`/api/collections/conversation_messages/records/${message.id}`, {
+  token: owner.token, method: "PATCH", body: { content: "Owner updated message" },
+});
+expect(ownMessageUpdate.ok && ownMessageUpdate.data?.content === "Owner updated message",
+  "Owner could not update their own message.");
+
+await expectDenied(
+  await api(`/api/collections/conversation_messages/records/${message.id}`, {
+    token: owner.token, method: "PATCH", body: { user: other.id },
+  }),
+  "transfer a message to another user",
+);
+await expectDenied(
+  await api(`/api/collections/conversation_messages/records/${message.id}`, {
+    token: owner.token, method: "PATCH", body: { conversation: otherConversation.id },
+  }),
+  "move a message into another user's conversation",
 );
 await expectDenied(
   await api("/api/collections/conversation_messages/records", {
