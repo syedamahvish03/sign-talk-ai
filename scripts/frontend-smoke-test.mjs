@@ -77,6 +77,8 @@ assert.ok(libraryBrowser.includes("listPublishedSigns") && libraryBrowser.includ
   "Published sign library browser is not connected to the public sign collection.");
 assert.ok(account.includes("updateProfile") && account.includes("displayName") && account.includes("savePreferences") && account.includes("speechEnabled") && account.includes("speechRate"),
   "Account preference controls are not connected to the data adapter.");
+assert.ok(account.indexOf("savePreferences") < account.indexOf("updateProfile"),
+  "Account preferences must save before the profile auth refresh to avoid overwriting pending changes.");
 assert.ok(visualizer.includes("drawHand") && visualizer.includes("listPublishedSigns") && visualizer.includes("animateHand"),
   "Speech-to-sign visual cues are not connected to the sign library or temporal animation.");
 assert.ok(gestures.includes("captureTemporalLandmarks") && gestures.includes("landmarkFrames"),
