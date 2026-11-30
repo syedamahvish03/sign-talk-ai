@@ -26,7 +26,7 @@ const historySaveStatus = document.getElementById("history-save-status");
 if (saveSessionButton) {
     saveSessionButton.addEventListener("click", async () => {
         if (!window.sentenceLog.length) return;
-        if (window.SIGNTALK_CONFIG?.authProvider !== "pocketbase" || !window.SignTalkPocketBase) {
+        if (window.SIGNTALK_CONFIG?.authProvider !== "pocketbase" || !window.SignTalkPocketBase || !window.SIGNTALK_CONFIG?.pocketbaseUrl) {
             if (historySaveStatus) historySaveStatus.textContent =
                 "Cloud conversation saving will be available after the PocketBase backend is enabled.";
             return;
