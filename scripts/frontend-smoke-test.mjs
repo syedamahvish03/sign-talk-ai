@@ -6,6 +6,10 @@ const formatter = readFileSync("formatter.js", "utf8");
 const dockerfile = readFileSync("Dockerfile", "utf8");
 const blueprint = readFileSync("render.yaml", "utf8");
 assert.equal((html.match(/name="viewport"/g) || []).length, 1, "index.html must have one accessible viewport declaration.");
+assert.ok(/<label[^>]*for="custom-name"/.test(html) && /id="customModal"[^>]*role="dialog"[^>]*aria-modal="true"/.test(html),
+  "Custom sign training must have an accessible label and modal semantics.");
+assert.ok(/<button[^>]*aria-label="Close sign training"[^>]*onclick="closeModal\(\)"/.test(html),
+  "Custom sign modal must have a keyboard-accessible close button.");
 const allIds = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
 const duplicateIds = allIds.filter((id, index) => allIds.indexOf(id) !== index);
 const scriptSources = [...html.matchAll(/<script\s+src="([^"]+)"/g)].map((match) => match[1]);
