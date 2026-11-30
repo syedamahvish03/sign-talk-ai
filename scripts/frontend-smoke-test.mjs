@@ -71,6 +71,8 @@ assert.ok(speech.includes("sign-talk-auth-change") && speech.includes("recogniti
   "Microphone recognition must stop and clear when the account signs out.");
 assert.ok(history.includes("saveConversation") || history.includes("save-session-button"),
   "Conversation history save action is missing.");
+assert.ok(gestures.includes("utterance.lang = speechOutputLanguage") && gestures.includes("speechLanguageControl"),
+  "Speech synthesis must follow the selected spoken-language preference.");
 assert.ok(speech.includes("SpeechRecognition") && speech.includes("sign-talk-speech-result"),
   "Browser speech recognition integration is missing.");
 assert.ok(saved.includes("listConversations") && saved.includes("listMessages") && saved.includes("deleteConversation"),
@@ -79,7 +81,7 @@ assert.ok(personal.includes("listPersonalSigns") && personal.includes("deletePer
   "Personal sign manager is missing list, deactivate, or delete operations.");
 assert.ok(libraryBrowser.includes("listPublishedSigns") && libraryBrowser.includes("sign-library-search"),
   "Published sign library browser is not connected to the public sign collection.");
-assert.ok(account.includes("updateProfile") && account.includes("displayName") && account.includes("savePreferences") && account.includes("speechEnabled") && account.includes("speechRate"),
+assert.ok(account.includes("updateProfile") && account.includes("displayName") && account.includes("savePreferences") && account.includes("speechEnabled") && account.includes("speechRate") && account.includes("preferred_language"),
   "Account preference controls are not connected to the data adapter.");
 assert.ok(account.indexOf("savePreferences") < account.indexOf("updateProfile"),
   "Account preferences must save before the profile auth refresh to avoid overwriting pending changes.");
