@@ -323,6 +323,13 @@ async function startAuthenticatedCamera() {
   if (cameraStarted || !window.currentUser) return;
   try {
     await camera.start();
+    if (!window.currentUser) {
+      if (typeof camera.stop === "function") camera.stop();
+      const stream = videoElement.srcObject;
+      if (stream?.getTracks) stream.getTracks().forEach((track) => track.stop());
+      videoElement.srcObject = null;
+      return;
+    }
     cameraStarted = true;
   } catch (error) {
     console.error("Camera could not start:", error);
