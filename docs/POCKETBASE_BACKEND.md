@@ -103,7 +103,7 @@ The authentication screen includes request-reset and confirm-reset forms, and re
 
 ## Legacy gesture import (prepared, not yet run)
 
-`scripts/import-legacy-gestures.mjs` imports the old Netlify Blob gesture list into PocketBase's shared `sign_library`. It requires runtime environment variables `LEGACY_GESTURES_URL`, `POCKETBASE_URL`, and `PB_ADMIN_TOKEN`; none are committed. The importer validates exactly 21 finite x/y landmarks, skips invalid records, and is idempotent by language/name. Imported records are **unpublished by default** and explicitly marked for review. It does not assign unknown legacy records to any customer's private `personal_signs` collection. Only set `PB_IMPORT_PUBLISH=true` after the imported signs have been reviewed by the sign-language content owner.
+`scripts/import-legacy-gestures.mjs` imports the old Netlify Blob gesture list into PocketBase's shared `sign_library`. It requires runtime environment variables `LEGACY_GESTURES_URL` and `POCKETBASE_URL`, plus either `PB_ADMIN_TOKEN` or `PB_ADMIN_EMAIL` with `PB_ADMIN_PASSWORD`; none are committed. When credentials are supplied, the script obtains a short-lived superuser API token itself. The importer validates exactly 21 finite x/y landmarks, skips invalid records, and is idempotent by language/name. Imported records are **unpublished by default** and explicitly marked for review. It does not assign unknown legacy records to any customer's private `personal_signs` collection. Only set `PB_IMPORT_PUBLISH=true` after the imported signs have been reviewed by the sign-language content owner.
 
 
 ## Movement-aware personal sign samples
