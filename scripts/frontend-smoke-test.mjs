@@ -19,14 +19,14 @@ for (const id of [
 }
 
 const scriptOrder = [
-  "pocketbase.umd.js",
-  "sign-talk-config.js",
-  "pocketbase-client.js",
-  "auth.js",
-  "speech-input.js",
-  "saved-conversations.js",
-  "script.js",
-].map((src) => html.indexOf(src));
+  'src="https://cdn.jsdelivr.net/npm/pocketbase@0.29.0/dist/pocketbase.umd.js"',
+  'src="sign-talk-config.js"',
+  'src="pocketbase-client.js"',
+  'src="auth.js"',
+  'src="speech-input.js"',
+  'src="saved-conversations.js"',
+  'src="script.js"',
+].map((tag) => html.indexOf(tag));
 assert.ok(scriptOrder.every((position) => position >= 0), "A required frontend script is not loaded.");
 assert.ok(scriptOrder.every((position, index) => index === 0 || scriptOrder[index - 1] < position),
   "Frontend scripts are not loaded in dependency order.");
