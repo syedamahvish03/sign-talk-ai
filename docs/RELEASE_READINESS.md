@@ -16,7 +16,7 @@ This checklist is intentionally separate from the implementation work. The Pocke
 1. **Deployment approval and cost:** the Render Blueprint uses a paid Starter web service and a 1 GB persistent disk. Do not create the service or incur charges until the user explicitly approves deployment.
 2. **PocketBase setup:** create the separate PocketBase service from this Blueprint. Do not repurpose the existing Node.js `sign-talk-ai` Render service.
 3. **Secrets and mail:** create a strong PocketBase superuser; configure SMTP and test verification and password-reset emails with the real Netlify frontend redirect URL.
-4. **Frontend cutover:** set `sign-talk-config.js` to `authProvider: "pocketbase"` and the deployed HTTPS PocketBase URL only after the service and authentication flows are verified.
+4. **Frontend cutover:** set `sign-talk-config.js` to `authProvider: "pocketbase"` and the deployed HTTPS PocketBase URL only after the service and authentication flows are verified. Keep `POCKETBASE_ALLOWED_ORIGINS` restricted to the live Netlify origin; update it deliberately if the frontend domain changes.
 5. **Data migration:** export/backup any required Supabase conversations before retiring that source. The former Supabase project was paused and its data has not been migrated by this branch.
 6. **Legacy signs:** run `scripts/import-legacy-gestures.mjs` against the existing Netlify Blob endpoint after PocketBase is available. Imported records are unpublished; review them with an ISL content owner before publication, then set `includeLegacyGestures: false` in the frontend config.
 7. **Legacy write protection:** keep the existing Netlify gesture functions until cutover is verified; then remove or secure the unauthenticated legacy write path as part of the approved frontend migration.
@@ -35,12 +35,11 @@ This checklist is intentionally separate from the implementation work. The Pocke
 - Supabase conversation export and legacy gesture import: not yet run.
 - SMTP and sign-language dataset curation: not yet configured.
 
-10. **CORS:** the Render Blueprint allowlists the current Netlify frontend origin through `POCKETBASE_ALLOWED_ORIGINS`. Update that value if the Netlify domain changes; use localhost origins only in local development.
 
 
 ## Runtime upgrade note
 
-The current runtime is pinned to PocketBase v0.40.6, the last binary release available from the former GitHub release host and the newest one verified by this repository's CI. PocketBase v0.41+ releases moved to a new maintainer-hosted distribution; verify the binary URL and published checksum before upgrading the pin.
+The current runtime is pinned to PocketBase v0.40.6, the last binary release available from the former GitHub release host and the newest one verified by this repository's CI. Newer PocketBase releases have moved to a new maintainer-hosted distribution; verify the exact binary URL and published checksum before upgrading the pin.
 
 
 PocketBase is still pre-v1.0.0; its official documentation warns that full backward compatibility is not guaranteed and that it is not recommended for production-critical applications unless operators accept manual migration work. Review release notes and test backups/migrations before every upgrade.
