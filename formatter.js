@@ -186,6 +186,8 @@ window.addEventListener('sign-talk-auth-change', (event) => {
         isTimerRunning = false;
         capturedSigns = [];
         if (timerOverlay) timerOverlay.style.display = 'none';
+        const historyArea = document.getElementById('history-area');
+        if (historyArea) historyArea.textContent = 'No history yet.';
     }
 });
 
