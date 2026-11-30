@@ -61,7 +61,7 @@
       transcript.dataset.finalText = combined;
       transcript.textContent = combined + (interim ? ` ${interim}` : "");
       if (saveButton) saveButton.disabled = !combined || saveButton.dataset.savedText === combined;
-      if (typeof window.saveToHistoryFile === "function") window.saveToHistoryFile(finalText);
+      if (typeof window.saveToHistoryFile === "function") window.saveToHistoryFile(finalText, "speaker");
       window.dispatchEvent(new CustomEvent("sign-talk-speech-result", {
         detail: { text: finalText, language: recognition.lang },
       }));
