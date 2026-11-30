@@ -15,13 +15,13 @@ This checklist is intentionally separate from the implementation work. The Pocke
 
 1. **Deployment approval and cost:** the Render Blueprint uses a paid Starter web service and a 1 GB persistent disk. Do not create the service or incur charges until the user explicitly approves deployment.
 2. **PocketBase setup:** create the separate PocketBase service from this Blueprint. Do not repurpose the existing Node.js `sign-talk-ai` Render service.
-3. **Secrets and mail:** create a strong PocketBase superuser; configure SMTP and test verification and password-reset emails with the real Netlify frontend redirect URL.
+3. **Secrets and mail:** provide a private random `PB_ENCRYPTION_KEY` secret (at least 32 characters), create a strong PocketBase superuser, configure SMTP, enable the built-in rate limiter, enable superuser MFA after email delivery works, and test verification/password-reset emails with the real Netlify frontend redirect URL.
 4. **Frontend cutover:** set `sign-talk-config.js` to `authProvider: "pocketbase"` and the deployed HTTPS PocketBase URL only after the service and authentication flows are verified. Keep `POCKETBASE_ALLOWED_ORIGINS` restricted to the live Netlify origin; update it deliberately if the frontend domain changes.
 5. **Data migration:** export/backup any required Supabase conversations before retiring that source. The former Supabase project was paused and its data has not been migrated by this branch.
 6. **Legacy signs:** run `scripts/import-legacy-gestures.mjs` against the existing Netlify Blob endpoint after PocketBase is available. Imported records are unpublished; review them with an ISL content owner before publication, then set `includeLegacyGestures: false` in the frontend config.
 7. **Legacy write protection:** keep the existing Netlify gesture functions until cutover is verified; then remove or secure the unauthenticated legacy write path as part of the approved frontend migration.
 8. **End-to-end verification:** test signup, email verification, login, password reset, camera permissions, gesture recognition/training, microphone permissions, speech output, sign cues, saved conversations, delete actions, and account isolation on desktop and mobile over HTTPS.
-9. **Backups and restore:** configure scheduled PocketBase backups to an offsite destination, verify a backup completes, and perform a restore test before storing real customer conversations or personal signs. The Render persistent disk is not itself an offsite backup.
+9. **Backups and restore:** configure scheduled PocketBase backups to a separate S3-compatible destination, verify a backup completes, and perform a restore test before storing real customer conversations or personal signs. Back up the encryption key securely too; the Render persistent disk is not itself an offsite backup.
 10. **Production switch:** only after approval, merge/release the feature branch and update the Netlify production branch/deploy configuration. Do not alter `production-deploy` before approval.
 
 ## Current release state
