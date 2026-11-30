@@ -10,6 +10,8 @@ services:
     envVars:
       - key: POCKETBASE_ALLOWED_ORIGINS
         value: https://gesturetalk-ai.netlify.app
+      - key: PB_ENCRYPTION_KEY
+        sync: false
     disk:
       name: pocketbase-data
       mountPath: /pb/pb_data
