@@ -78,7 +78,7 @@ assert.ok(gestures.includes("utterance.lang = speechOutputLanguage") && gestures
   "Speech synthesis must follow the selected spoken-language preference.");
 assert.ok(speech.includes("SpeechRecognition") && speech.includes("sign-talk-speech-result"),
   "Browser speech recognition integration is missing.");
-assert.ok(saved.includes("listConversations") && saved.includes("listMessages") && saved.includes("deleteConversation"),
+assert.ok(saved.includes("listConversations") && saved.includes("listMessages") && saved.includes("deleteConversation") && saved.includes("updateConversation"),
   "Saved conversation browser is not connected to the data adapter.");
 assert.ok(personal.includes("listPersonalSigns") && personal.includes("deletePersonalSign") && personal.includes("updatePersonalSign"),
   "Personal sign manager is missing list, deactivate, or delete operations.");
