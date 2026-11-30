@@ -3,6 +3,7 @@ services:
     name: sign-talk-ai-pocketbase
     runtime: docker
     plan: starter
+    autoDeployTrigger: off
     region: singapore
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
