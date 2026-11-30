@@ -61,7 +61,7 @@ PocketBase documentation currently warns that it is pre-v1.0 and backward compat
 
 ## Automated access-isolation checks
 
-The CI smoke test now creates two temporary verified test accounts using a temporary PocketBase superuser token. It verifies that the second account cannot read, update, or delete the first account's conversation; cannot read its messages or attach messages to that conversation; cannot read or modify its personal signs or preferences; and cannot update its profile. It also checks that public sign-library listing contains only published records. These checks run against the temporary PocketBase container in GitHub Actions and do not create accounts in a live environment.
+The CI smoke test now creates two temporary verified test accounts using a temporary PocketBase superuser token. It verifies that the second account cannot read, update, or delete the first account's conversation; cannot read its messages or attach messages to that conversation; cannot read or modify its personal signs or preferences; and cannot update its profile. It also verifies normal owner updates, prevents regular accounts from writing to the shared sign library, and confirms deleting a conversation cascades to its messages. Public sign-library listing contains only published records. These checks run against the temporary PocketBase container in GitHub Actions and do not create accounts in a live environment.
 
 
 ## Frontend auth integration status
