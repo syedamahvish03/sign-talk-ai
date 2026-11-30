@@ -60,6 +60,12 @@
           <button id="save-session-button" class="nav-btn" type="button" disabled>Save conversation</button>
           <p id="history-save-status" role="status" aria-live="polite"></p>
         </div>
+        <div class="saved-conversations-container">
+          <h3>Saved conversations</h3>
+          <button id="refresh-saved-conversations" class="nav-btn" type="button">Refresh</button>
+          <ul id="saved-conversations-list" aria-live="polite"></ul>
+          <div id="saved-conversation-detail" aria-live="polite"></div>
+        </div>
       </aside>
 
       <main class="viewport">
@@ -293,6 +299,7 @@
     <script src="formatter.js"></script>
     <script src="history.js"></script>
     <script src="speech-input.js"></script>
+    <script src="saved-conversations.js"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
     <script src="supabase-client.js"></script>
