@@ -33,3 +33,5 @@ This checklist is intentionally separate from the implementation work. The Pocke
 - PocketBase frontend provider: deliberately remains disabled until deployment and verification.
 - Supabase conversation export and legacy gesture import: not yet run.
 - SMTP and sign-language dataset curation: not yet configured.
+
+10. **CORS:** the Render Blueprint allowlists the current Netlify frontend origin through `POCKETBASE_ALLOWED_ORIGINS`. Update that value if the Netlify domain changes; use localhost origins only in local development.
