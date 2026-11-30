@@ -1,0 +1,220 @@
+/* PocketBase adapter for Sign Talk AI.
+ * This file is intentionally not wired into index.html until the PocketBase
+ * service URL, email delivery, and collection migrations are verified.
+ */
+(() => {
+  "use strict";
+
+  const COLLECTIONS = Object.freeze({
+    users: "users",
+    conversations: "conversations",
+    messages: "conversation_messages",
+    personalSigns: "personal_signs",
+    signLibrary: "sign_library",
+    preferences: "user_preferences",
+  });
+
+  let pbInstance = null;
+
+  function getClient() {
+    if (pbInstance) return pbInstance;
+
+    const PocketBaseSDK = window.PocketBase;
+    const baseUrl = window.SIGNTALK_CONFIG?.pocketbaseUrl;
+
+    if (typeof PocketBaseSDK !== "function") {
+      throw new Error("PocketBase SDK has not been loaded.");
+    }
+    if (!baseUrl || !/^https:\/\//i.test(baseUrl)) {
+      throw new Error("PocketBase URL is not configured with a secure HTTPS address.");
+    }
+
+    pbInstance = new PocketBaseSDK(baseUrl);
+    pbInstance.autoCancellation(false);
+    return pbInstance;
+  }
+
+  function requireUser() {
+    const pb = getClient();
+    const user = pb.authStore.record;
+    if (!pb.authStore.isValid || !user?.id) {
+      throw new Error("Please sign in to continue.");
+    }
+    return user;
+  }
+
+  function safeRecordId(value, label = "record") {
+    if (typeof value !== "string" || !/^[a-zA-Z0-9]{15}$/.test(value)) {
+      throw new Error(`Invalid ${label} identifier.`);
+    }
+    return value;
+  }
+
+  function toAppUser(record) {
+    if (!record) return null;
+    return {
+      id: record.id,
+      email: record.email,
+      user_metadata: { display_name: record.display_name || "" },
+      sign_language: record.sign_language || "ISL",
+      verified: Boolean(record.verified),
+    };
+  }
+
+  async function signUp({ name, email, password, signLanguage = "ISL" }) {
+    const pb = getClient();
+    const cleanName = String(name || "").trim();
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    if (!cleanName || !cleanEmail || !password) {
+      throw new Error("Name, email, and password are required.");
+    }
+
+    const record = await pb.collection(COLLECTIONS.users).create({
+      email: cleanEmail,
+      password,
+      passwordConfirm: password,
+      display_name: cleanName,
+      sign_language: signLanguage,
+    });
+
+    await pb.collection(COLLECTIONS.users).requestVerification(cleanEmail);
+    return { user: toAppUser(record), verificationSent: true };
+  }
+
+  async function signIn(email, password) {
+    const pb = getClient();
+    const result = await pb.collection(COLLECTIONS.users).authWithPassword(
+      String(email || "").trim().toLowerCase(),
+      password,
+    );
+    return { user: toAppUser(result.record), token: result.token };
+  }
+
+  function signOut() {
+    getClient().authStore.clear();
+  }
+
+  function onAuthChange(callback) {
+    if (typeof callback !== "function") {
+      throw new TypeError("Auth change callback must be a function.");
+    }
+    return getClient().authStore.onChange((_token, record) => {
+      callback(toAppUser(record));
+    }, true);
+  }
+
+  async function requestEmailOTP(email) {
+    const result = await getClient().collection(COLLECTIONS.users).requestOTP(
+      String(email || "").trim().toLowerCase(),
+    );
+    return { otpId: result.otpId };
+  }
+
+  async function signInWithEmailOTP(otpId, otp) {
+    const result = await getClient().collection(COLLECTIONS.users).authWithOTP(
+      otpId,
+      otp,
+    );
+    return { user: toAppUser(result.record), token: result.token };
+  }
+
+  async function createConversation({ title = "New conversation", signLanguage = "ISL", direction = "mixed" } = {}) {
+    const user = requireUser();
+    return getClient().collection(COLLECTIONS.conversations).create({
+      user: user.id,
+      title,
+      sign_language: signLanguage,
+      direction,
+      started_at: new Date().toISOString(),
+    });
+  }
+
+  async function listConversations() {
+    requireUser();
+    return getClient().collection(COLLECTIONS.conversations).getFullList({
+      sort: "-started_at",
+    });
+  }
+
+  async function saveMessage({ conversationId, content, sender, language = "ISL", sequence = 0 }) {
+    const user = requireUser();
+    const parentId = safeRecordId(conversationId, "conversation");
+    const text = String(content || "").trim();
+    if (!text) throw new Error("Message content cannot be empty.");
+    if (text.length > 10000) throw new Error("Message is too long.");
+    if (!["signer", "speaker", "system"].includes(sender)) {
+      throw new Error("Invalid message sender.");
+    }
+
+    return getClient().collection(COLLECTIONS.messages).create({
+      user: user.id,
+      conversation: parentId,
+      content: text,
+      sender,
+      language,
+      sequence: Number.isFinite(sequence) ? sequence : 0,
+    });
+  }
+
+  async function listMessages(conversationId) {
+    requireUser();
+    const parentId = safeRecordId(conversationId, "conversation");
+    return getClient().collection(COLLECTIONS.messages).getFullList({
+      filter: `conversation = "${parentId}"`,
+      sort: "sequence,created",
+    });
+  }
+
+  async function savePersonalSign({ name, languageCode = "ISL", description = "", landmarks }) {
+    const user = requireUser();
+    if (!Array.isArray(landmarks) || landmarks.length !== 21) {
+      throw new Error("A personal sign must contain exactly 21 hand landmarks.");
+    }
+    for (const point of landmarks) {
+      if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) {
+        throw new Error("Every landmark must contain finite x and y coordinates.");
+      }
+    }
+
+    return getClient().collection(COLLECTIONS.personalSigns).create({
+      user: user.id,
+      name: String(name || "").trim(),
+      language_code: languageCode,
+      description: String(description || "").trim(),
+      landmarks,
+      is_active: true,
+    });
+  }
+
+  async function listPersonalSigns() {
+    requireUser();
+    return getClient().collection(COLLECTIONS.personalSigns).getFullList({
+      sort: "name",
+    });
+  }
+
+  async function listPublishedSigns(languageCode = "ISL") {
+    return getClient().collection(COLLECTIONS.signLibrary).getFullList({
+      filter: `language_code = "${String(languageCode).replace(/[^a-zA-Z0-9_-]/g, "")}" && is_published = true`,
+      sort: "name",
+    });
+  }
+
+  window.SignTalkPocketBase = Object.freeze({
+    getClient,
+    getCurrentUser: () => toAppUser(getClient().authStore.record),
+    onAuthChange,
+    signUp,
+    signIn,
+    signOut,
+    requestEmailOTP,
+    signInWithEmailOTP,
+    createConversation,
+    listConversations,
+    saveMessage,
+    listMessages,
+    savePersonalSign,
+    listPersonalSigns,
+    listPublishedSigns,
+  });
+})();
