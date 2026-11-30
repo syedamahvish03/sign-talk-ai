@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 "use strict";
 
-const { randomUUID } = require("node:crypto");
+import { randomUUID } from "node:crypto";
 
 const baseUrl = (process.env.PB_TEST_URL || "http://127.0.0.1:8090").replace(/\/$/, "");
 const adminToken = process.env.PB_ADMIN_TOKEN;
