@@ -14,6 +14,8 @@ const resetConfirmForm = document.getElementById("password-reset-confirm-form");
 const showSignupButton = document.getElementById("show-signup");
 const showLoginButton = document.getElementById("show-login");
 const showResetButton = document.getElementById("show-reset");
+const showResendVerificationButton = document.getElementById("show-resend-verification");
+const resendVerificationForm = document.getElementById("resend-verification-form");
 const showLoginFromResetButton = document.getElementById("show-login-from-reset");
 
 function showAuthMessage(message, isError = false) {
@@ -54,6 +56,7 @@ function usesPocketBaseAuth() {
 }
 
 if (showResetButton) showResetButton.hidden = !(usesPocketBaseAuth() && Boolean(window.SIGNTALK_CONFIG?.pocketbaseUrl));
+if (showResendVerificationButton) showResendVerificationButton.hidden = !(usesPocketBaseAuth() && Boolean(window.SIGNTALK_CONFIG?.pocketbaseUrl));
 
 async function signUpUser(name, email, password) {
   if (usesPocketBaseAuth()) {
@@ -223,6 +226,37 @@ if (logoutButton) {
     } catch (error) {
       console.error("Logout error:", error);
       showAuthMessage(error.message, true);
+    }
+  });
+}
+
+if (showResendVerificationButton && resendVerificationForm) {
+  showResendVerificationButton.addEventListener("click", () => {
+    const isOpen = resendVerificationForm.style.display !== "none";
+    resendVerificationForm.style.display = isOpen ? "none" : "block";
+    showResendVerificationButton.setAttribute("aria-expanded", String(!isOpen));
+    if (!isOpen) {
+      const loginEmail = document.getElementById("login-email")?.value || "";
+      const resendEmail = document.getElementById("resend-verification-email");
+      if (resendEmail) {
+        resendEmail.value = loginEmail;
+        resendEmail.focus();
+      }
+    }
+  });
+
+  resendVerificationForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const email = document.getElementById("resend-verification-email").value.trim();
+    try {
+      showAuthMessage("Requesting a new verification link…");
+      await window.SignTalkPocketBase.resendVerification(email);
+      showAuthMessage("If this account needs verification, a new link has been sent.");
+      resendVerificationForm.reset();
+      resendVerificationForm.style.display = "none";
+      showResendVerificationButton.setAttribute("aria-expanded", "false");
+    } catch (error) {
+      showAuthMessage(error.message || "Could not request a verification email.", true);
     }
   });
 }
