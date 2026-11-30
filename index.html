@@ -116,10 +116,10 @@
             playsinline
             style="display: none"
           ></video>
-          <canvas class="output_canvas"></canvas>
+          <canvas class="output_canvas" role="img" aria-label="Live camera preview with detected hand landmarks. Camera video is processed locally."></canvas>
           <div class="result-overlay">
             <span class="label">Detected Word</span>
-            <h2 id="gesture-display">Waiting...</h2>
+            <h2 id="gesture-display" role="status" aria-live="polite" aria-atomic="true">Waiting...</h2>
           </div>
         </div>
 
