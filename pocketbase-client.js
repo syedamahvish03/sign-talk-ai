@@ -6,7 +6,7 @@
   "use strict";
 
   const COLLECTIONS = Object.freeze({
-    users: "users",
+    users: "app_users",
     conversations: "conversations",
     messages: "conversation_messages",
     personalSigns: "personal_signs",
