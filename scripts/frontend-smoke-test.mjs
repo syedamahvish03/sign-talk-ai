@@ -8,12 +8,14 @@ const gestures = readFileSync("script.js", "utf8");
 const history = readFileSync("history.js", "utf8");
 const speech = readFileSync("speech-input.js", "utf8");
 const saved = readFileSync("saved-conversations.js", "utf8");
+const account = readFileSync("account-settings.js", "utf8");
 
 for (const id of [
   "auth-screen", "login-form", "signup-form", "logout-button",
   "speech-language", "speech-start-button", "speech-stop-button",
   "speech-transcript", "speech-save-button", "save-session-button",
   "saved-conversations-list", "saved-conversation-detail",
+  "sign-language-select", "save-account-settings",
 ]) {
   assert.ok(html.includes(`id="${id}"`), `index.html is missing #${id}`);
 }
@@ -25,6 +27,7 @@ const scriptOrder = [
   'src="auth.js"',
   'src="speech-input.js"',
   'src="saved-conversations.js"',
+  'src="account-settings.js"',
   'src="script.js"',
 ].map((tag) => html.indexOf(tag));
 assert.ok(scriptOrder.every((position) => position >= 0), "A required frontend script is not loaded.");
@@ -42,5 +45,7 @@ assert.ok(speech.includes("SpeechRecognition") && speech.includes("sign-talk-spe
   "Browser speech recognition integration is missing.");
 assert.ok(saved.includes("listConversations") && saved.includes("listMessages"),
   "Saved conversation browser is not connected to the data adapter.");
+assert.ok(account.includes("updateProfile") && account.includes("savePreferences"),
+  "Account preference controls are not connected to the data adapter.");
 
 console.log("Frontend integration smoke checks passed.");
