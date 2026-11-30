@@ -43,7 +43,7 @@ const checkCameraReady = setInterval(() => {
 
     const video = document.querySelector('video');
 
-    if (video && video.readyState >= 3) {
+    if (!window.currentUser || (video && video.readyState >= 3)) {
 
         const loader = document.getElementById('ai-loading-screen');
 
@@ -177,7 +177,7 @@ document.getElementById('start-btn').addEventListener('click', () => {
             overlay.style.display = 'none';
             if (capturedSigns.length > 0) {
                 const finalStr = capturedSigns.join(" ").toUpperCase();
-                window.speechSynthesis.speak(new SpeechSynthesisUtterance(finalStr));
+                window.speakSignTalkText?.(finalStr);
                 if(document.getElementById('history-area')) document.getElementById('history-area').innerText = finalStr;
             }
         }
