@@ -38,7 +38,7 @@ The container applies the migrations from `pb_migrations/` at startup. Create th
 The frontend configuration is in `sign-talk-config.js`:
 
 - `authProvider` selects the current auth provider.
-- `pocketbaseUrl` is the public HTTPS URL of the PocketBase service; it is not a secret.
+- `pocketbaseUrl` is the public HTTPS URL of the PocketBase service; it is not a secret. Local development may use `http://127.0.0.1:8090` or `http://localhost:8090`.
 
 Keep the existing provider selected until the PocketBase instance and its email delivery are ready. The official PocketBase browser SDK is pinned in `index.html`.
 
