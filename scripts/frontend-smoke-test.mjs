@@ -92,6 +92,12 @@ assert.ok(speech.includes("SpeechRecognition") && speech.includes("sign-talk-spe
   "Browser speech recognition integration is missing.");
 assert.ok(saved.includes("listConversations") && saved.includes("listMessages") && saved.includes("deleteConversation") && saved.includes("updateConversation"),
   "Saved conversation browser is not connected to the data adapter.");
+assert.ok(personal.includes(".replace(/_v\\d+$/i"),
+  "Personal sign sample versions must be grouped by their base gesture name.");
+assert.ok(history.includes("deleteConversation(conversationId)") && speech.includes("deleteConversation(conversationId)"),
+  "Failed multi-record conversation saves must clean up the incomplete parent record.");
+assert.ok(speech.includes("if (accountSignedOut || !window.currentUser) return;"),
+  "Late microphone results must be ignored after sign-out.");
 assert.ok(personal.includes("listPersonalSigns") && personal.includes("deletePersonalSign") && personal.includes("updatePersonalSign"),
   "Personal sign manager is missing list, deactivate, or delete operations.");
 assert.ok(libraryBrowser.includes("listPublishedSigns") && libraryBrowser.includes("sign-library-search"),
