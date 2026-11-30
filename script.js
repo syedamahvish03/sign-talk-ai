@@ -317,7 +317,35 @@ async function loadGesturesFromDB() {
   }
 }
 
-window.addEventListener("sign-talk-auth-change", (event) => {
+let cameraStarted = false;
+
+async function startAuthenticatedCamera() {
+  if (cameraStarted || !window.currentUser) return;
+  try {
+    await camera.start();
+    cameraStarted = true;
+  } catch (error) {
+    console.error("Camera could not start:", error);
+    gestureDisplay.textContent = "Camera permission required";
+  }
+}
+
+function stopAuthenticatedCamera() {
+  if (!cameraStarted) return;
+  try {
+    if (typeof camera.stop === "function") camera.stop();
+    const stream = videoElement.srcObject;
+    if (stream?.getTracks) stream.getTracks().forEach((track) => track.stop());
+    videoElement.srcObject = null;
+  } catch (error) {
+    console.warn("Camera cleanup warning:", error);
+  }
+  cameraStarted = false;
+  currentLandmarks = null;
+  gestureDisplay.textContent = "Sign in to use the camera";
+}
+
+window.addEventListener("sign-talk-auth-change", async (event) => {
   if (!event.detail?.user) {
     sentenceWords = [];
     const sidebarSentence = document.getElementById("sidebar-sentence-text");
@@ -325,19 +353,21 @@ window.addEventListener("sign-talk-auth-change", (event) => {
     if (sidebarSentence) sidebarSentence.textContent = "---";
     if (mainSentence) mainSentence.textContent = "---";
     if (historyList) historyList.replaceChildren();
+    stopAuthenticatedCamera();
   }
-  loadGesturesFromDB();
+  await loadGesturesFromDB();
+  if (event.detail?.user) await startAuthenticatedCamera();
 });
 
 window.onload = async () => {
-  try {
-    await loadGesturesFromDB();
-    console.log("Gestures loaded.");
-  } catch (err) {
-    console.log("Database unavailable. Starting camera anyway.");
-    gestureLibrary = [];
+  await loadGesturesFromDB();
+  if (window.currentUser) {
+    await startAuthenticatedCamera();
+    console.log("Authenticated gesture camera ready.");
+  } else {
+    gestureDisplay.textContent = "Sign in to use the camera";
+    console.log("Camera remains off until a user signs in.");
   }
-  camera.start();
 };
 
 function openModal() {
