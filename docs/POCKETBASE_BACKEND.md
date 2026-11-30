@@ -141,3 +141,5 @@ The client config includes `includeLegacyGestures` as a migration switch. Keep i
 
 
 The camera is started only after a signed-in account is available and its stream tracks are stopped on sign-out. Camera access is not started on the unauthenticated login screen.
+
+Microphone access is also gated behind an authenticated session; the start control remains disabled until sign-in and is disabled again on sign-out.
