@@ -179,7 +179,7 @@ if (signupForm) {
 
       const result = await signUpUser(name, email, password);
       if (usesPocketBaseAuth() && result?.verificationSent === false) {
-        showAuthMessage("Account created, but the verification email could not be sent. Please contact support before trying to sign in.", true);
+        showAuthMessage("Account created, but the verification email could not be sent. Open the sign-in screen and use “Resend verification email” after mail delivery is configured.", true);
       } else {
         showAuthMessage("Account created. Check your email to verify your account.");
       }
