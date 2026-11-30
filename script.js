@@ -31,6 +31,8 @@ window.setSpeechOutputSettings = function({ enabled, rate } = {}) {
     if (Number.isFinite(parsedRate)) speechOutputRate = Math.max(0.5, Math.min(2, parsedRate));
   }
   if (audioBtn) audioBtn.innerText = isAudioEnabled ? "🔊 Audio: ON" : "🔇 Audio: OFF";
+  const preferenceToggle = document.getElementById("speech-output-enabled");
+  if (preferenceToggle) preferenceToggle.checked = isAudioEnabled;
 };
 
 audioBtn.onclick = () => {
