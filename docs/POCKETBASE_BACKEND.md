@@ -162,3 +162,8 @@ PocketBase remains pre-v1.0.0 and its maintainers do not guarantee full backward
 - Enable MFA for the PocketBase superuser account after SMTP/OTP delivery is verified. Never use the superuser account for routine application testing.
 - Restrict superuser IPs only if a stable administrator IP is available and the lockout/recovery process is understood; a changing home/mobile IP can lock the administrator out.
 - Use a separate S3-compatible bucket for offsite backups, as recommended by PocketBase. Verify a restore before real user data is stored.
+
+
+## Binary integrity
+
+The Docker build pins both PocketBase v0.40.6 and the Linux AMD64 archive SHA-256. The build verifies the archive with `sha256sum -c` before extracting it. When changing the runtime version or architecture, obtain the matching checksum from the release's official `checksums.txt`, update both pin values together, and confirm CI passes.
