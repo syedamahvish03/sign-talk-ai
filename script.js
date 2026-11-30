@@ -89,6 +89,8 @@ function speak(text) {
   window.speechSynthesis.speak(utterance);
 }
 
+window.speakSignTalkText = speak;
+
 function setMode(mode) {
   currentMode = mode;
   sentenceWords = [];
