@@ -540,3 +540,51 @@ body:not(.authenticated) #logout-button {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+
+/* Static sign reference cues */
+.speech-sign-cues {
+  margin-top: 18px;
+}
+.speech-sign-cues h4 {
+  margin: 0 0 6px;
+  color: var(--text);
+}
+.speech-sign-cues-note,
+.speech-sign-cues-empty {
+  margin: 0 0 12px;
+  color: #94a3b8;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.speech-sign-cue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.speech-sign-cue-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.55);
+  text-align: center;
+}
+.speech-sign-cue-card strong {
+  color: #f8fafc;
+  font-size: 14px;
+}
+.speech-sign-cue-card canvas {
+  width: 100%;
+  max-width: 180px;
+  height: auto;
+  border-radius: 10px;
+  background: #0b1220;
+}
+.speech-sign-cue-card span {
+  color: #94a3b8;
+  font-size: 11px;
+}
