@@ -12,6 +12,8 @@ Sign Talk AI is an accessibility-focused, browser-based communication prototype 
 
 The reverse-direction feature provides speech-to-text and matching static or animated hand-pose references from published or personal sign records; it is not yet a complete continuous sign-language avatar translator. Sign languages have their own grammar and regional variation; the app does not treat ISL, ASL, BSL, or other sign languages as interchangeable.
 
+**Recognition scope:** the current camera recognizer is a single-hand, isolated-sign prototype that compares 21 MediaPipe landmarks with saved samples using geometric distance. It is not a trained deep-learning model and does not yet understand two-handed signs, facial expressions, body movement, continuous signing, or ISL grammar. A temporal ML model is a separate next phase and must be trained/evaluated on appropriately licensed, signer-diverse data before being presented as an ISL translator.
+
 ## Architecture
 
 - **Frontend:** existing HTML, CSS, and JavaScript app, served by Netlify.
