@@ -5,7 +5,7 @@ const html = readFileSync("index.html", "utf8");
 const formatter = readFileSync("formatter.js", "utf8");
 const dockerfile = readFileSync("Dockerfile", "utf8");
 const blueprint = readFileSync("render.yaml", "utf8");
-assert.ok(html.includes('<h1 class="logo">Sign<span>Talk</span> AI</h1>') && !html.includes("GestureTalk"),
+assert.ok(html.includes('<h1 class="logo">Sign <span>Talk</span> AI</h1>') && !html.includes("GestureTalk"),
   "Visible product branding must consistently say Sign Talk AI.");
 assert.equal((html.match(/name="viewport"/g) || []).length, 1, "index.html must have one accessible viewport declaration.");
 assert.ok(/id="auth-message"[^>]*role="status"[^>]*aria-live="polite"/.test(html) && /id="modal-status"[^>]*role="status"[^>]*aria-live="polite"/.test(html),
