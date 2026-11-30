@@ -1,1 +1,73 @@
-# Sign-AI1
+# Sign Talk AI
+
+Sign Talk AI is an accessibility-focused, browser-based communication prototype that combines hand-gesture recognition with spoken-language transcription.
+
+## Product flows
+
+- **Signer to text:** camera input is processed locally by MediaPipe Hands; 21 hand landmarks are compared with trained gesture samples; recognized words are assembled into a readable sentence.
+- **Text to speech:** the existing SpeechSynthesis output reads recognized text aloud when audio is enabled.
+- **Speaker to text:** the browser Speech Recognition API can turn speech into a live transcript for the signer. The user starts and stops microphone use explicitly.
+- **Custom signs:** signed-in users can train personal gesture samples. PocketBase mode stores those samples in the authenticated user's private collection.
+- **Conversation history:** the user can explicitly save text transcripts and session history to their account and reopen saved conversations.
+
+The current reverse-direction feature is speech-to-text with available static sign cues planned as a follow-on; it is not yet a complete continuous sign-language avatar translator. Sign languages have their own grammar and regional variation; the app does not treat ISL, ASL, BSL, or other sign languages as interchangeable.
+
+## Architecture
+
+- **Frontend:** existing HTML, CSS, and JavaScript app, served by Netlify.
+- **Camera / hand landmarks:** MediaPipe Hands loaded in the browser.
+- **Speech recognition:** browser-provided Web Speech API where supported.
+- **Speech output:** browser SpeechSynthesis.
+- **Backend target:** PocketBase, self-hosted as a separate Render service.
+- **Database:** PocketBase collections and API rules defined in `pb_migrations/`.
+- **Automation:** GitHub Actions validates JavaScript syntax, builds a pinned PocketBase container, runs schema checks, and tests two-account access isolation.
+
+The existing Supabase and Netlify Blob paths are retained as compatibility paths during migration. PocketBase is loaded through a provider adapter, but the public frontend config must not be switched to PocketBase until the backend URL, email verification delivery, and deployed collection rules have been verified.
+
+## Local PocketBase development
+
+Build and run the container:
+
+```bash
+docker build -t sign-talk-ai-pocketbase .
+docker run --rm -p 10000:10000 -v sign-talk-ai-data:/pb/pb_data sign-talk-ai-pocketbase
+```
+
+The container applies the migrations from `pb_migrations/` at startup. Create the first PocketBase superuser using the PocketBase CLI or the admin setup flow on the local instance. Do not put superuser credentials or admin tokens in frontend files.
+
+The frontend configuration is in `sign-talk-config.js`:
+
+- `authProvider` selects the current auth provider.
+- `pocketbaseUrl` is the public HTTPS URL of the PocketBase service; it is not a secret.
+
+Keep the existing provider selected until the PocketBase instance and its email delivery are ready. The official PocketBase browser SDK is pinned in `index.html`.
+
+## Data and privacy
+
+- Private collections use owner-based API rules.
+- Conversation messages are restricted by both their user and parent conversation owner.
+- Published sign-library records are publicly readable only when marked published; writes are superuser-only.
+- Personal gesture samples are private to the signed-in account.
+- Raw camera frames and microphone recordings are not uploaded or saved by the app.
+- Conversation text is stored only after the user explicitly chooses a save action.
+- Browser speech recognition may be processed by the browser's speech service; its processing is outside this app's storage controls.
+
+## Verification
+
+Run the local checks:
+
+```bash
+node --check pocketbase-client.js
+node --check auth.js
+node --check script.js
+node --check history.js
+node --check speech-input.js
+node --check saved-conversations.js
+node scripts/frontend-smoke-test.mjs
+```
+
+The GitHub Actions workflow also builds the pinned PocketBase image, starts it with the schema migrations, asserts all six collections and their access rules, and verifies that a second test account cannot access the first account's private records.
+
+## Deployment notes
+
+The Netlify frontend and PocketBase backend are separate services. The Render Blueprint uses persistent storage for PocketBase data; confirm the current Render pricing and service plan before creating paid resources. Never deploy the feature branch to the live site until end-to-end authentication, email delivery, camera, speech, data isolation, backups, and migration checks pass.
