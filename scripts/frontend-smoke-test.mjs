@@ -148,6 +148,8 @@ assert.ok(visualizer.includes("drawHand") && visualizer.includes("listPublishedS
   "Speech-to-sign visual cues are not connected to the sign library or temporal animation.");
 assert.ok(gestures.includes("event.key === \"Escape\"") && gestures.includes("custom-name") && gestures.includes("aria-hidden"),
   "Sign training modal must manage focus and support Escape dismissal.");
+assert.ok(gestures.includes("cameraStartPromise") && gestures.includes("finally"),
+  "Camera startup must be serialized across rapid sign-in/sign-out changes.");
 assert.ok(gestures.includes("gestureLibraryLoadVersion") && gestures.includes("isCurrentLoad()"),
   "Gesture library loads must ignore stale results after sign-out or account switching.");
 assert.ok(gestures.includes("captureTemporalLandmarks") && gestures.includes("landmarkFrames") && gestures.includes("Training was cancelled because the account signed out"),
