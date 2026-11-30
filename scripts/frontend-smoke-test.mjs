@@ -65,6 +65,10 @@ assert.ok(gestures.includes("savePersonalSign") && gestures.includes("get-gestur
   "Gesture training must preserve the legacy path and support PocketBase personal signs.");
 assert.ok(gestures.includes("saveToHistoryFile") && !gestures.includes("innerHTML"),
   "Recognized sign text must be saved safely without HTML injection.");
+assert.ok(history.includes("sign-talk-auth-change") && history.includes("window.sentenceLog = []"),
+  "In-memory conversation history must be cleared on sign out.");
+assert.ok(speech.includes("sign-talk-auth-change") && speech.includes("recognition.stop()"),
+  "Microphone recognition must stop and clear when the account signs out.");
 assert.ok(history.includes("saveConversation") || history.includes("save-session-button"),
   "Conversation history save action is missing.");
 assert.ok(speech.includes("SpeechRecognition") && speech.includes("sign-talk-speech-result"),
