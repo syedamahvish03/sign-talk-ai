@@ -28,6 +28,8 @@ jobs:
             node --check "$file"
           done
           node --check pocketbase-client.js
+          node --check scripts/pocketbase-schema-assert.js
+          bash -n scripts/pocketbase-smoke-test.sh
 
       - name: Build pinned PocketBase container
         run: docker build --tag sign-talk-ai-pocketbase:ci .
