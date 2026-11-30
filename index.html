@@ -249,6 +249,17 @@
       </div>
 
       <div class="auth-switch">
+        <button type="button" id="show-resend-verification" class="auth-link-button" aria-expanded="false" aria-controls="resend-verification-form">Resend verification email</button>
+      </div>
+      <form id="resend-verification-form" style="display: none;">
+        <div class="auth-field">
+          <label for="resend-verification-email">Email address</label>
+          <input id="resend-verification-email" type="email" autocomplete="email" required />
+        </div>
+        <button type="submit" class="auth-primary-button">Send verification link</button>
+      </form>
+
+      <div class="auth-switch">
         <span>Don't have an account?</span>
         <button
           type="button"
