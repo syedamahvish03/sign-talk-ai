@@ -147,7 +147,37 @@ const showToast = () => {
     setTimeout(() => { toast.style.display = 'none'; }, 2000);
 };
 
-document.getElementById('start-btn').addEventListener('click', () => {
+const captureButton = document.getElementById('start-btn');
+const resetButton = document.getElementById('reset-btn');
+const downloadButton = document.getElementById('download-btn');
+const timerOverlay = document.getElementById('gesture-timer-overlay');
+
+function setCaptureControlsEnabled(enabled) {
+    [captureButton, resetButton, downloadButton].forEach((button) => {
+        if (button) button.disabled = !enabled;
+    });
+}
+
+setCaptureControlsEnabled(Boolean(window.currentUser));
+
+window.addEventListener('sign-talk-auth-change', (event) => {
+    const authenticated = Boolean(event.detail?.user);
+    setCaptureControlsEnabled(authenticated);
+    if (!authenticated) {
+        clearInterval(timerTask);
+        isTimerRunning = false;
+        capturedSigns = [];
+        if (timerOverlay) timerOverlay.style.display = 'none';
+    }
+});
+
+captureButton.addEventListener('click', () => {
+    if (!window.currentUser) {
+        const toast = document.getElementById('toast-msg');
+        if (toast) toast.textContent = "Sign in before starting a capture.";
+        showToast();
+        return;
+    }
     if (isTimerRunning) return;
     isTimerRunning = true;
     capturedSigns = [];
