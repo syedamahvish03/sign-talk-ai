@@ -114,6 +114,8 @@ assert.ok(account.indexOf("savePreferences") < account.indexOf("updateProfile"),
   "Account preferences must save before the profile auth refresh to avoid overwriting pending changes.");
 assert.ok(account.includes("enabled: false, rate: 0.9") && account.includes('displayName.value = ""'),
   "Account-specific settings must be cleared when a user signs out.");
+assert.ok(visualizer.includes("renderVersion") && visualizer.includes("!window.SignTalkPocketBase.getCurrentUser()"),
+  "Speech sign cues must ignore stale personal sign results after sign-out.");
 assert.ok(visualizer.includes("drawHand") && visualizer.includes("listPublishedSigns") && visualizer.includes("animateHand"),
   "Speech-to-sign visual cues are not connected to the sign library or temporal animation.");
 assert.ok(gestures.includes("captureTemporalLandmarks") && gestures.includes("landmarkFrames") && gestures.includes("Training was cancelled because the account signed out"),
