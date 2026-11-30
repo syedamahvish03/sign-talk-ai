@@ -110,7 +110,7 @@
   saveButton?.addEventListener("click", async () => {
     const text = transcript.dataset.finalText || "";
     if (!text) return;
-    if (window.SIGNTALK_CONFIG?.authProvider !== "pocketbase" || !window.SignTalkPocketBase) {
+    if (window.SIGNTALK_CONFIG?.authProvider !== "pocketbase" || !window.SignTalkPocketBase || !window.SIGNTALK_CONFIG?.pocketbaseUrl) {
       setStatus("Cloud transcript saving will be available after the PocketBase backend is enabled.", true);
       return;
     }
