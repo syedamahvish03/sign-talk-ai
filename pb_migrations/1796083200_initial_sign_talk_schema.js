@@ -7,6 +7,7 @@ migrate((app) => {
       { name: "display_name", type: "text", required: true, max: 120 },
       { name: "sign_language", type: "text", max: 12 },
     ],
+    createRule: "", // Allow public account registration; authRule still requires verified email to sign in.
     listRule: "id = @request.auth.id",
     viewRule: "id = @request.auth.id",
     updateRule: "id = @request.auth.id",
