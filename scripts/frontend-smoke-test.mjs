@@ -11,10 +11,11 @@ assert.ok(/<label[^>]*for="custom-name"/.test(html) && /id="customModal"[^>]*rol
 assert.ok(/<button[^>]*aria-label="Close sign training"[^>]*onclick="closeModal\(\)"/.test(html),
   "Custom sign modal must have a keyboard-accessible close button.");
 const allIds = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
+const labelAttributes = [...html.matchAll(/<label\b([^>]*)>/gi)].map((match) => match[1]);
 for (const match of html.matchAll(/<(input|select|textarea)\b([^>]*)>/gi)) {
   const id = match[2].match(/\bid="([^"]+)"/)?.[1];
-  assert.ok(id && new RegExp(\`<label\\b[^>]*for="\${id}"\`).test(html),
-    \`Form control \${id || match[1]} must have an associated label.\`);
+  assert.ok(id && labelAttributes.some((attributes) => attributes.includes('for="' + id + '"')),
+    "Form control " + (id || match[1]) + " must have an associated label.");
 }
 for (const match of html.matchAll(/<button\b([^>]*)>/gi)) {
   assert.ok(/\btype="(?:button|submit|reset)"/.test(match[1]),
