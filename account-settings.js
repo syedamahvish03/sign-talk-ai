@@ -88,10 +88,6 @@
     saveButton.disabled = true;
     setStatus("Saving preferences…");
     try {
-      await window.SignTalkPocketBase.updateProfile({
-        displayName: displayName?.value,
-        signLanguage: signLanguage.value,
-      });
       if (speechLanguage) {
         await window.SignTalkPocketBase.savePreferences({
           preferredLanguage: speechLanguage.value,
@@ -104,13 +100,16 @@
           speechRate: Number(speechOutputRate?.value || 0.9),
         });
       }
+      await window.SignTalkPocketBase.updateProfile({
+        displayName: displayName?.value,
+        signLanguage: signLanguage.value,
+      });
       window.signTalkSpeechPreferences = {
         enabled: Boolean(speechOutputEnabled?.checked),
         rate: Number(speechOutputRate?.value || 0.9),
       };
       window.setSpeechOutputSettings?.(window.signTalkSpeechPreferences);
       setStatus("Account preferences saved.");
-      window.dispatchEvent(new Event("sign-talk-auth-change"));
     } catch (error) {
       setStatus(error.message || "Could not save preferences.", true);
     } finally {
