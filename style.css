@@ -822,3 +822,11 @@ body:not(.authenticated) #logout-button {
   line-height: 1.5;
   text-align: left;
 }
+
+
+.camera-privacy-note {
+  margin: 0.65rem 0 1rem;
+  color: var(--muted, #64748b);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
