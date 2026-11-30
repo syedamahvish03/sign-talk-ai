@@ -1,6 +1,6 @@
 # PocketBase backend (migration in progress)
 
-This backend is being introduced alongside the existing Netlify frontend. The container and CI tests are pinned to PocketBase v0.40.6. This is the last PocketBase binary release available from the former GitHub release host and the latest binary verified by this repository's CI. Newer PocketBase releases have moved to the maintainer's new distribution host; do not change the pin until the new binary URL and checksum can be verified in CI. Review upstream release notes and rerun migrations and security tests before changing the pin. The existing Supabase and Netlify gesture paths are intentionally left in place until the replacement has been deployed and tested.
+This backend is being introduced alongside the existing Netlify frontend. The container and CI tests are pinned to PocketBase v0.40.6. This is the last PocketBase binary release available from the former GitHub release host and the latest binary verified by this repository's CI. Newer PocketBase releases have moved to the maintainer's new distribution host; do not change the pin until the exact new binary URL and checksum can be verified in CI. Review upstream release notes and rerun migrations and security tests before changing the pin. The existing Supabase and Netlify gesture paths are intentionally left in place until the replacement has been deployed and tested.
 
 ## Files
 
