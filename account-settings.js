@@ -37,6 +37,7 @@
     if (!user) {
       userLabel.textContent = "Sign in to manage your preferences.";
       signLanguage.disabled = true;
+      if (displayName) displayName.disabled = true;
       saveButton.disabled = true;
       if (speechOutputEnabled) speechOutputEnabled.disabled = true;
       if (speechOutputRate) speechOutputRate.disabled = true;
