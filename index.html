@@ -135,6 +135,11 @@
           </div>
           <p id="speech-status" role="status" aria-live="polite">Microphone is off.</p>
           <div id="speech-transcript" class="speech-transcript" role="log" aria-live="polite"></div>
+          <section class="speech-sign-cues" aria-labelledby="speech-sign-cues-title">
+            <h4 id="speech-sign-cues-title">Available sign cues</h4>
+            <p class="speech-sign-cues-note">Static hand-pose references from your selected sign-language library. These are visual cues, not a complete sign-language translation.</p>
+            <div id="speech-sign-cues-list" aria-live="polite"></div>
+          </section>
           <p class="speech-privacy-hint">The app does not save microphone recordings. Browser speech recognition may be processed by your browser's speech service.</p>
         </section>
       </main>
@@ -320,6 +325,7 @@
     <script src="speech-input.js"></script>
     <script src="saved-conversations.js"></script>
     <script src="account-settings.js"></script>
+    <script src="sign-visualizer.js"></script>
 
     <script src="script.js"></script>
   </body>
