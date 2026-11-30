@@ -52,17 +52,17 @@
     return signs;
   }
 
-  function drawHand(canvas, landmarks) {
+  function drawHand(canvas, landmarks, fixedBounds = null) {
     const ctx = canvas.getContext("2d");
     const width = canvas.width;
     const height = canvas.height;
     const padding = 22;
     const xs = landmarks.map((point) => point.x);
     const ys = landmarks.map((point) => point.y);
-    const minX = Math.min(...xs);
-    const maxX = Math.max(...xs);
-    const minY = Math.min(...ys);
-    const maxY = Math.max(...ys);
+    const minX = fixedBounds?.minX ?? Math.min(...xs);
+    const maxX = fixedBounds?.maxX ?? Math.max(...xs);
+    const minY = fixedBounds?.minY ?? Math.min(...ys);
+    const maxY = fixedBounds?.maxY ?? Math.max(...ys);
     const rangeX = Math.max(maxX - minX, 0.001);
     const rangeY = Math.max(maxY - minY, 0.001);
     const scale = Math.min((width - padding * 2) / rangeX, (height - padding * 2) / rangeY);
@@ -100,11 +100,18 @@
       frame.every((point) => point && Number.isFinite(point.x) && Number.isFinite(point.y)));
     if (safeFrames.length < 2) return false;
 
+    const allPoints = safeFrames.flat();
+    const fixedBounds = {
+      minX: Math.min(...allPoints.map((point) => point.x)),
+      maxX: Math.max(...allPoints.map((point) => point.x)),
+      minY: Math.min(...allPoints.map((point) => point.y)),
+      maxY: Math.max(...allPoints.map((point) => point.y)),
+    };
     let frameIndex = 0;
     const delay = Math.max(40, Math.min(1000, 1000 / (Number(frameRate) || 10)));
     const drawNext = () => {
       if (!canvas.isConnected) return;
-      drawHand(canvas, safeFrames[frameIndex]);
+      drawHand(canvas, safeFrames[frameIndex], fixedBounds);
       frameIndex = (frameIndex + 1) % safeFrames.length;
       window.setTimeout(drawNext, delay);
     };
