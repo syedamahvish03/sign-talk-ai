@@ -359,3 +359,94 @@ body:not(.authenticated) #logout-button {
     font-size: 28px;
   }
 }
+
+/* Two-way speech-to-text panel */
+.speech-input-card {
+  margin-top: 22px;
+  padding: 22px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 18px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+}
+.speech-input-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.speech-input-heading h3 {
+  margin: 0 0 6px;
+  color: var(--text);
+}
+.speech-input-heading p,
+.speech-privacy-hint {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.privacy-note {
+  color: #6ee7b7;
+  font-size: 12px;
+}
+.speech-input-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.speech-input-controls label {
+  color: #cbd5e1;
+  font-size: 13px;
+}
+.speech-input-controls select {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid #475569;
+  border-radius: 9px;
+  background: #0f172a;
+  color: #f8fafc;
+}
+.speech-input-controls .nav-btn {
+  min-height: 40px;
+  padding: 0 14px;
+}
+.speech-input-controls button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+#speech-status {
+  min-height: 20px;
+  margin: 14px 0 8px;
+  color: #a7f3d0;
+  font-size: 13px;
+}
+#speech-status[data-state="error"] {
+  color: #fca5a5;
+}
+.speech-transcript {
+  min-height: 76px;
+  padding: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.65);
+  color: #f8fafc;
+  font-size: 18px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.speech-privacy-hint {
+  margin-top: 10px;
+}
+@media (max-width: 640px) {
+  .speech-input-card { padding: 16px; }
+  .speech-input-controls { align-items: stretch; }
+  .speech-input-controls label { width: 100%; }
+  .speech-input-controls select,
+  .speech-input-controls .nav-btn { flex: 1 1 auto; }
+}
