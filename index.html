@@ -214,6 +214,10 @@
       </form>
 
       <div class="auth-switch">
+        <button type="button" id="show-reset" class="auth-link-button">Forgot password?</button>
+      </div>
+
+      <div class="auth-switch">
         <span>Don't have an account?</span>
         <button
           type="button"
@@ -303,6 +307,44 @@
         </button>
       </div>
 
+    </div>
+
+    <!-- =========================
+         PASSWORD RECOVERY VIEW
+         ========================= -->
+    <div id="password-reset-view" style="display: none;">
+      <div class="auth-heading">
+        <h2>Reset your password</h2>
+        <p>Request a secure reset link, then choose a new password.</p>
+      </div>
+
+      <form id="password-reset-request-form">
+        <div class="auth-field">
+          <label for="reset-request-email">Email address</label>
+          <input id="reset-request-email" type="email" autocomplete="email" required placeholder="Enter your account email" />
+        </div>
+        <button type="submit" class="auth-primary-button">Send reset link</button>
+      </form>
+
+      <form id="password-reset-confirm-form" style="display: none; margin-top: 18px;">
+        <div class="auth-field">
+          <label for="reset-token">Reset token</label>
+          <input id="reset-token" type="text" autocomplete="one-time-code" required placeholder="Paste the token from your email" />
+        </div>
+        <div class="auth-field">
+          <label for="reset-new-password">New password</label>
+          <input id="reset-new-password" type="password" autocomplete="new-password" minlength="8" required />
+        </div>
+        <div class="auth-field">
+          <label for="reset-confirm-password">Confirm new password</label>
+          <input id="reset-confirm-password" type="password" autocomplete="new-password" minlength="8" required />
+        </div>
+        <button type="submit" class="auth-primary-button">Update password</button>
+      </form>
+
+      <div class="auth-switch">
+        <button type="button" id="show-login-from-reset" class="auth-link-button">Back to sign in</button>
+      </div>
     </div>
 
     <!-- Used by the existing auth.js -->
