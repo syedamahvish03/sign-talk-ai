@@ -153,3 +153,12 @@ Owner-scoped update rules check both the existing record owner and any owner/par
 ## PocketBase lifecycle note
 
 PocketBase remains pre-v1.0.0 and its maintainers do not guarantee full backward compatibility before v1.0.0. Treat upgrades as planned migrations: read release notes, back up data, test migration scripts, and verify restore before upgrading. This architecture is suitable for the current project prototype/portfolio deployment only if the owner accepts that maintenance requirement; do not use it for a production-critical service without accepting that risk.
+
+
+## Production hardening
+
+- The Render Blueprint requires a private `PB_ENCRYPTION_KEY` secret and the container starts PocketBase with `--encryptionEnv=PB_ENCRYPTION_KEY`. This encrypts sensitive application settings stored in the database, including SMTP and S3 credentials. Generate a strong random value (at least 32 characters), store it only in Render's secret environment, and keep a secure offline copy. Losing or changing the key can make encrypted settings unreadable.
+- In PocketBase Dashboard > Settings > Application, enable the built-in rate limiter before opening public registration.
+- Enable MFA for the PocketBase superuser account after SMTP/OTP delivery is verified. Never use the superuser account for routine application testing.
+- Restrict superuser IPs only if a stable administrator IP is available and the lockout/recovery process is understood; a changing home/mobile IP can lock the administrator out.
+- Use a separate S3-compatible bucket for offsite backups, as recommended by PocketBase. Verify a restore before real user data is stored.
