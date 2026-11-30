@@ -16,11 +16,17 @@ let lastDetected = null;
 let stableFrames = 0;
 function updateTrainingPrivacyNotice() {
   const notice = document.querySelector(".training-privacy-note");
-  if (!notice) return;
-  if (window.SIGNTALK_CONFIG?.authProvider === "pocketbase") {
-    notice.textContent = "Training saves normalized hand-landmark coordinates and short movement samples to your private account. Camera video is processed in your browser and is not uploaded.";
-  } else {
-    notice.textContent = "Legacy training saves normalized hand-landmark samples to a shared library that may be visible to other users. Camera video is processed in your browser and is not uploaded. Private sign storage is used after PocketBase is enabled.";
+  const cameraNotice = document.querySelector(".camera-privacy-note");
+  const usesPrivatePocketBase = window.SIGNTALK_CONFIG?.authProvider === "pocketbase";
+  if (notice) {
+    notice.textContent = usesPrivatePocketBase
+      ? "Training saves normalized hand-landmark coordinates and short movement samples to your private account. Camera video is processed in your browser and is not uploaded."
+      : "Legacy training saves normalized hand-landmark samples to a shared library that may be visible to other users. Camera video is processed in your browser and is not uploaded. Private sign storage is used after PocketBase is enabled.";
+  }
+  if (cameraNotice) {
+    cameraNotice.textContent = usesPrivatePocketBase
+      ? "Camera frames are processed locally; raw video is not uploaded or stored. Only when you explicitly train a personal sign are normalized hand-landmark samples saved to your private account."
+      : "Camera frames are processed locally; raw video is not uploaded or stored. Legacy sign training writes normalized hand-landmark samples to a shared library that may be visible to other users.";
   }
 }
 
