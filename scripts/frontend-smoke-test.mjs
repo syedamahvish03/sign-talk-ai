@@ -31,7 +31,7 @@ for (const id of [
   "speech-language", "speech-start-button", "speech-stop-button",
   "speech-transcript", "speech-save-button", "save-session-button",
   "saved-conversations-list", "saved-conversation-detail", "personal-signs-list", "refresh-personal-signs",
-  "sign-language-select", "save-account-settings", "speech-sign-cues-list",
+  "sign-language-select", "save-account-settings", "speech-sign-cues-list", "speech-output-enabled", "speech-output-rate",
 ]) {
   assert.ok(html.includes(`id="${id}"`), `index.html is missing #${id}`);
 }
@@ -71,7 +71,7 @@ assert.ok(saved.includes("listConversations") && saved.includes("listMessages"),
   "Saved conversation browser is not connected to the data adapter.");
 assert.ok(personal.includes("listPersonalSigns") && personal.includes("deletePersonalSign") && personal.includes("updatePersonalSign"),
   "Personal sign manager is missing list, deactivate, or delete operations.");
-assert.ok(account.includes("updateProfile") && account.includes("savePreferences"),
+assert.ok(account.includes("updateProfile") && account.includes("savePreferences") && account.includes("speechEnabled") && account.includes("speechRate"),
   "Account preference controls are not connected to the data adapter.");
 assert.ok(visualizer.includes("drawHand") && visualizer.includes("listPublishedSigns") && visualizer.includes("animateHand"),
   "Speech-to-sign visual cues are not connected to the sign library or temporal animation.");
