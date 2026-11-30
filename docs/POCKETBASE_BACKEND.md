@@ -9,6 +9,7 @@ This backend is being introduced alongside the existing Netlify frontend. The co
 - `render.yaml` describes a Render Docker web service with a persistent disk mounted at `/pb/pb_data`.
 - `pb_migrations/` contains versioned schema migrations. PocketBase applies unapplied migrations when the server starts.
 - `scripts/pocketbase-smoke-test.sh` starts the built container, waits for the health endpoint, creates a temporary CI-only superuser, and verifies all six application collections exist.
+- `scripts/pocketbase-schema-assert.js` checks required fields, authentication configuration, owner-only access rules, parent-conversation ownership checks, and published-only sign-library reads.
 - `pb_data/` is runtime database, uploaded-file, and settings storage. It is ignored by Git and must live on the persistent disk.
 
 ## Collections created by the initial migration
@@ -37,7 +38,7 @@ Do not deploy this Blueprint against production until the schema has been tested
 
 ## Authentication notes
 
-The `users` collection enables email/password authentication and six-digit PocketBase email OTP authentication. The collection's auth rule requires verified accounts. Email OTP is a sign-in method; it is not the same operation as resetting a forgotten password. PocketBase's built-in password-reset flow uses a reset token sent by email. If the product requires a six-digit code specifically for password recovery, that needs a separately designed and security-tested recovery flow; do not reuse login OTP as a password-reset token.
+The `app_users` collection enables email/password authentication and six-digit PocketBase email OTP authentication. The collection's auth rule requires verified accounts. Email OTP is a sign-in method; it is not the same operation as resetting a forgotten password. PocketBase's built-in password-reset flow uses a reset token sent by email. If the product requires a six-digit code specifically for password recovery, that needs a separately designed and security-tested recovery flow; do not reuse login OTP as a password-reset token.
 
 ## Frontend adapter and cutover
 
