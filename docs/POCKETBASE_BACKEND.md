@@ -132,3 +132,6 @@ The account-preferences panel also lets a user update their display name and sig
 ## Sign-out privacy cleanup
 
 When an account signs out, active browser speech recognition is stopped, the visible transcript and in-memory conversation history are cleared, and the live sentence is reset. This prevents one account's unsaved session content from remaining available to the next account using the same browser session.
+
+
+Speech synthesis uses the selected spoken-language locale (for example, `en-IN`, `hi-IN`, or `ur-PK`) so the voice output follows the user's preferred language rather than relying on the browser default.
