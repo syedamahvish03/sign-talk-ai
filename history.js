@@ -23,6 +23,18 @@ window.saveToHistoryFile = function(text, sender = "signer", language = "") {
 const saveSessionButton = document.getElementById("save-session-button");
 const historySaveStatus = document.getElementById("history-save-status");
 
+window.addEventListener("sign-talk-auth-change", (event) => {
+    if (event.detail?.user) return;
+    window.sentenceLog = [];
+    const historyList = document.getElementById("conversation-history");
+    if (historyList) historyList.replaceChildren();
+    if (saveSessionButton) {
+        saveSessionButton.disabled = true;
+        saveSessionButton.dataset.savedCount = "0";
+    }
+    if (historySaveStatus) historySaveStatus.textContent = "";
+});
+
 if (saveSessionButton) {
     saveSessionButton.addEventListener("click", async () => {
         if (!window.sentenceLog.length) return;
