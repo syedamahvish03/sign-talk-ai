@@ -109,3 +109,8 @@ The authentication screen includes request-reset and confirm-reset forms, and re
 ## Movement-aware personal sign samples
 
 PocketBase personal-sign records can store a validated `landmark_frames` sequence (2–60 frames), `duration_ms`, `frame_rate`, and `training_version`. During PocketBase-backed training, the app samples the hand for a short interval while the user performs the sign; the speech-to-sign cue panel animates those frames when a matching sign is found. The existing recognition classifier remains based on its current single-frame landmark-distance method, so this improves the visual reference without claiming full temporal sign recognition.
+
+
+## Personal sign library management
+
+The authenticated sidebar lists personal signs grouped by trained word (the three captured training samples are presented as one sign). The user can activate/deactivate all samples for a sign or delete that sign's samples. All operations use PocketBase's owner-scoped collection rules.
