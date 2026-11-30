@@ -10,7 +10,7 @@ Sign Talk AI is an accessibility-focused, browser-based communication prototype 
 - **Custom signs:** signed-in users can train personal gesture samples. PocketBase mode stores those samples in the authenticated user's private collection.
 - **Conversation history:** the user can explicitly save text transcripts and session history to their account and reopen saved conversations.
 
-The reverse-direction feature provides speech-to-text and matching static hand-pose cues from published or personal sign records; it is not yet a complete continuous sign-language avatar translator. Sign languages have their own grammar and regional variation; the app does not treat ISL, ASL, BSL, or other sign languages as interchangeable.
+The reverse-direction feature provides speech-to-text and matching static or animated hand-pose references from published or personal sign records; it is not yet a complete continuous sign-language avatar translator. Sign languages have their own grammar and regional variation; the app does not treat ISL, ASL, BSL, or other sign languages as interchangeable.
 
 ## Architecture
 
@@ -30,7 +30,7 @@ Build and run the container:
 
 ```bash
 docker build -t sign-talk-ai-pocketbase .
-docker run --rm -p 10000:10000 -v sign-talk-ai-data:/pb/pb_data sign-talk-ai-pocketbase
+docker run --rm -p 8090:10000 -v sign-talk-ai-data:/pb/pb_data sign-talk-ai-pocketbase
 ```
 
 The container applies the migrations from `pb_migrations/` at startup. Create the first PocketBase superuser using the PocketBase CLI or the admin setup flow on the local instance. Do not put superuser credentials or admin tokens in frontend files.
@@ -63,6 +63,12 @@ node --check script.js
 node --check history.js
 node --check speech-input.js
 node --check saved-conversations.js
+node --check personal-signs.js
+node --check sign-library-browser.js
+node --check sign-visualizer.js
+node --check account-settings.js
+node --check sign-talk-config.js
+node --check scripts/import-legacy-gestures.mjs
 node scripts/frontend-smoke-test.mjs
 ```
 
@@ -82,3 +88,6 @@ Users can review their personal sign library, activate or deactivate a trained w
 
 
 A searchable published sign library is included for the selected sign language. Unreviewed legacy imports remain private to administrators until approved for publication.
+
+
+See [docs/POCKETBASE_BACKEND.md](docs/POCKETBASE_BACKEND.md) for backend details and [docs/RELEASE_READINESS.md](docs/RELEASE_READINESS.md) for the deployment and migration gates.
