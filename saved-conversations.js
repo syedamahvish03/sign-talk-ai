@@ -15,7 +15,7 @@
 
   function providerReady() {
     return window.SIGNTALK_CONFIG?.authProvider === "pocketbase" &&
-      Boolean(window.SignTalkPocketBase);
+      Boolean(window.SignTalkPocketBase) && Boolean(window.SIGNTALK_CONFIG?.pocketbaseUrl);
   }
 
   async function refreshSavedConversations() {
