@@ -24,6 +24,12 @@ The reverse-direction feature provides speech-to-text and matching static or ani
 
 The existing Supabase and Netlify Blob paths are retained as compatibility paths during migration. PocketBase is loaded through a provider adapter, but the public frontend config must not be switched to PocketBase until the backend URL, email verification delivery, and deployed collection rules have been verified.
 
+## Project operations and data governance
+
+- Deployment preparation and security steps: [`docs/DEPLOYMENT_RUNBOOK.md`](docs/DEPLOYMENT_RUNBOOK.md).
+- ISL dataset sources, compatibility, attribution, and release restrictions: [`docs/ISL_DATASET_REVIEW.md`](docs/ISL_DATASET_REVIEW.md).
+- Current deployment gates: [`docs/RELEASE_READINESS.md`](docs/RELEASE_READINESS.md).
+
 ## Local PocketBase development
 
 Build and run the container:
