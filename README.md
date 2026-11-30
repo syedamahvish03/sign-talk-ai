@@ -71,3 +71,8 @@ The GitHub Actions workflow also builds the pinned PocketBase image, starts it w
 ## Deployment notes
 
 The Netlify frontend and PocketBase backend are separate services. The Render Blueprint uses persistent storage for PocketBase data; confirm the current Render pricing and service plan before creating paid resources. Never deploy the feature branch to the live site until end-to-end authentication, email delivery, camera, speech, data isolation, backups, and migration checks pass.
+
+
+## Movement-aware personal sign training
+
+PocketBase personal-sign training records a short sequence of hand landmarks (rather than only one still pose) for each training sample. The speech panel can animate these recorded frames as a visual reference when a matching word is recognized. The existing live gesture classifier continues to use its established 21-landmark matching path; sequence capture and playback are not a claim of continuous sign-language recognition or translation.
