@@ -787,3 +787,29 @@ body:not(.authenticated) #logout-button {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+
+/* Accessible custom-sign modal controls */
+#customModal .close {
+  float: right;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.75rem;
+  line-height: 1;
+  padding: 0.25rem 0.5rem;
+  cursor: pointer;
+}
+#customModal .close:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+#customModal label[for="custom-name"] {
+  display: block;
+  margin: 0.75rem 0 0.35rem;
+  text-align: left;
+}
+#customModal #custom-name {
+  width: 100%;
+  box-sizing: border-box;
+}
