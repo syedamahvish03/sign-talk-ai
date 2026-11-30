@@ -96,6 +96,11 @@ function acceptWord(word) {
     clearTimeout(sentenceTimeout);
     sentenceTimeout = setTimeout(() => {
       speak(full);
+      const sentenceItem = document.createElement("li");
+      const sentenceText = document.createElement("strong");
+      sentenceText.textContent = full;
+      sentenceItem.appendChild(sentenceText);
+      historyList.prepend(sentenceItem);
       window.saveToHistoryFile?.(full, "signer", language);
       sentenceWords = [];
     }, 3000);
