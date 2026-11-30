@@ -123,7 +123,7 @@ migrate((app) => {
   });
   app.save(signLibrary);
 }, (app) => {
-  for (const name of ["sign_library", "personal_signs", "conversation_messages", "conversations", "user_preferences", "users"]) {
+  for (const name of ["sign_library", "personal_signs", "conversation_messages", "conversations", "user_preferences", "app_users"]) {
     try {
       app.delete(app.findCollectionByNameOrId(name));
     } catch (_) {
