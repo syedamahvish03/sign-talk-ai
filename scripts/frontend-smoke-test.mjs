@@ -1,0 +1,46 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const html = readFileSync("index.html", "utf8");
+const config = readFileSync("sign-talk-config.js", "utf8");
+const auth = readFileSync("auth.js", "utf8");
+const gestures = readFileSync("script.js", "utf8");
+const history = readFileSync("history.js", "utf8");
+const speech = readFileSync("speech-input.js", "utf8");
+const saved = readFileSync("saved-conversations.js", "utf8");
+
+for (const id of [
+  "auth-screen", "login-form", "signup-form", "logout-button",
+  "speech-language", "speech-start-button", "speech-stop-button",
+  "speech-transcript", "speech-save-button", "save-session-button",
+  "saved-conversations-list", "saved-conversation-detail",
+]) {
+  assert.ok(html.includes(`id="${id}"`), `index.html is missing #${id}`);
+}
+
+const scriptOrder = [
+  "pocketbase.umd.js",
+  "sign-talk-config.js",
+  "pocketbase-client.js",
+  "auth.js",
+  "speech-input.js",
+  "saved-conversations.js",
+  "script.js",
+].map((src) => html.indexOf(src));
+assert.ok(scriptOrder.every((position) => position >= 0), "A required frontend script is not loaded.");
+assert.ok(scriptOrder.every((position, index) => index === 0 || scriptOrder[index - 1] < position),
+  "Frontend scripts are not loaded in dependency order.");
+
+assert.ok(config.includes("authProvider"), "Backend provider configuration is missing.");
+assert.ok(auth.includes("usesPocketBaseAuth") && auth.includes("SignTalkPocketBase"),
+  "Auth UI is not connected to the PocketBase provider adapter.");
+assert.ok(gestures.includes("savePersonalSign") && gestures.includes("get-gestures"),
+  "Gesture training must preserve the legacy path and support PocketBase personal signs.");
+assert.ok(history.includes("saveConversation") || history.includes("save-session-button"),
+  "Conversation history save action is missing.");
+assert.ok(speech.includes("SpeechRecognition") && speech.includes("sign-talk-speech-result"),
+  "Browser speech recognition integration is missing.");
+assert.ok(saved.includes("listConversations") && saved.includes("listMessages"),
+  "Saved conversation browser is not connected to the data adapter.");
+
+console.log("Frontend integration smoke checks passed.");
