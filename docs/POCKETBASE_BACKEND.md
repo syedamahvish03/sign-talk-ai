@@ -99,3 +99,8 @@ When the signed-in user's selected sign language has published or personal sign 
 ## Email verification and password recovery
 
 The authentication screen includes request-reset and confirm-reset forms, and reads PocketBase email action tokens from `?type=verify&token=...` or `?type=reset&token=...`. Before production use, configure PocketBase's verification and password-reset email templates to redirect to the deployed frontend with those query parameters, configure a real SMTP provider, and test both links end-to-end. Do not claim email verification or password recovery is production-ready until the deployed SMTP delivery and token round trips pass.
+
+
+## Legacy gesture import (prepared, not yet run)
+
+`scripts/import-legacy-gestures.mjs` imports the old Netlify Blob gesture list into PocketBase's shared `sign_library`. It requires runtime environment variables `LEGACY_GESTURES_URL`, `POCKETBASE_URL`, and `PB_ADMIN_TOKEN`; none are committed. The importer validates exactly 21 finite x/y landmarks, skips invalid records, and is idempotent by language/name. Imported records are **unpublished by default** and explicitly marked for review. It does not assign unknown legacy records to any customer's private `personal_signs` collection. Only set `PB_IMPORT_PUBLISH=true` after the imported signs have been reviewed by the sign-language content owner.
