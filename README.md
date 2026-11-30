@@ -30,7 +30,7 @@ Build and run the container:
 
 ```bash
 docker build -t sign-talk-ai-pocketbase .
-docker run --rm -p 8090:10000 -e POCKETBASE_ALLOWED_ORIGINS=http://localhost:5500,http://127.0.0.1:5500 -v sign-talk-ai-data:/pb/pb_data sign-talk-ai-pocketbase
+docker run --rm -p 8090:10000 -e PB_ENCRYPTION_KEY="$(openssl rand -hex 32)" -e POCKETBASE_ALLOWED_ORIGINS=http://localhost:5500,http://127.0.0.1:5500 -v sign-talk-ai-data:/pb/pb_data sign-talk-ai-pocketbase
 ```
 
 The container applies the migrations from `pb_migrations/` at startup. Create the first PocketBase superuser using the PocketBase CLI or the admin setup flow on the local instance. Do not put superuser credentials or admin tokens in frontend files.
