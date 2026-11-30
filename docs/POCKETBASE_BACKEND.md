@@ -104,3 +104,8 @@ The authentication screen includes request-reset and confirm-reset forms, and re
 ## Legacy gesture import (prepared, not yet run)
 
 `scripts/import-legacy-gestures.mjs` imports the old Netlify Blob gesture list into PocketBase's shared `sign_library`. It requires runtime environment variables `LEGACY_GESTURES_URL`, `POCKETBASE_URL`, and `PB_ADMIN_TOKEN`; none are committed. The importer validates exactly 21 finite x/y landmarks, skips invalid records, and is idempotent by language/name. Imported records are **unpublished by default** and explicitly marked for review. It does not assign unknown legacy records to any customer's private `personal_signs` collection. Only set `PB_IMPORT_PUBLISH=true` after the imported signs have been reviewed by the sign-language content owner.
+
+
+## Movement-aware personal sign samples
+
+PocketBase personal-sign records can store a validated `landmark_frames` sequence (2–60 frames), `duration_ms`, `frame_rate`, and `training_version`. During PocketBase-backed training, the app samples the hand for a short interval while the user performs the sign; the speech-to-sign cue panel animates those frames when a matching sign is found. The existing recognition classifier remains based on its current single-frame landmark-distance method, so this improves the visual reference without claiming full temporal sign recognition.
