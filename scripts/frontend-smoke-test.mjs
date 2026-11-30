@@ -9,7 +9,7 @@ const importer = readFileSync("scripts/import-legacy-gestures.mjs", "utf8");
 assert.ok(html.includes('<h1 class="logo">Sign <span>Talk</span> AI</h1>') && !html.includes("GestureTalk"),
   "Visible product branding must consistently say Sign Talk AI.");
 assert.equal((html.match(/name="viewport"/g) || []).length, 1, "index.html must have one accessible viewport declaration.");
-assert.ok(/class="output_canvas"[^>]*role="img"[^>]*aria-label="Live camera preview/.test(html) && /id="gesture-display"[^>]*role="status"[^>]*aria-live="polite"/.test(html),
+assert.ok(/class="input_video"[^>]*aria-hidden="true"/.test(html.replace(/\s+/g, " ")) && /class="output_canvas"[^>]*role="img"[^>]*aria-label="Live camera preview/.test(html) && /id="gesture-display"[^>]*role="status"[^>]*aria-live="polite"/.test(html),
   "Camera preview and recognized-gesture status must have accessible descriptions.");
 assert.ok(/id="auth-message"[^>]*role="status"[^>]*aria-live="polite"/.test(html) && /id="modal-status"[^>]*role="status"[^>]*aria-live="polite"/.test(html),
   "Authentication and training status messages must be announced to assistive technology.");
