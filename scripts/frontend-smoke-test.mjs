@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 const html = readFileSync("index.html", "utf8");
 const allIds = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
 const duplicateIds = allIds.filter((id, index) => allIds.indexOf(id) !== index);
-const scriptSources = [...html.matchAll(/<script\\s+src="([^"]+)"/g)].map((match) => match[1]);
+const scriptSources = [...html.matchAll(/<script\s+src="([^"]+)"/g)].map((match) => match[1]);
 const duplicateScripts = scriptSources.filter((source, index) => scriptSources.indexOf(source) !== index);
 assert.deepEqual([...new Set(duplicateScripts)], [], "index.html contains duplicate script includes.");
 assert.deepEqual([...new Set(duplicateIds)], [], "index.html contains duplicate element IDs.");
