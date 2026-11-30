@@ -13,4 +13,4 @@ COPY pb_migrations /pb/pb_migrations
 
 EXPOSE 10000
 
-CMD ["sh", "-c", "/pb/pocketbase serve --http=0.0.0.0:${PORT:-10000} --dir=/pb/pb_data --migrationsDir=/pb/pb_migrations"]
+CMD ["sh", "-c", "/pb/pocketbase serve --http=0.0.0.0:${PORT:-10000} --dir=/pb/pb_data --migrationsDir=/pb/pb_migrations --origins="${POCKETBASE_ALLOWED_ORIGINS:-https://gesturetalk-ai.netlify.app}"]
