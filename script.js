@@ -370,6 +370,7 @@ async function captureTemporalLandmarks(frameCount = 12, intervalMs = 100) {
 async function startCustomTraining() {
   const name = document.getElementById("custom-name").value.trim();
   if (!name) return alert("Enter word name");
+  if (name.length > 100) return alert("Sign names must be 100 characters or fewer.");
 
   const usePocketBase = window.SIGNTALK_CONFIG?.authProvider === "pocketbase";
   if (usePocketBase && !window.SignTalkPocketBase?.getCurrentUser()) {
