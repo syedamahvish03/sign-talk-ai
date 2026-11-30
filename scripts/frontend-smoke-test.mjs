@@ -67,7 +67,7 @@ assert.ok(history.includes("saveConversation") || history.includes("save-session
   "Conversation history save action is missing.");
 assert.ok(speech.includes("SpeechRecognition") && speech.includes("sign-talk-speech-result"),
   "Browser speech recognition integration is missing.");
-assert.ok(saved.includes("listConversations") && saved.includes("listMessages"),
+assert.ok(saved.includes("listConversations") && saved.includes("listMessages") && saved.includes("deleteConversation"),
   "Saved conversation browser is not connected to the data adapter.");
 assert.ok(personal.includes("listPersonalSigns") && personal.includes("deletePersonalSign") && personal.includes("updatePersonalSign"),
   "Personal sign manager is missing list, deactivate, or delete operations.");
