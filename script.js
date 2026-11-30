@@ -314,12 +314,14 @@ function closeModal() {
 
 async function captureTemporalLandmarks(frameCount = 12, intervalMs = 100) {
   const frames = [];
+  let origin = null;
   for (let index = 0; index < frameCount; index++) {
     if (Array.isArray(currentLandmarks) && currentLandmarks.length === 21) {
       const wrist = currentLandmarks[0];
+      if (!origin) origin = { x: wrist.x, y: wrist.y };
       const frame = currentLandmarks.map((point) => ({
-        x: point.x - wrist.x,
-        y: point.y - wrist.y,
+        x: point.x - origin.x,
+        y: point.y - origin.y,
       }));
       if (frame.every((point) => Number.isFinite(point.x) && Number.isFinite(point.y))) {
         frames.push(frame);
