@@ -14,6 +14,19 @@ let currentMode = "alpha";
 let isTraining = false;
 let lastDetected = null;
 let stableFrames = 0;
+function updateTrainingPrivacyNotice() {
+  const notice = document.querySelector(".training-privacy-note");
+  if (!notice) return;
+  if (window.SIGNTALK_CONFIG?.authProvider === "pocketbase") {
+    notice.textContent = "Training saves normalized hand-landmark coordinates and short movement samples to your private account. Camera video is processed in your browser and is not uploaded.";
+  } else {
+    notice.textContent = "Legacy training saves normalized hand-landmark samples to a shared library that may be visible to other users. Camera video is processed in your browser and is not uploaded. Private sign storage is used after PocketBase is enabled.";
+  }
+}
+
+updateTrainingPrivacyNotice();
+window.addEventListener("sign-talk-auth-change", updateTrainingPrivacyNotice);
+
 const STABILITY_FRAMES = 25;
 let sentenceWords = [];
 let sentenceTimeout = null;
