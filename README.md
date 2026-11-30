@@ -76,3 +76,6 @@ The Netlify frontend and PocketBase backend are separate services. The Render Bl
 ## Movement-aware personal sign training
 
 PocketBase personal-sign training records a short sequence of hand landmarks (rather than only one still pose) for each training sample. The speech panel can animate these recorded frames as a visual reference when a matching word is recognized. The existing live gesture classifier continues to use its established 21-landmark matching path; sequence capture and playback are not a claim of continuous sign-language recognition or translation.
+
+
+Users can review their personal sign library, activate or deactivate a trained word, and remove its training samples from their account.
