@@ -119,3 +119,8 @@ The authenticated sidebar lists personal signs grouped by trained word (the thre
 ## Spoken-output preferences
 
 Authenticated users can store whether spoken output is enabled and choose a speech rate. These settings are stored in the owner-scoped `user_preferences` record and applied to browser SpeechSynthesis. The microphone speech-recognition control remains user-initiated and independent of spoken-output preference.
+
+
+## Published sign library browser
+
+The sidebar provides a searchable public sign-library browser filtered by the user's selected sign language. Only records with `is_published = true` are returned by the PocketBase collection rules; unpublished review imports remain hidden.
