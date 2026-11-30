@@ -9,7 +9,7 @@ assert.deepEqual([...new Set(duplicateIds)], [], "index.html contains duplicate 
 for (const match of html.matchAll(/<script\s+src="([^"]+)"/g)) {
   const source = match[1];
   if (!/^https?:\/\//i.test(source)) {
-    assert.doesNotThrow(() => readFileSync(source, "utf8"), \`Missing local script: \${source}\`);
+    assert.doesNotThrow(() => readFileSync(source, "utf8"), "Missing local script: " + source);
   }
 }
 const config = readFileSync("sign-talk-config.js", "utf8");
