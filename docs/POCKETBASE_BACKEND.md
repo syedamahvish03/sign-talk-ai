@@ -114,3 +114,8 @@ PocketBase personal-sign records can store a validated `landmark_frames` sequenc
 ## Personal sign library management
 
 The authenticated sidebar lists personal signs grouped by trained word (the three captured training samples are presented as one sign). The user can activate/deactivate all samples for a sign or delete that sign's samples. All operations use PocketBase's owner-scoped collection rules.
+
+
+## Spoken-output preferences
+
+Authenticated users can store whether spoken output is enabled and choose a speech rate. These settings are stored in the owner-scoped `user_preferences` record and applied to browser SpeechSynthesis. The microphone speech-recognition control remains user-initiated and independent of spoken-output preference.
