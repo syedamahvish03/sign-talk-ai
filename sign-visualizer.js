@@ -1,0 +1,195 @@
+(() => {
+  "use strict";
+
+  const container = document.getElementById("speech-sign-cues-list");
+  if (!container) return;
+
+  const CONNECTIONS = [
+    [0, 1], [1, 2], [2, 3], [3, 4],
+    [0, 5], [5, 6], [6, 7], [7, 8],
+    [5, 9], [9, 10], [10, 11], [11, 12],
+    [9, 13], [13, 14], [14, 15], [15, 16],
+    [13, 17], [17, 18], [18, 19], [19, 20], [0, 17],
+  ];
+
+  let cachedSigns = null;
+  let cachedLanguage = "";
+
+  function normalize(value) {
+    return String(value || "")
+      .replace(/_v\d+$/i, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+  }
+
+  function showMessage(message) {
+    container.replaceChildren();
+    const text = document.createElement("p");
+    text.className = "speech-sign-cues-empty";
+    text.textContent = message;
+    container.appendChild(text);
+  }
+
+  async function getSigns(languageCode) {
+    if (cachedSigns && cachedLanguage === languageCode) return cachedSigns;
+    if (window.SIGNTALK_CONFIG?.authProvider !== "pocketbase" || !window.SignTalkPocketBase) {
+      return [];
+    }
+
+    const user = window.SignTalkPocketBase.getCurrentUser();
+    const published = await window.SignTalkPocketBase.listPublishedSigns(languageCode).catch(() => []);
+    const personal = user
+      ? await window.SignTalkPocketBase.listPersonalSigns().catch(() => [])
+      : [];
+    const signs = [
+      ...(Array.isArray(personal) ? personal.filter((sign) =>
+        sign.is_active !== false && sign.language_code === languageCode) : []),
+      ...(Array.isArray(published) ? published : []),
+    ].filter((sign) => Array.isArray(sign.landmarks) && sign.landmarks.length === 21);
+
+    cachedSigns = signs;
+    cachedLanguage = languageCode;
+    return signs;
+  }
+
+  function drawHand(canvas, landmarks) {
+    const ctx = canvas.getContext("2d");
+    const width = canvas.width;
+    const height = canvas.height;
+    const padding = 22;
+    const xs = landmarks.map((point) => point.x);
+    const ys = landmarks.map((point) => point.y);
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const minY = Math.min(...ys);
+    const maxY = Math.max(...ys);
+    const rangeX = Math.max(maxX - minX, 0.001);
+    const rangeY = Math.max(maxY - minY, 0.001);
+    const scale = Math.min((width - padding * 2) / rangeX, (height - padding * 2) / rangeY);
+    const offsetX = (width - rangeX * scale) / 2;
+    const offsetY = (height - rangeY * scale) / 2;
+    const points = landmarks.map((point) => ({
+      x: offsetX + (point.x - minX) * scale,
+      y: offsetY + (point.y - minY) * scale,
+    }));
+
+    ctx.clearRect(0, 0, width, height);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#34d399";
+    ctx.lineWidth = 4;
+    for (const [from, to] of CONNECTIONS) {
+      ctx.beginPath();
+      ctx.moveTo(points[from].x, points[from].y);
+      ctx.lineTo(points[to].x, points[to].y);
+      ctx.stroke();
+    }
+
+    for (const point of points) {
+      ctx.beginPath();
+      ctx.arc(point.x, point.y, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#f8fafc";
+      ctx.fill();
+    }
+  }
+
+  function matchWords(words, signs) {
+    const byName = new Map();
+    for (const sign of signs) {
+      const key = normalize(sign.name);
+      if (key && !byName.has(key)) byName.set(key, sign);
+    }
+
+    const matches = [];
+    const missing = [];
+    for (let index = 0; index < words.length;) {
+      let match = null;
+      let consumed = 0;
+      for (let length = Math.min(3, words.length - index); length >= 1; length--) {
+        const phrase = words.slice(index, index + length).join(" ");
+        const found = byName.get(normalize(phrase));
+        if (found) {
+          match = found;
+          consumed = length;
+          break;
+        }
+      }
+      if (match) {
+        matches.push({ spoken: words.slice(index, index + consumed).join(" "), sign: match });
+        index += consumed;
+      } else {
+        missing.push(words[index]);
+        index++;
+      }
+    }
+    return { matches, missing };
+  }
+
+  async function renderCues(text) {
+    if (!text.trim()) {
+      showMessage("Speak a phrase to see matching sign references.");
+      return;
+    }
+    if (window.SIGNTALK_CONFIG?.authProvider !== "pocketbase" || !window.SignTalkPocketBase) {
+      showMessage("Sign references will be available after the PocketBase library is enabled.");
+      return;
+    }
+
+    const user = window.SignTalkPocketBase.getCurrentUser();
+    const languageCode = user?.sign_language || "ISL";
+    showMessage("Looking for matching sign references…");
+
+    try {
+      const signs = await getSigns(languageCode);
+      const words = text.trim().split(/\s+/).filter(Boolean).slice(0, 36);
+      const { matches, missing } = matchWords(words, signs);
+      container.replaceChildren();
+
+      if (!matches.length) {
+        showMessage("No matching published or personal sign cues were found for this phrase yet.");
+        return;
+      }
+
+      const cards = document.createElement("div");
+      cards.className = "speech-sign-cue-grid";
+      for (const item of matches) {
+        const card = document.createElement("article");
+        card.className = "speech-sign-cue-card";
+        const title = document.createElement("strong");
+        title.textContent = item.spoken;
+        const canvas = document.createElement("canvas");
+        canvas.width = 180;
+        canvas.height = 180;
+        canvas.setAttribute("aria-label", `Static hand pose for ${item.spoken}`);
+        drawHand(canvas, item.sign.landmarks);
+        const source = document.createElement("span");
+        source.textContent = item.sign.is_published ? "Published reference" : "Your personal sign";
+        card.append(title, canvas, source);
+        cards.appendChild(card);
+      }
+      container.appendChild(cards);
+
+      if (missing.length) {
+        const note = document.createElement("p");
+        note.className = "speech-sign-cues-empty";
+        note.textContent = `No sign reference yet for: ${[...new Set(missing)].join(", ")}.`;
+        container.appendChild(note);
+      }
+    } catch (error) {
+      showMessage(error.message || "Could not load sign references.");
+    }
+  }
+
+  window.addEventListener("sign-talk-speech-result", () => {
+    const transcript = window.getSignTalkSpeechTranscript?.() || "";
+    renderCues(transcript);
+  });
+
+  window.addEventListener("sign-talk-auth-change", () => {
+    cachedSigns = null;
+    const transcript = window.getSignTalkSpeechTranscript?.() || "";
+    if (transcript) renderCues(transcript);
+  });
+
+  showMessage("Speak a phrase to see matching sign references.");
+})();
