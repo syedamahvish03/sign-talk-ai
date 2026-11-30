@@ -246,7 +246,9 @@
       changes.sign_language = value;
     }
     if (!Object.keys(changes).length) return toAppUser(user);
-    const record = await getClient().collection(COLLECTIONS.users).update(user.id, changes);
+    const pb = getClient();
+    const record = await pb.collection(COLLECTIONS.users).update(user.id, changes);
+    pb.authStore.save(pb.authStore.token, record);
     return toAppUser(record);
   }
 
@@ -268,8 +270,10 @@
     const user = requireUser();
     const changes = {};
     if (preferredLanguage !== undefined) {
-      const value = String(preferredLanguage).trim().toUpperCase();
-      if (!/^[A-Z0-9_-]{2,12}$/.test(value)) throw new Error("Invalid preferred language code.");
+      const raw = String(preferredLanguage).trim();
+      const match = raw.match(/^([a-z]{2,3})(?:-([a-z0-9]{2,8}))?$/i);
+      if (!match) throw new Error("Invalid preferred language code.");
+      const value = match[1].toLowerCase() + (match[2] ? `-${match[2].toUpperCase()}` : "");
       changes.preferred_language = value;
     }
     if (speechEnabled !== undefined) changes.speech_enabled = Boolean(speechEnabled);
