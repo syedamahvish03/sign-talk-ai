@@ -176,11 +176,12 @@ if (signupForm) {
     try {
       showAuthMessage("Creating your account...");
 
-      await signUpUser(name, email, password);
-
-      showAuthMessage(
-        "Account created. Check your email to verify your account.",
-      );
+      const result = await signUpUser(name, email, password);
+      if (usesPocketBaseAuth() && result?.verificationSent === false) {
+        showAuthMessage("Account created, but the verification email could not be sent. Please contact support before trying to sign in.", true);
+      } else {
+        showAuthMessage("Account created. Check your email to verify your account.");
+      }
     } catch (error) {
       console.error("Signup error:", error);
       showAuthMessage(error.message, true);
