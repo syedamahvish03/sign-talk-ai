@@ -33,6 +33,7 @@ jobs:
           node --check history.js
           node --check speech-input.js
           node --check saved-conversations.js
+          node --check account-settings.js
           node --check sign-talk-config.js
           node --check scripts/pocketbase-schema-assert.js
           node --check scripts/pocketbase-access-test.mjs
