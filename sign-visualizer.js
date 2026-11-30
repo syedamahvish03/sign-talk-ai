@@ -93,6 +93,25 @@
     }
   }
 
+  function animateHand(canvas, frames, frameRate = 10) {
+    if (!Array.isArray(frames) || frames.length < 2) return false;
+    const safeFrames = frames.slice(0, 60).filter((frame) =>
+      Array.isArray(frame) && frame.length === 21 &&
+      frame.every((point) => point && Number.isFinite(point.x) && Number.isFinite(point.y)));
+    if (safeFrames.length < 2) return false;
+
+    let frameIndex = 0;
+    const delay = Math.max(40, Math.min(1000, 1000 / (Number(frameRate) || 10)));
+    const drawNext = () => {
+      if (!canvas.isConnected) return;
+      drawHand(canvas, safeFrames[frameIndex]);
+      frameIndex = (frameIndex + 1) % safeFrames.length;
+      window.setTimeout(drawNext, delay);
+    };
+    drawNext();
+    return true;
+  }
+
   function matchWords(words, signs) {
     const byName = new Map();
     for (const sign of signs) {
@@ -161,9 +180,18 @@
         canvas.width = 180;
         canvas.height = 180;
         canvas.setAttribute("aria-label", `Static hand pose for ${item.spoken}`);
-        drawHand(canvas, item.sign.landmarks);
+        const sequence = Array.isArray(item.sign.landmark_frames)
+          ? item.sign.landmark_frames
+          : (() => {
+              try { return JSON.parse(item.sign.landmark_frames || "[]"); }
+              catch (_) { return []; }
+            })();
+        const animated = animateHand(canvas, sequence, item.sign.frame_rate);
+        if (!animated) drawHand(canvas, item.sign.landmarks);
         const source = document.createElement("span");
-        source.textContent = item.sign.is_published ? "Published reference" : "Your personal sign";
+        source.textContent = animated
+          ? (item.sign.is_published ? "Animated published reference" : "Your animated personal sign")
+          : (item.sign.is_published ? "Static published reference" : "Your static personal sign");
         card.append(title, canvas, source);
         cards.appendChild(card);
       }
