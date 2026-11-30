@@ -84,3 +84,8 @@ Conversation text remains in the current page session unless the user explicitly
 ## Saved conversation UI
 
 The app now has a saved-conversation browser in the sidebar. It lists only the signed-in user's conversations and loads their text messages on selection. Saving remains an explicit action from the speech transcript panel or the conversation-history panel. The list refreshes after a save and on account changes. Message content is rendered with text nodes rather than HTML injection.
+
+
+## Account preferences
+
+The frontend includes a staged account-preferences panel for the user's display identity and sign-language choice (ISL, ASL, or BSL). The selected sign language is stored on the PocketBase auth record; the speech-recognition locale is stored separately in `user_preferences.preferred_language`. Locale values retain BCP-47 casing (for example `en-IN`) so they match the browser speech-recognition language selector. These controls activate when PocketBase is selected and a user is authenticated.
