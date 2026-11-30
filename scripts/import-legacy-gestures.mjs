@@ -86,7 +86,7 @@ let wouldImport = 0;
 let skipped = 0;
 let invalid = 0;
 for (const gesture of legacy) {
-  const name = String(gesture.gesture_name || "").trim().slice(0, 120);
+  const name = String(gesture.gesture_name || "").trim().replace(/_v\\d+$/i, "").slice(0, 120);
   const landmarks = readLandmarks(gesture);
   if (!name || !landmarks) {
     invalid++;
