@@ -91,6 +91,31 @@
             ---
           </p>
         </div>
+
+        <section class="speech-input-card" aria-labelledby="speech-input-title">
+          <div class="speech-input-heading">
+            <div>
+              <h3 id="speech-input-title">Speak to the signer</h3>
+              <p>Turn spoken words into live text for the other person.</p>
+            </div>
+            <span class="privacy-note">Microphone is used only when you start listening</span>
+          </div>
+          <div class="speech-input-controls">
+            <label for="speech-language">Spoken language</label>
+            <select id="speech-language">
+              <option value="en-IN">English (India)</option>
+              <option value="hi-IN">Hindi</option>
+              <option value="ur-PK">Urdu</option>
+              <option value="en-US">English (US)</option>
+            </select>
+            <button id="speech-start-button" class="nav-btn" type="button">Start listening</button>
+            <button id="speech-stop-button" class="nav-btn" type="button" disabled>Stop</button>
+            <button id="speech-clear-button" class="nav-btn" type="button">Clear text</button>
+          </div>
+          <p id="speech-status" role="status" aria-live="polite">Microphone is off.</p>
+          <div id="speech-transcript" class="speech-transcript" role="log" aria-live="polite"></div>
+          <p class="speech-privacy-hint">The app does not save microphone recordings. Browser speech recognition may be processed by your browser's speech service.</p>
+        </section>
       </main>
     </div>
 
@@ -264,6 +289,7 @@
 
     <script src="formatter.js"></script>
     <script src="history.js"></script>
+    <script src="speech-input.js"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
     <script src="supabase-client.js"></script>
