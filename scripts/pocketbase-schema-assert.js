@@ -40,7 +40,7 @@ process.stdin.on("end", () => {
   const preferences = requireCollection("user_preferences", ["user", "preferred_language", "speech_enabled", "speech_rate", "theme", "settings"]);
   const conversations = requireCollection("conversations", ["user", "title", "sign_language", "direction", "started_at", "ended_at", "metadata"]);
   const messages = requireCollection("conversation_messages", ["user", "conversation", "sender", "content", "language", "sequence", "metadata"]);
-  const personalSigns = requireCollection("personal_signs", ["user", "name", "language_code", "description", "landmarks", "training_version", "is_active"]);
+  const personalSigns = requireCollection("personal_signs", ["user", "name", "language_code", "description", "landmarks", "landmark_frames", "duration_ms", "frame_rate", "training_version", "is_active"]);
   requireOwnerRules(preferences, "user_preferences");
   requireOwnerRules(conversations, "conversations");
   requireOwnerRules(personalSigns, "personal_signs");
@@ -52,7 +52,7 @@ process.stdin.on("end", () => {
     }
   }
 
-  const library = requireCollection("sign_library", ["name", "language_code", "description", "landmarks", "category", "is_published", "source"]);
+  const library = requireCollection("sign_library", ["name", "language_code", "description", "landmarks", "landmark_frames", "duration_ms", "frame_rate", "category", "is_published", "source"]);
   if (library.listRule !== "is_published = true" || library.viewRule !== "is_published = true") {
     throw new Error("sign_library must expose only published entries");
   }
