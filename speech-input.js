@@ -145,5 +145,20 @@
     }
   });
 
+  window.addEventListener("sign-talk-auth-change", (event) => {
+    if (event.detail?.user) return;
+    if (listening) recognition.stop();
+    transcript.dataset.finalText = "";
+    transcript.textContent = "";
+    if (saveButton) {
+      saveButton.disabled = true;
+      delete saveButton.dataset.savedText;
+    }
+    setStatus("Microphone is off. Sign in to start a new conversation.");
+    window.dispatchEvent(new CustomEvent("sign-talk-speech-result", {
+      detail: { text: "", language: languageSelect.value || "en-IN" },
+    }));
+  });
+
   window.getSignTalkSpeechTranscript = () => transcript.dataset.finalText || "";
 })();
