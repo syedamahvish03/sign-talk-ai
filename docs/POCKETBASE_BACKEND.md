@@ -8,6 +8,7 @@ This backend is being introduced alongside the existing Netlify frontend. The co
 - `Dockerfile` downloads a pinned PocketBase release (v0.40.6) and runs it on Render's assigned `PORT`.
 - `render.yaml` describes a Render Docker web service with a persistent disk mounted at `/pb/pb_data`.
 - `pb_migrations/` contains versioned schema migrations. PocketBase applies unapplied migrations when the server starts.
+- `scripts/pocketbase-smoke-test.sh` starts the built container, waits for the health endpoint, creates a temporary CI-only superuser, and verifies all six application collections exist.
 - `pb_data/` is runtime database, uploaded-file, and settings storage. It is ignored by Git and must live on the persistent disk.
 
 ## Collections created by the initial migration
