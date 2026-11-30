@@ -55,6 +55,24 @@
         const date = conversation.started_at ? new Date(conversation.started_at) : null;
         const dateLabel = date && !Number.isNaN(date.getTime()) ? date.toLocaleString() : "";
         button.textContent = [conversation.title || "Conversation", dateLabel].filter(Boolean).join(" · ");
+        const rename = document.createElement("button");
+        rename.type = "button";
+        rename.className = "saved-conversation-rename";
+        rename.textContent = "Rename";
+        rename.setAttribute("aria-label", `Rename ${conversation.title || "conversation"}`);
+        rename.addEventListener("click", async () => {
+          const nextTitle = window.prompt("Rename this conversation", conversation.title || "Conversation");
+          if (nextTitle === null || !nextTitle.trim()) return;
+          rename.disabled = true;
+          try {
+            await window.SignTalkPocketBase.updateConversation(conversation.id, { title: nextTitle.trim() });
+            await refreshSavedConversations();
+          } catch (error) {
+            rename.disabled = false;
+            showMessage(list, error.message || "Could not rename this conversation.");
+          }
+        });
+
         const remove = document.createElement("button");
         remove.type = "button";
         remove.className = "saved-conversation-delete";
@@ -75,7 +93,7 @@
             showMessage(list, error.message || "Could not delete this conversation.");
           }
         });
-        row.append(button, remove);
+        row.append(button, rename, remove);
         item.appendChild(row);
         list.appendChild(item);
       }
