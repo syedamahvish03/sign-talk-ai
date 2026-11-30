@@ -2,7 +2,7 @@
 migrate((app) => {
   const users = new Collection({
     type: "auth",
-    name: "users",
+    name: "app_users",
     fields: [
       { name: "display_name", type: "text", required: true, max: 120 },
       { name: "sign_language", type: "text", max: 12 },
