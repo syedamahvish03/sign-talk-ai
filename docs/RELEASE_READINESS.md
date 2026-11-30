@@ -7,8 +7,8 @@ This checklist is intentionally separate from the implementation work. The Pocke
 - PocketBase Docker image builds from the pinned version.
 - All six collections and their access rules are created by the migration.
 - CI starts PocketBase, applies migrations, checks the schema, and exercises two-account isolation.
-- CI covers public signup, the verified-email sign-in gate, profile self-update, cross-user conversation/message/personal-sign/preference isolation, and published-only sign-library visibility.
-- Frontend smoke checks validate script order, unique element IDs, local script assets, account settings, speech controls, saved conversations, personal signs, and sign-library UI.
+- CI covers public signup, the verified-email sign-in gate, profile self-update, cross-user conversation/message/personal-sign/preference isolation, owner CRUD, protected sign-library writes, conversation-message cascade deletion, and published-only sign-library visibility.
+- Frontend smoke checks validate script order, unique element IDs, local script assets, labelled form controls, explicit button types, keyboard-accessible modal behavior, privacy-safe logging, account settings, speech controls, saved conversations, personal signs, and sign-library UI.
 - No camera frames, microphone recordings, or raw audio are stored by the application.
 
 ## Required before deployment
