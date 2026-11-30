@@ -120,11 +120,7 @@ function showApplication(user = null) {
 
   if (user) {
     window.currentUser = user;
-    console.log("✅ Current Sign Talk AI user:", {
-      id: user.id,
-      email: user.email,
-      name: user.user_metadata?.display_name || "",
-    });
+    console.info("Sign Talk AI account session active.");
   }
 }
 
