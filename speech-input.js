@@ -1,0 +1,108 @@
+(() => {
+  "use strict";
+
+  const startButton = document.getElementById("speech-start-button");
+  const stopButton = document.getElementById("speech-stop-button");
+  const clearButton = document.getElementById("speech-clear-button");
+  const languageSelect = document.getElementById("speech-language");
+  const status = document.getElementById("speech-status");
+  const transcript = document.getElementById("speech-transcript");
+  if (!startButton || !stopButton || !languageSelect || !status || !transcript) return;
+
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+  let listening = false;
+
+  function setStatus(message, isError = false) {
+    status.textContent = message;
+    status.dataset.state = isError ? "error" : "normal";
+  }
+
+  function setListening(value) {
+    listening = value;
+    startButton.disabled = value;
+    stopButton.disabled = !value;
+    startButton.textContent = value ? "Listening…" : "Start listening";
+  }
+
+  if (!Recognition) {
+    startButton.disabled = true;
+    stopButton.disabled = true;
+    setStatus("Speech recognition is not supported in this browser. Try a supported Chromium browser.", true);
+    return;
+  }
+
+  recognition = new Recognition();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    setListening(true);
+    setStatus("Listening. Speak clearly; your transcript will appear below.");
+  };
+
+  recognition.onresult = (event) => {
+    let interim = "";
+    const completed = [];
+    for (let index = event.resultIndex; index < event.results.length; index++) {
+      const result = event.results[index];
+      const text = result[0]?.transcript?.trim();
+      if (!text) continue;
+      if (result.isFinal) completed.push(text);
+      else interim += (interim ? " " : "") + text;
+    }
+
+    if (completed.length) {
+      const finalText = completed.join(" ").trim();
+      const previous = transcript.dataset.finalText || "";
+      const combined = [previous, finalText].filter(Boolean).join(" ").trim();
+      transcript.dataset.finalText = combined;
+      transcript.textContent = combined + (interim ? ` ${interim}` : "");
+      if (typeof window.saveToHistoryFile === "function") window.saveToHistoryFile(finalText);
+      window.dispatchEvent(new CustomEvent("sign-talk-speech-result", {
+        detail: { text: finalText, language: recognition.lang },
+      }));
+    } else {
+      transcript.textContent = (transcript.dataset.finalText || "") + (interim ? ` ${interim}` : "");
+    }
+  };
+
+  recognition.onerror = (event) => {
+    const messages = {
+      "not-allowed": "Microphone permission was denied. Allow microphone access and try again.",
+      "no-speech": "No speech was detected. Try speaking a little louder.",
+      "audio-capture": "No microphone was found on this device.",
+      "network": "The browser speech service is unavailable. Check your connection.",
+    };
+    setStatus(messages[event.error] || `Speech recognition error: ${event.error}`, true);
+    setListening(false);
+  };
+
+  recognition.onend = () => {
+    setListening(false);
+    if (status.dataset.state !== "error") setStatus("Stopped listening. Your transcript remains on this screen.");
+  };
+
+  startButton.addEventListener("click", () => {
+    if (listening) return;
+    recognition.lang = languageSelect.value || "en-IN";
+    try {
+      recognition.start();
+    } catch (error) {
+      setStatus(error.message || "Could not start speech recognition.", true);
+    }
+  });
+
+  stopButton.addEventListener("click", () => {
+    if (listening) recognition.stop();
+  });
+
+  clearButton?.addEventListener("click", () => {
+    transcript.dataset.finalText = "";
+    transcript.textContent = "";
+    setStatus("Transcript cleared.");
+  });
+
+  window.getSignTalkSpeechTranscript = () => transcript.dataset.finalText || "";
+})();
