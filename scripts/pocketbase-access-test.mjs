@@ -67,6 +67,35 @@ async function expectDenied(result, label) {
   expect(!result.ok, `Security failure: non-owner was allowed to ${label} (HTTP ${result.status})`);
 }
 
+const registrationEmail = `signup-${suffix}@example.invalid`;
+const registration = await api("/api/collections/app_users/records", {
+  method: "POST",
+  body: {
+    email: registrationEmail,
+    password,
+    passwordConfirm: password,
+    display_name: "Public registration",
+    sign_language: "ISL",
+  },
+});
+expect(registration.ok, `Public account registration failed: ${JSON.stringify(registration.data)}`);
+const unverifiedLogin = await api("/api/collections/app_users/auth-with-password", {
+  method: "POST",
+  body: { identity: registrationEmail, password },
+});
+expectDenied(unverifiedLogin, "sign in before verifying email");
+const verified = await api(`/api/collections/app_users/records/${registration.data.id}`, {
+  token: adminToken,
+  method: "PATCH",
+  body: { verified: true },
+});
+expect(verified.ok, "Admin could not verify test account.");
+const verifiedLogin = await api("/api/collections/app_users/auth-with-password", {
+  method: "POST",
+  body: { identity: registrationEmail, password },
+});
+expect(verifiedLogin.ok && verifiedLogin.data?.token, "Verified account could not sign in.");
+
 const owner = await createUser("owner");
 const other = await createUser("other");
 
@@ -153,12 +182,57 @@ await expectDenied(
   "modify another user's profile",
 );
 
+const profileUpdate = await api(`/api/collections/app_users/records/${owner.id}`, {
+  token: owner.token,
+  method: "PATCH",
+  body: { display_name: "Owner profile updated" },
+});
+expect(profileUpdate.ok && profileUpdate.data?.display_name === "Owner profile updated",
+  "A user could not update their own profile.");
+
+const unpublished = await api("/api/collections/sign_library/records", {
+  token: adminToken,
+  method: "POST",
+  body: {
+    name: "CI unpublished sign",
+    language_code: "ISL",
+    description: "Must not be public",
+    landmarks,
+    is_published: false,
+    source: "ci-access-test",
+  },
+});
+expect(unpublished.ok, "Could not create unpublished sign-library test record.");
+
+const publishedRecord = await api("/api/collections/sign_library/records", {
+  token: adminToken,
+  method: "POST",
+  body: {
+    name: "CI published sign",
+    language_code: "ISL",
+    description: "Public test record",
+    landmarks,
+    is_published: true,
+    source: "ci-access-test",
+  },
+});
+expect(publishedRecord.ok, "Could not create published sign-library test record.");
+
 const published = await api("/api/collections/sign_library/records?page=1&perPage=100");
 expect(published.ok, "Public sign-library listing should be readable.");
 expect(
   (published.data.items || []).every((item) => item.is_published === true),
   "Public sign-library listing exposed an unpublished record.",
 );
+expect(
+  (published.data.items || []).some((item) => item.id === publishedRecord.data.id),
+  "Public sign-library listing did not include a published record.",
+);
+expect(
+  !(published.data.items || []).some((item) => item.id === unpublished.data.id),
+  "Public sign-library listing exposed the unpublished test record.",
+);
 
+console.log("Public signup, verified sign-in, and self-profile update passed.");
 console.log("Two-account isolation passed: conversations, messages, personal signs, preferences, and profiles.");
 console.log("Public sign-library visibility is restricted to published records.");
