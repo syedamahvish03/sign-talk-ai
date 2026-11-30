@@ -59,4 +59,6 @@ for collection in app_users user_preferences conversations conversation_messages
   fi
 done
 
-echo "PocketBase health and all six application collections verified."
+printf '%s' "$COLLECTIONS" | node scripts/pocketbase-schema-assert.js
+
+echo "PocketBase health, six collections, field definitions, and access rules verified."
