@@ -138,6 +138,8 @@ assert.ok(visualizer.includes("renderVersion") && visualizer.includes("!window.S
   "Speech sign cues must ignore stale personal sign results after sign-out.");
 assert.ok(visualizer.includes("drawHand") && visualizer.includes("listPublishedSigns") && visualizer.includes("animateHand"),
   "Speech-to-sign visual cues are not connected to the sign library or temporal animation.");
+assert.ok(gestures.includes("event.key === \"Escape\"") && gestures.includes("custom-name") && gestures.includes("aria-hidden"),
+  "Sign training modal must manage focus and support Escape dismissal.");
 assert.ok(gestures.includes("captureTemporalLandmarks") && gestures.includes("landmarkFrames") && gestures.includes("Training was cancelled because the account signed out"),
   "Personal sign training does not capture temporal landmark sequences.");
 assert.ok(readFileSync("pocketbase-client.js", "utf8").includes("landmark_frames"),
