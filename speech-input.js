@@ -47,6 +47,7 @@
   };
 
   recognition.onresult = (event) => {
+    if (accountSignedOut || !window.currentUser) return;
     let interim = "";
     const completed = [];
     for (let index = event.resultIndex; index < event.results.length; index++) {
@@ -136,12 +137,14 @@
 
     saveButton.disabled = true;
     setStatus("Saving transcript to your account…");
+    let conversationId = null;
     try {
       const conversation = await window.SignTalkPocketBase.createConversation({
         title: `Speech conversation · ${new Date().toLocaleString()}`,
         signLanguage: user.sign_language || "ISL",
         direction: "speech_to_text",
       });
+      conversationId = conversation.id;
       await window.SignTalkPocketBase.saveMessage({
         conversationId: conversation.id,
         content: text,
@@ -154,6 +157,10 @@
       setStatus("Transcript saved securely to your account.");
       window.dispatchEvent(new Event("sign-talk-conversations-updated"));
     } catch (error) {
+      if (conversationId) {
+        try { await window.SignTalkPocketBase.deleteConversation(conversationId); }
+        catch (cleanupError) { console.error("Could not clean up incomplete speech conversation:", cleanupError); }
+      }
       saveButton.disabled = false;
       setStatus(error.message || "Could not save the transcript.", true);
     }
