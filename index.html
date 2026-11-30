@@ -73,6 +73,15 @@
           <ul id="personal-signs-list" aria-live="polite"></ul>
           <p id="personal-signs-status" role="status" aria-live="polite"></p>
         </section>
+
+        <section class="sign-library-container" aria-labelledby="sign-library-title">
+          <h3 id="sign-library-title">Sign library</h3>
+          <label for="sign-library-search">Find a published sign</label>
+          <input id="sign-library-search" type="search" placeholder="Search words or descriptions" />
+          <button id="refresh-sign-library" class="nav-btn" type="button">Refresh library</button>
+          <ul id="sign-library-list" aria-live="polite"></ul>
+          <p id="sign-library-status" role="status" aria-live="polite"></p>
+        </section>
         <section class="account-settings-container" aria-labelledby="account-settings-title">
           <h3 id="account-settings-title">Account preferences</h3>
           <p id="account-settings-user" class="account-settings-user">Sign in to manage your preferences.</p>
@@ -386,6 +395,7 @@
     <script src="speech-input.js"></script>
     <script src="saved-conversations.js"></script>
     <script src="personal-signs.js"></script>
+    <script src="sign-library-browser.js"></script>
     <script src="account-settings.js"></script>
     <script src="sign-visualizer.js"></script>
 
