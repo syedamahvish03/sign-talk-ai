@@ -20,6 +20,7 @@
             style="display: flex; gap: 10px; margin-bottom: 15px"
           >
             <button
+              type="button"
               class="nav-btn active"
               id="mode-alpha"
               onclick="setMode('alpha')"
@@ -27,6 +28,7 @@
               Word Mode
             </button>
             <button
+              type="button"
               class="nav-btn"
               id="mode-sentence"
               onclick="setMode('sentence')"
@@ -34,8 +36,8 @@
               Sentence Mode
             </button>
           </div>
-          <button class="nav-btn voice-toggle">🔇 Audio: OFF</button>
-          <button class="nav-btn add-btn" onclick="openModal()">
+          <button type="button" class="nav-btn voice-toggle">🔇 Audio: OFF</button>
+          <button type="button" class="nav-btn add-btn" onclick="openModal()">
             + Train New Word
           </button>
         </nav>
@@ -178,6 +180,7 @@
         <label for="custom-name">Sign or word name</label>
         <input type="text" id="custom-name" maxlength="100" placeholder="Enter word name..." />
         <button
+          type="button"
           onclick="startCustomTraining()"
           class="nav-btn"
           style="margin-top: 15px"
