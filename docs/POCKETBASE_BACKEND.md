@@ -135,3 +135,6 @@ When an account signs out, active browser speech recognition is stopped, the vis
 
 
 Speech synthesis uses the selected spoken-language locale (for example, `en-IN`, `hi-IN`, or `ur-PK`) so the voice output follows the user's preferred language rather than relying on the browser default.
+
+
+The client config includes `includeLegacyGestures` as a migration switch. Keep it enabled during the transition if legacy samples are still needed; set it to `false` after the legacy library has been imported and reviewed so unpublished old records are no longer used by live recognition.
