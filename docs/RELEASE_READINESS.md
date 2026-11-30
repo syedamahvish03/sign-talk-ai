@@ -41,3 +41,6 @@ This checklist is intentionally separate from the implementation work. The Pocke
 ## Runtime upgrade note
 
 The current runtime is pinned to PocketBase v0.40.6, the last binary release available from the former GitHub release host and the newest one verified by this repository's CI. PocketBase v0.41+ releases moved to a new maintainer-hosted distribution; verify the binary URL and published checksum before upgrading the pin.
+
+
+PocketBase is still pre-v1.0.0; its official documentation warns that full backward compatibility is not guaranteed and that it is not recommended for production-critical applications unless operators accept manual migration work. Review release notes and test backups/migrations before every upgrade.
