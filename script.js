@@ -303,7 +303,15 @@ async function loadGesturesFromDB() {
   }
 }
 
-window.addEventListener("sign-talk-auth-change", () => {
+window.addEventListener("sign-talk-auth-change", (event) => {
+  if (!event.detail?.user) {
+    sentenceWords = [];
+    const sidebarSentence = document.getElementById("sidebar-sentence-text");
+    const mainSentence = document.getElementById("main-sentence-text");
+    if (sidebarSentence) sidebarSentence.textContent = "---";
+    if (mainSentence) mainSentence.textContent = "---";
+    if (historyList) historyList.replaceChildren();
+  }
   loadGesturesFromDB();
 });
 
