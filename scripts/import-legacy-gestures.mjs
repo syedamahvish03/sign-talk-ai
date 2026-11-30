@@ -6,6 +6,7 @@ const pocketbaseUrl = (process.env.POCKETBASE_URL || "").replace(/\/$/, "");
 let adminToken = process.env.PB_ADMIN_TOKEN || "";
 const languageCode = (process.env.PB_IMPORT_LANGUAGE || "ISL").toUpperCase();
 const publishImported = process.env.PB_IMPORT_PUBLISH === "true";
+const dryRun = process.env.PB_IMPORT_DRY_RUN !== "false";
 
 assert.ok(legacyUrl, "LEGACY_GESTURES_URL is required.");
 assert.ok(/^https:\/\//i.test(pocketbaseUrl), "POCKETBASE_URL must be an HTTPS URL.");
@@ -81,6 +82,7 @@ while (true) {
 }
 
 let imported = 0;
+let wouldImport = 0;
 let skipped = 0;
 let invalid = 0;
 for (const gesture of legacy) {
@@ -97,27 +99,33 @@ for (const gesture of legacy) {
     continue;
   }
 
-  await request(`${pocketbaseUrl}/api/collections/sign_library/records`, {
-    method: "POST",
-    body: JSON.stringify({
-      name,
-      language_code: languageCode,
-      description: "Imported from the legacy shared gesture library. Review before publishing.",
-      landmarks,
-      category: "Legacy import - review required",
-      is_published: publishImported,
-      source: "legacy-netlify-blobs",
-    }),
-  });
+  if (!dryRun) {
+    await request(`${pocketbaseUrl}/api/collections/sign_library/records`, {
+      method: "POST",
+      body: JSON.stringify({
+        name,
+        language_code: languageCode,
+        description: "Imported from the legacy shared gesture library. Review before publishing.",
+        landmarks,
+        category: "Legacy import - review required",
+        is_published: publishImported,
+        source: "legacy-netlify-blobs",
+      }),
+    });
+    imported++;
+  } else {
+    wouldImport++;
+  }
   existingNames.add(key);
-  imported++;
 }
 
 console.log(JSON.stringify({
   totalLegacyRecords: legacy.length,
+  dryRun,
+  wouldImport,
   imported,
   skippedExisting: skipped,
   skippedInvalid: invalid,
-  published: publishImported,
+  published: !dryRun && publishImported,
   ownership: "No personal owner assigned; imported as shared sign-library review records.",
 }, null, 2));
