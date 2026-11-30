@@ -34,6 +34,7 @@ jobs:
           node --check speech-input.js
           node --check saved-conversations.js
           node --check personal-signs.js
+          node --check sign-library-browser.js
           node --check account-settings.js
           node --check sign-visualizer.js
           node --check sign-talk-config.js
