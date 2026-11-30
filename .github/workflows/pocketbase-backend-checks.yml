@@ -1,0 +1,32 @@
+name: PocketBase backend checks
+
+on:
+  push:
+    branches:
+      - feature/pocketbase-migration-audit
+  pull_request:
+    branches:
+      - production-deploy
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout this repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check PocketBase migration JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in pb_migrations/*.js; do
+            node --check "$file"
+          done
+
+      - name: Build pinned PocketBase container
+        run: docker build --tag sign-talk-ai-pocketbase:ci .
