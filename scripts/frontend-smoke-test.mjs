@@ -10,7 +10,16 @@ assert.ok(/<label[^>]*for="custom-name"/.test(html) && /id="customModal"[^>]*rol
   "Custom sign training must have an accessible label and modal semantics.");
 assert.ok(/<button[^>]*aria-label="Close sign training"[^>]*onclick="closeModal\(\)"/.test(html),
   "Custom sign modal must have a keyboard-accessible close button.");
-const allIds = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
+const allIds = [...html.matchAll(/\\bid="([^"]+)"/g)].map((match) => match[1]);
+for (const match of html.matchAll(/<(input|select|textarea)\\b([^>]*)>/gi)) {
+  const id = match[2].match(/\\bid="([^"]+)"/)?.[1];
+  assert.ok(id && new RegExp(`<label\\\\b[^>]*for="${id}"`).test(html),
+    `Form control ${id || match[1]} must have an associated label.`);
+}
+for (const match of html.matchAll(/<button\\b([^>]*)>/gi)) {
+  assert.ok(/\\btype="(?:button|submit|reset)"/.test(match[1]),
+    "Every HTML button must declare its type explicitly.");
+}
 const duplicateIds = allIds.filter((id, index) => allIds.indexOf(id) !== index);
 const scriptSources = [...html.matchAll(/<script\s+src="([^"]+)"/g)].map((match) => match[1]);
 const duplicateScripts = scriptSources.filter((source, index) => scriptSources.indexOf(source) !== index);
