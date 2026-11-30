@@ -217,18 +217,49 @@ const camera = new Camera(videoElement, {
   height: 480,
 });
 
+function toRecognitionGesture(sign) {
+  const landmarks = Array.isArray(sign.landmarks)
+    ? sign.landmarks
+    : (() => {
+        try { return JSON.parse(sign.points_json || "[]"); }
+        catch (_) { return []; }
+      })();
+  return {
+    gesture_name: sign.name || sign.gesture_name,
+    points_json: JSON.stringify(landmarks),
+  };
+}
+
 async function loadGesturesFromDB() {
   try {
-    const response = await fetch("/.netlify/functions/get-gestures");
+    if (window.SIGNTALK_CONFIG?.authProvider === "pocketbase" && window.SignTalkPocketBase) {
+      const [publishedSigns, personalSigns, legacyGestures] = await Promise.all([
+        window.SignTalkPocketBase.listPublishedSigns().catch(() => []),
+        window.SignTalkPocketBase.getCurrentUser()
+          ? window.SignTalkPocketBase.listPersonalSigns().catch(() => [])
+          : Promise.resolve([]),
+        fetch("/.netlify/functions/get-gestures")
+          .then((response) => response.ok ? response.json() : [])
+          .catch(() => []),
+      ]);
 
+      const legacy = Array.isArray(legacyGestures) ? legacyGestures : [];
+      const shared = Array.isArray(publishedSigns) ? publishedSigns.map(toRecognitionGesture) : [];
+      const personal = Array.isArray(personalSigns) ? personalSigns
+        .filter((sign) => sign.is_active !== false)
+        .map(toRecognitionGesture) : [];
+      gestureLibrary = [...legacy, ...shared, ...personal];
+      console.log("PocketBase and legacy gesture libraries loaded:", gestureLibrary.length);
+      return;
+    }
+
+    const response = await fetch("/.netlify/functions/get-gestures");
     if (!response.ok) {
       console.log("Gesture library unavailable.");
       gestureLibrary = [];
       return;
     }
-
     const data = await response.json();
-
     if (Array.isArray(data)) {
       gestureLibrary = data;
       console.log("Gesture library loaded:", gestureLibrary.length);
@@ -242,6 +273,10 @@ async function loadGesturesFromDB() {
   }
 }
 
+window.addEventListener("sign-talk-auth-change", () => {
+  loadGesturesFromDB();
+});
+
 window.onload = async () => {
   try {
     await loadGesturesFromDB();
@@ -250,9 +285,9 @@ window.onload = async () => {
     console.log("Database unavailable. Starting camera anyway.");
     gestureLibrary = [];
   }
-
   camera.start();
 };
+
 function openModal() {
   document.getElementById("customModal").style.display = "block";
 }
@@ -263,25 +298,58 @@ function closeModal() {
 async function startCustomTraining() {
   const name = document.getElementById("custom-name").value.trim();
   if (!name) return alert("Enter word name");
-  isTraining = true;
-  for (let i = 1; i <= 3; i++) {
-    document.getElementById("modal-status").innerText =
-      `Pose for ${name} (${i}/3) in 3s...`;
-    await new Promise((r) => setTimeout(r, 3000));
-    if (currentLandmarks) {
-      const base = currentLandmarks[0];
-      const rel = currentLandmarks.map((p) => ({
-        x: p.x - base.x,
-        y: p.y - base.y,
-      }));
-      await fetch("/.netlify/functions/update-gesture", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: `${name}_v${i}`, points: rel }),
-      });
-    }
+
+  const usePocketBase = window.SIGNTALK_CONFIG?.authProvider === "pocketbase";
+  if (usePocketBase && !window.SignTalkPocketBase?.getCurrentUser()) {
+    return alert("Please sign in before saving a personal sign.");
   }
-  isTraining = false;
-  await loadGesturesFromDB();
-  closeModal();
+
+  isTraining = true;
+  let savedCount = 0;
+  try {
+    for (let i = 1; i <= 3; i++) {
+      document.getElementById("modal-status").innerText =
+        `Pose for ${name} (${i}/3) in 3s...`;
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+
+      if (!currentLandmarks || currentLandmarks.length !== 21) {
+        document.getElementById("modal-status").innerText =
+          "Hand not detected clearly. Keep your hand visible and try again.";
+        continue;
+      }
+
+      const base = currentLandmarks[0];
+      const rel = currentLandmarks.map((point) => ({
+        x: point.x - base.x,
+        y: point.y - base.y,
+      }));
+
+      if (usePocketBase) {
+        const user = window.SignTalkPocketBase.getCurrentUser();
+        await window.SignTalkPocketBase.savePersonalSign({
+          name: `${name}_v${i}`,
+          languageCode: user.sign_language || "ISL",
+          landmarks: rel,
+        });
+      } else {
+        const response = await fetch("/.netlify/functions/update-gesture", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: `${name}_v${i}`, points: rel }),
+        });
+        if (!response.ok) throw new Error("Could not save the trained gesture.");
+      }
+      savedCount++;
+    }
+
+    if (!savedCount) throw new Error("No valid hand samples were recorded. Please try again.");
+    document.getElementById("modal-status").innerText = `Saved ${savedCount} training sample(s).`;
+    await loadGesturesFromDB();
+    closeModal();
+  } catch (error) {
+    console.error("Custom sign training failed:", error);
+    document.getElementById("modal-status").innerText = error.message || "Training could not be saved.";
+  } finally {
+    isTraining = false;
+  }
 }
