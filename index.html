@@ -66,6 +66,18 @@
           <ul id="saved-conversations-list" aria-live="polite"></ul>
           <div id="saved-conversation-detail" aria-live="polite"></div>
         </div>
+        <section class="account-settings-container" aria-labelledby="account-settings-title">
+          <h3 id="account-settings-title">Account preferences</h3>
+          <p id="account-settings-user" class="account-settings-user">Sign in to manage your preferences.</p>
+          <label for="sign-language-select">Sign language</label>
+          <select id="sign-language-select">
+            <option value="ISL">Indian Sign Language (ISL)</option>
+            <option value="ASL">American Sign Language (ASL)</option>
+            <option value="BSL">British Sign Language (BSL)</option>
+          </select>
+          <button id="save-account-settings" class="nav-btn" type="button">Save preferences</button>
+          <p id="account-settings-status" role="status" aria-live="polite"></p>
+        </section>
       </aside>
 
       <main class="viewport">
@@ -307,6 +319,7 @@
     <script src="auth.js"></script>
     <script src="speech-input.js"></script>
     <script src="saved-conversations.js"></script>
+    <script src="account-settings.js"></script>
 
     <script src="script.js"></script>
   </body>
