@@ -158,6 +158,12 @@ await expectDenied(
   "read another user's conversation message",
 );
 
+const ownerMessageRead = await api(`/api/collections/conversation_messages/records/${message.id}`, {
+  token: owner.token,
+});
+expect(ownerMessageRead.ok && ownerMessageRead.data?.content === "Private message",
+  "Owner could not read their own message.");
+
 const ownMessageUpdate = await api(`/api/collections/conversation_messages/records/${message.id}`, {
   token: owner.token, method: "PATCH", body: { content: "Owner updated message" },
 });
@@ -229,6 +235,12 @@ await expectDenied(
   "transfer preferences to another user",
 );
 
+const ownPreferenceUpdate = await api(`/api/collections/user_preferences/records/${preference.id}`, {
+  token: owner.token, method: "PATCH", body: { speech_rate: 1.2 },
+});
+expect(ownPreferenceUpdate.ok && ownPreferenceUpdate.data?.speech_rate === 1.2,
+  "Owner could not update their own preferences.");
+
 await expectDenied(
   await api(`/api/collections/app_users/records/${owner.id}`, {
     token: other.token, method: "PATCH", body: { display_name: "Changed by another account" },
@@ -243,6 +255,15 @@ const profileUpdate = await api(`/api/collections/app_users/records/${owner.id}`
 });
 expect(profileUpdate.ok && profileUpdate.data?.display_name === "Owner profile updated",
   "A user could not update their own profile.");
+
+await expectDenied(
+  await api("/api/collections/sign_library/records", {
+    token: owner.token,
+    method: "POST",
+    body: { name: "Unauthorized public sign", language_code: "ISL", landmarks, is_published: true },
+  }),
+  "publish a sign-library record without superuser access",
+);
 
 const unpublished = await api("/api/collections/sign_library/records", {
   token: adminToken,
@@ -271,6 +292,15 @@ const publishedRecord = await api("/api/collections/sign_library/records", {
   },
 });
 expect(publishedRecord.ok, "Could not create published sign-library test record.");
+
+const deletedConversation = await api(`/api/collections/conversations/records/${conversation.id}`, {
+  token: owner.token, method: "DELETE",
+});
+expect(deletedConversation.ok, "Owner could not delete their own conversation.");
+const cascadedMessage = await api(`/api/collections/conversation_messages/records/${message.id}`, {
+  token: owner.token,
+});
+expect(!cascadedMessage.ok, "Deleting a conversation must cascade-delete its messages.");
 
 const published = await api("/api/collections/sign_library/records?page=1&perPage=100");
 expect(published.ok, "Public sign-library listing should be readable.");
