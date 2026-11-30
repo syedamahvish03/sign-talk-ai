@@ -124,6 +124,13 @@ await expectDenied(
   "delete another user's conversation",
 );
 
+await expectDenied(
+  await api(`/api/collections/conversations/records/${conversation.id}`, {
+    token: owner.token, method: "PATCH", body: { user: other.id },
+  }),
+  "transfer a conversation to another user",
+);
+
 const message = await createAs("conversation_messages", owner, {
   user: owner.id,
   conversation: conversation.id,
@@ -167,12 +174,26 @@ await expectDenied(
   "modify another user's personal sign",
 );
 
+await expectDenied(
+  await api(`/api/collections/personal_signs/records/${personalSign.id}`, {
+    token: owner.token, method: "PATCH", body: { user: other.id },
+  }),
+  "transfer a personal sign to another user",
+);
+
 const preference = await createAs("user_preferences", owner, {
   user: owner.id, preferred_language: "ISL", speech_enabled: true, speech_rate: 1, theme: "system",
 });
 await expectDenied(
   await api(`/api/collections/user_preferences/records/${preference.id}`, { token: other.token }),
   "read another user's preferences",
+);
+
+await expectDenied(
+  await api(`/api/collections/user_preferences/records/${preference.id}`, {
+    token: owner.token, method: "PATCH", body: { user: other.id },
+  }),
+  "transfer preferences to another user",
 );
 
 await expectDenied(
