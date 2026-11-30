@@ -69,9 +69,10 @@ PocketBase documents local and S3-compatible backups and recommends a separate b
 Only after the owner explicitly approves deployment:
 
 1. Review and merge the prepared feature branch through the agreed release process.
-2. Update the Netlify production branch/deploy settings deliberately; do not change `production-deploy` beforehand.
-3. Verify the live HTTPS site and all authentication/data flows.
-4. Keep rollback instructions and the last verified backup available.
-5. Remove or secure the legacy unauthenticated Netlify gesture-write function only after the new path is confirmed live.
+2. Update the separate PocketBase Blueprint's source branch from `feature/pocketbase-migration-audit` to `production-deploy` and review/approve its planned code sync. Keep auto-sync disabled until the first production release is stable.
+3. Update the Netlify production branch/deploy settings deliberately; do not change `production-deploy` beforehand.
+4. Verify the live HTTPS site and all authentication/data flows.
+5. Keep rollback instructions and the last verified backup available.
+6. Remove or secure the legacy unauthenticated Netlify gesture-write function only after the new path is confirmed live.
 
 **No deployment, paid resource creation, production-branch update, or live-site cutover is performed by this runbook itself.**
