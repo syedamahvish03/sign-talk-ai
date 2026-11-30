@@ -69,7 +69,11 @@ assert.ok(saved.includes("listConversations") && saved.includes("listMessages"),
   "Saved conversation browser is not connected to the data adapter.");
 assert.ok(account.includes("updateProfile") && account.includes("savePreferences"),
   "Account preference controls are not connected to the data adapter.");
-assert.ok(visualizer.includes("drawHand") && visualizer.includes("listPublishedSigns"),
-  "Speech-to-sign visual cues are not connected to the sign library.");
+assert.ok(visualizer.includes("drawHand") && visualizer.includes("listPublishedSigns") && visualizer.includes("animateHand"),
+  "Speech-to-sign visual cues are not connected to the sign library or temporal animation.");
+assert.ok(gestures.includes("captureTemporalLandmarks") && gestures.includes("landmarkFrames"),
+  "Personal sign training does not capture temporal landmark sequences.");
+assert.ok(readFileSync("pocketbase-client.js", "utf8").includes("landmark_frames"),
+  "PocketBase personal sign adapter does not persist temporal frames.");
 
 console.log("Frontend integration smoke checks passed.");
