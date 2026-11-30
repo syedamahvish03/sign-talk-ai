@@ -15,7 +15,7 @@ This runbook is preparation only. It does not authorize or trigger a deployment.
 After approval:
 
 1. Open the Render Blueprint for this repository and select `feature/pocketbase-migration-audit` for the initial backend test.
-2. Review the Blueprint before applying it. It creates `sign-talk-ai-pocketbase`, a Docker web service in Singapore with a 1 GB persistent disk mounted at `/pb/pb_data`.
+2. Review the Blueprint before applying it. The Docker build verifies the pinned PocketBase archive's SHA-256 before extraction. It creates `sign-talk-ai-pocketbase`, a Docker web service in Singapore with a 1 GB persistent disk mounted at `/pb/pb_data`.
 3. When Render requests `PB_ENCRYPTION_KEY`, provide a fresh random value of exactly 32 ASCII characters. Generate one locally with `openssl rand -hex 16`. Store it in Render's private environment settings and in a secure offline password manager/backup. Never commit it or paste it into chat.
 4. Keep `POCKETBASE_ALLOWED_ORIGINS` restricted to `https://gesturetalk-ai.netlify.app` unless the frontend's verified domain changes.
 5. Wait for Render's health check at `/api/health` to pass. Confirm the service has mounted the persistent disk before creating any real data.
