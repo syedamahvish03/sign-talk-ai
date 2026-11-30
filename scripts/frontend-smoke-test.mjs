@@ -21,6 +21,7 @@ const gestures = readFileSync("script.js", "utf8");
 const history = readFileSync("history.js", "utf8");
 const speech = readFileSync("speech-input.js", "utf8");
 const saved = readFileSync("saved-conversations.js", "utf8");
+const personal = readFileSync("personal-signs.js", "utf8");
 const account = readFileSync("account-settings.js", "utf8");
 const visualizer = readFileSync("sign-visualizer.js", "utf8");
 
@@ -29,7 +30,7 @@ for (const id of [
   "show-reset", "password-reset-request-form", "password-reset-confirm-form", "reset-token",
   "speech-language", "speech-start-button", "speech-stop-button",
   "speech-transcript", "speech-save-button", "save-session-button",
-  "saved-conversations-list", "saved-conversation-detail",
+  "saved-conversations-list", "saved-conversation-detail", "personal-signs-list", "refresh-personal-signs",
   "sign-language-select", "save-account-settings", "speech-sign-cues-list",
 ]) {
   assert.ok(html.includes(`id="${id}"`), `index.html is missing #${id}`);
@@ -42,6 +43,7 @@ const scriptOrder = [
   'src="auth.js"',
   'src="speech-input.js"',
   'src="saved-conversations.js"',
+  'src="personal-signs.js"',
   'src="account-settings.js"',
   'src="sign-visualizer.js"',
   'src="script.js"',
@@ -67,6 +69,8 @@ assert.ok(speech.includes("SpeechRecognition") && speech.includes("sign-talk-spe
   "Browser speech recognition integration is missing.");
 assert.ok(saved.includes("listConversations") && saved.includes("listMessages"),
   "Saved conversation browser is not connected to the data adapter.");
+assert.ok(personal.includes("listPersonalSigns") && personal.includes("deletePersonalSign") && personal.includes("updatePersonalSign"),
+  "Personal sign manager is missing list, deactivate, or delete operations.");
 assert.ok(account.includes("updateProfile") && account.includes("savePreferences"),
   "Account preference controls are not connected to the data adapter.");
 assert.ok(visualizer.includes("drawHand") && visualizer.includes("listPublishedSigns") && visualizer.includes("animateHand"),
