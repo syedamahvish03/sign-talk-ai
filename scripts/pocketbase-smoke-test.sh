@@ -35,7 +35,7 @@ if [ "$ready" != "1" ]; then
   exit 1
 fi
 
-docker exec "$NAME" /pb/pocketbase superuser create "$ADMIN_EMAIL" "$ADMIN_PASSWORD" --dir=/pb/pb_data >/dev/null
+docker exec "$NAME" /pb/pocketbase superuser create "$ADMIN_EMAIL" "$ADMIN_PASSWORD" --dir=/pb/pb_data --encryptionEnv=PB_ENCRYPTION_KEY >/dev/null
 
 TOKEN="$(curl --silent --show-error --fail \
   -X POST "$BASE_URL/api/collections/_superusers/auth-with-password" \
