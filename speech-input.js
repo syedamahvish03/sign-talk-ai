@@ -109,6 +109,9 @@
     transcript.dataset.finalText = "";
     transcript.textContent = "";
     if (saveButton) { saveButton.disabled = true; delete saveButton.dataset.savedText; }
+    window.dispatchEvent(new CustomEvent("sign-talk-speech-result", {
+      detail: { text: "", language: recognition.lang || languageSelect.value || "en-IN" },
+    }));
     setStatus("Transcript cleared.");
   });
 
