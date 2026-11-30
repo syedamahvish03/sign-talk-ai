@@ -7,9 +7,14 @@ const authMessage = document.getElementById("auth-message");
 
 const loginView = document.getElementById("login-view");
 const signupView = document.getElementById("signup-view");
+const passwordResetView = document.getElementById("password-reset-view");
+const resetRequestForm = document.getElementById("password-reset-request-form");
+const resetConfirmForm = document.getElementById("password-reset-confirm-form");
 
 const showSignupButton = document.getElementById("show-signup");
 const showLoginButton = document.getElementById("show-login");
+const showResetButton = document.getElementById("show-reset");
+const showLoginFromResetButton = document.getElementById("show-login-from-reset");
 
 function showAuthMessage(message, isError = false) {
   if (!authMessage) return;
@@ -23,22 +28,24 @@ function showLoginView() {
     loginView.style.display = "block";
   }
 
-  if (signupView) {
-    signupView.style.display = "none";
-  }
+  if (signupView) signupView.style.display = "none";
+  if (passwordResetView) passwordResetView.style.display = "none";
 
   showAuthMessage("");
 }
 
 function showSignupView() {
-  if (loginView) {
-    loginView.style.display = "none";
-  }
+  if (loginView) loginView.style.display = "none";
+  if (signupView) signupView.style.display = "block";
+  if (passwordResetView) passwordResetView.style.display = "none";
 
-  if (signupView) {
-    signupView.style.display = "block";
-  }
+  showAuthMessage("");
+}
 
+function showPasswordResetView() {
+  if (loginView) loginView.style.display = "none";
+  if (signupView) signupView.style.display = "none";
+  if (passwordResetView) passwordResetView.style.display = "block";
   showAuthMessage("");
 }
 
@@ -71,6 +78,25 @@ async function signInUser(email, password) {
   const { data, error } = await window.supabaseClient.auth.signInWithPassword({ email, password });
   if (error) throw error;
   return data;
+}
+
+async function requestPasswordResetUser(email) {
+  if (usesPocketBaseAuth()) {
+    return window.SignTalkPocketBase.requestPasswordReset(email);
+  }
+  const { error } = await window.supabaseClient.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin,
+  });
+  if (error) throw error;
+}
+
+async function confirmPasswordResetUser(token, password, passwordConfirm) {
+  if (usesPocketBaseAuth()) {
+    return window.SignTalkPocketBase.confirmPasswordReset(token, password, passwordConfirm);
+  }
+  if (password !== passwordConfirm) throw new Error("Passwords do not match.");
+  const { error } = await window.supabaseClient.auth.updateUser({ password });
+  if (error) throw error;
 }
 
 async function signOutUser() {
@@ -123,6 +149,9 @@ if (showLoginButton) {
     showLoginView();
   });
 }
+
+if (showResetButton) showResetButton.addEventListener("click", showPasswordResetView);
+if (showLoginFromResetButton) showLoginFromResetButton.addEventListener("click", showLoginView);
 
 /* ---------------------------------
    SIGN UP
@@ -198,6 +227,71 @@ if (logoutButton) {
     }
   });
 }
+
+if (resetRequestForm) {
+  resetRequestForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const email = document.getElementById("reset-request-email").value.trim();
+    try {
+      showAuthMessage("Requesting a secure reset link…");
+      await requestPasswordResetUser(email);
+      showAuthMessage("If an account exists for that email, a password-reset link has been sent.");
+    } catch (error) {
+      console.error("Password reset request failed:", error);
+      showAuthMessage(error.message || "Could not request a password reset.", true);
+    }
+  });
+}
+
+if (resetConfirmForm) {
+  resetConfirmForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const token = document.getElementById("reset-token").value.trim();
+    const password = document.getElementById("reset-new-password").value;
+    const confirmPassword = document.getElementById("reset-confirm-password").value;
+    if (password !== confirmPassword) {
+      showAuthMessage("Passwords do not match.", true);
+      return;
+    }
+    try {
+      showAuthMessage("Updating your password…");
+      await confirmPasswordResetUser(token, password, confirmPassword);
+      showLoginView();
+      showAuthMessage("Password updated. You can now sign in.");
+    } catch (error) {
+      console.error("Password reset confirmation failed:", error);
+      showAuthMessage(error.message || "Could not update the password.", true);
+    }
+  });
+}
+
+async function handleAuthEmailToken() {
+  const params = new URLSearchParams(window.location.search);
+  const token = params.get("token");
+  const type = (params.get("type") || "").toLowerCase();
+  if (!token) return;
+
+  if (["verify", "verification", "email-verification"].includes(type) && usesPocketBaseAuth()) {
+    try {
+      showAuthMessage("Verifying your email address…");
+      await window.SignTalkPocketBase.confirmEmailVerification(token);
+      showLoginView();
+      showAuthMessage("Email verified. You can now sign in.");
+    } catch (error) {
+      showLoginView();
+      showAuthMessage(error.message || "Email verification link is invalid or expired.", true);
+    }
+    return;
+  }
+
+  showPasswordResetView();
+  const tokenInput = document.getElementById("reset-token");
+  if (tokenInput) tokenInput.value = token;
+  if (resetConfirmForm) resetConfirmForm.style.display = "flex";
+  showAuthMessage("Enter your new password to complete the reset.");
+}
+
+handleAuthEmailToken();
 
 /* ---------------------------------
    AUTH STATE
