@@ -2,6 +2,16 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const html = readFileSync("index.html", "utf8");
+const allIds = [...html.matchAll(/\\bid="([^"]+)"/g)].map((match) => match[1]);
+const duplicateIds = allIds.filter((id, index) => allIds.indexOf(id) !== index);
+assert.deepEqual([...new Set(duplicateIds)], [], "index.html contains duplicate element IDs.");
+
+for (const match of html.matchAll(/<script\\s+src="([^"]+)"/g)) {
+  const source = match[1];
+  if (!/^https?:\\/\\//i.test(source)) {
+    assert.doesNotThrow(() => readFileSync(source, "utf8"), `Missing local script: ${source}`);
+  }
+}
 const config = readFileSync("sign-talk-config.js", "utf8");
 const auth = readFileSync("auth.js", "utf8");
 const gestures = readFileSync("script.js", "utf8");
