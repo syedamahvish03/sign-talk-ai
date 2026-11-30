@@ -760,3 +760,14 @@ body:not(.authenticated) #logout-button {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+
+.account-settings-container input:not([type="checkbox"]) {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid #475569;
+  border-radius: 9px;
+  background: #0f172a;
+  color: #f8fafc;
+}
