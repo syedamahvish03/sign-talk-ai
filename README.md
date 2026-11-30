@@ -10,7 +10,7 @@ Sign Talk AI is an accessibility-focused, browser-based communication prototype 
 - **Custom signs:** signed-in users can train personal gesture samples. PocketBase mode stores those samples in the authenticated user's private collection.
 - **Conversation history:** the user can explicitly save text transcripts and session history to their account and reopen saved conversations.
 
-The current reverse-direction feature is speech-to-text with available static sign cues planned as a follow-on; it is not yet a complete continuous sign-language avatar translator. Sign languages have their own grammar and regional variation; the app does not treat ISL, ASL, BSL, or other sign languages as interchangeable.
+The reverse-direction feature provides speech-to-text and matching static hand-pose cues from published or personal sign records; it is not yet a complete continuous sign-language avatar translator. Sign languages have their own grammar and regional variation; the app does not treat ISL, ASL, BSL, or other sign languages as interchangeable.
 
 ## Architecture
 
