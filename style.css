@@ -813,3 +813,12 @@ body:not(.authenticated) #logout-button {
   width: 100%;
   box-sizing: border-box;
 }
+
+
+.training-privacy-note {
+  margin: 0.75rem 0;
+  color: var(--muted, #64748b);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  text-align: left;
+}
