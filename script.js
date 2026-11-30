@@ -9,6 +9,7 @@ let gestureLibrary = [];
 let currentLandmarks = null;
 let isAudioEnabled = false;
 let speechOutputRate = 0.9;
+let speechOutputLanguage = "en-IN";
 let currentMode = "alpha";
 let isTraining = false;
 let lastDetected = null;
@@ -24,11 +25,14 @@ let stabilityCounter = 0;
 const STABILITY_THRESHOLD = 8; // Number of frames a gesture must stay the same to count
 
 // Audio Toggle
-window.setSpeechOutputSettings = function({ enabled, rate } = {}) {
+window.setSpeechOutputSettings = function({ enabled, rate, language } = {}) {
   if (typeof enabled === "boolean") isAudioEnabled = enabled;
   if (rate !== undefined) {
     const parsedRate = Number(rate);
     if (Number.isFinite(parsedRate)) speechOutputRate = Math.max(0.5, Math.min(2, parsedRate));
+  }
+  if (typeof language === "string" && /^[a-z]{2,3}(?:-[a-z0-9]{2,8})?$/i.test(language)) {
+    speechOutputLanguage = language;
   }
   if (audioBtn) audioBtn.innerText = isAudioEnabled ? "🔊 Audio: ON" : "🔇 Audio: OFF";
   const preferenceToggle = document.getElementById("speech-output-enabled");
@@ -52,6 +56,13 @@ if (window.signTalkSpeechPreferences) {
   window.setSpeechOutputSettings(window.signTalkSpeechPreferences);
 }
 
+const speechLanguageControl = document.getElementById("speech-language");
+if (speechLanguageControl) {
+  speechLanguageControl.addEventListener("change", () => {
+    window.setSpeechOutputSettings({ language: speechLanguageControl.value });
+  });
+}
+
 function speak(text) {
   if (!isAudioEnabled || !text) return;
 
@@ -61,6 +72,7 @@ function speak(text) {
   const utterance = new SpeechSynthesisUtterance(text);
 
   utterance.rate = speechOutputRate;
+  utterance.lang = speechOutputLanguage;
   utterance.pitch = 1;
   utterance.volume = 1;
 
