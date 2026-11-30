@@ -13,7 +13,7 @@
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   let recognition = null;
   let listening = false;
-  let accountSignedOut = false;
+  let accountSignedOut = !window.currentUser;
 
   function setStatus(message, isError = false) {
     status.textContent = message;
@@ -35,6 +35,8 @@
   }
 
   recognition = new Recognition();
+  startButton.disabled = !window.currentUser;
+  if (clearButton) clearButton.disabled = !window.currentUser;
   recognition.continuous = true;
   recognition.interimResults = true;
   recognition.maxAlternatives = 1;
@@ -92,6 +94,10 @@
   };
 
   startButton.addEventListener("click", () => {
+    if (!window.currentUser) {
+      setStatus("Sign in before using the microphone.", true);
+      return;
+    }
     if (listening) return;
     recognition.lang = languageSelect.value || "en-IN";
     try {
@@ -156,9 +162,15 @@
   window.addEventListener("sign-talk-auth-change", (event) => {
     if (event.detail?.user) {
       accountSignedOut = false;
+      startButton.disabled = false;
+      if (clearButton) clearButton.disabled = false;
+      setStatus("Microphone is off. Start listening when ready.");
       return;
     }
     accountSignedOut = true;
+    startButton.disabled = true;
+    stopButton.disabled = true;
+    if (clearButton) clearButton.disabled = true;
     if (listening) recognition.stop();
     transcript.dataset.finalText = "";
     transcript.textContent = "";
