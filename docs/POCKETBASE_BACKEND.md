@@ -72,3 +72,10 @@ The existing login and signup UI now supports a backend-provider switch through 
 ## Gesture training compatibility
 
 When PocketBase is selected, the existing camera and 21-landmark recognition pipeline loads published sign-library entries and the signed-in user's active personal signs, mapping them into the legacy recognition data shape. The legacy Netlify Blob library remains read-only as a compatibility source during migration. New training samples are saved to the authenticated user's `personal_signs` collection instead of the shared Netlify Blob store. Signing out reloads the shared and published libraries so one account's personal signs are not retained in the active recognition list. The original Netlify save path remains active while the Supabase provider is selected.
+
+
+## Two-way communication and explicit transcript saving
+
+The current camera/MediaPipe recognition flow remains in place. A browser speech-recognition panel now provides the reverse direction (speaker to readable text), with English (India), Hindi, Urdu, and English (US) choices, start/stop controls, a live transcript, and clear-text control. Microphone access starts only after the user presses Start; this application does not record or upload raw microphone audio. Browser speech recognition may be processed by the browser's own speech service.
+
+Conversation text remains in the current page session unless the user explicitly chooses Save transcript or Save conversation. When PocketBase is enabled and the user is signed in, the save action creates an owner-scoped conversation and stores text messages with sender and language metadata. The feature branch keeps PocketBase disabled in the public config until the service is deployed and verified.
