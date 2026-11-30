@@ -58,7 +58,7 @@ PocketBase documents local and S3-compatible backups and recommends a separate b
 ## 6. Import and frontend cutover
 
 - Export any required Supabase conversations and map ownership before importing. The existing Supabase project is currently inactive, so no export is assumed complete.
-- Run `scripts/import-legacy-gestures.mjs` with credentials supplied only through a secure runtime environment. Keep imported records unpublished until an ISL content owner reviews them.
+- Run `scripts/import-legacy-gestures.mjs` first in its default dry-run mode and review the planned import/skip/invalid counts. Only then rerun with `PB_IMPORT_DRY_RUN=false` and credentials supplied only through a secure runtime environment. Keep imported records unpublished until an ISL content owner reviews them; do not set `PB_IMPORT_PUBLISH=true` during the initial import.
 - Confirm legacy recognition still works, then switch `includeLegacyGestures` to `false` only when the legacy dataset has been reviewed and replaced.
 - Set `sign-talk-config.js` to `authProvider: "pocketbase"` and the verified PocketBase HTTPS URL only after backend checks pass.
 - Test camera, gesture recognition/training, microphone permission, speech-to-text, speech output, personal signs, published sign cues, conversation save/list/rename/delete, and account isolation on desktop and mobile.
