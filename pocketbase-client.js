@@ -167,6 +167,14 @@
 
   async function savePersonalSign({ name, languageCode = "ISL", description = "", landmarks }) {
     const user = requireUser();
+    const cleanName = String(name || "").trim();
+    const cleanLanguage = String(languageCode || "").trim().toUpperCase();
+    if (!cleanName || cleanName.length > 120) {
+      throw new Error("Sign name must be 1–120 characters.");
+    }
+    if (!/^[A-Z0-9_-]{2,12}$/.test(cleanLanguage)) {
+      throw new Error("Invalid sign-language code.");
+    }
     if (!Array.isArray(landmarks) || landmarks.length !== 21) {
       throw new Error("A personal sign must contain exactly 21 hand landmarks.");
     }
@@ -178,8 +186,8 @@
 
     return getClient().collection(COLLECTIONS.personalSigns).create({
       user: user.id,
-      name: String(name || "").trim(),
-      language_code: languageCode,
+      name: cleanName,
+      language_code: cleanLanguage,
       description: String(description || "").trim(),
       landmarks,
       is_active: true,
