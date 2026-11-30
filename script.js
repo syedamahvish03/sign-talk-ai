@@ -78,11 +78,15 @@ function setMode(mode) {
 }
 
 function acceptWord(word) {
+  const language = window.currentUser?.sign_language || "ISL";
   if (currentMode === "alpha") {
     speak(word);
     const li = document.createElement("li");
-    li.innerHTML = `<b>${word}</b>`;
+    const strong = document.createElement("strong");
+    strong.textContent = word;
+    li.appendChild(strong);
     historyList.prepend(li);
+    window.saveToHistoryFile?.(word, "signer", language);
   } else {
     sentenceWords.push(word);
     console.log("Sentence:", sentenceWords);
@@ -92,6 +96,7 @@ function acceptWord(word) {
     clearTimeout(sentenceTimeout);
     sentenceTimeout = setTimeout(() => {
       speak(full);
+      window.saveToHistoryFile?.(full, "signer", language);
       sentenceWords = [];
     }, 3000);
   }
@@ -110,14 +115,18 @@ function identify(landmarks) {
 
   gestureLibrary.forEach((g) => {
     if (!g.points_json || g.points_json === "[]") return;
-    const saved = JSON.parse(g.points_json);
+    let saved;
+    try { saved = JSON.parse(g.points_json); } catch (_) { return; }
+    if (!Array.isArray(saved) || saved.length !== 21 ||
+        saved.some((point) => !point || !Number.isFinite(point.x) || !Number.isFinite(point.y))) return;
     let d = 0;
-    for (let i = 0; i < 21; i++)
+    for (let i = 0; i < 21; i++) {
       d += Math.hypot(rel[i].x - saved[i].x, rel[i].y - saved[i].y);
+    }
     d /= 21;
     if (d < min) {
       min = d;
-      best = g.gesture_name.split("_v")[0];
+      best = String(g.gesture_name || "").split("_v")[0] || "Show Hand";
     }
   });
   return best;
