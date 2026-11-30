@@ -1,6 +1,6 @@
 FROM alpine:3.22
 
-ARG PB_VERSION=0.40.6
+ARG PB_VERSION=0.42.3
 
 RUN apk add --no-cache ca-certificates unzip \
     && wget -O /tmp/pocketbase.zip "https://github.com/pocketbase/pocketbase/releases/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_amd64.zip" \
