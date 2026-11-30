@@ -91,7 +91,7 @@
       await pb.collection(COLLECTIONS.users).requestVerification(cleanEmail);
       return { user: toAppUser(record), verificationSent: true };
     } catch (error) {
-      console.error("PocketBase verification email could not be sent:", error);
+      console.warn("PocketBase verification email could not be sent.");
       return { user: toAppUser(record), verificationSent: false };
     }
   }
