@@ -61,4 +61,6 @@ done
 
 printf '%s' "$COLLECTIONS" | node scripts/pocketbase-schema-assert.js
 
-echo "PocketBase health, six collections, field definitions, and access rules verified."
+PB_TEST_URL="$BASE_URL" PB_ADMIN_TOKEN="$TOKEN" node scripts/pocketbase-access-test.mjs
+
+echo "PocketBase health, schema, access rules, and two-user isolation verified."
