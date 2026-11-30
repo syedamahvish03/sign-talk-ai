@@ -104,6 +104,8 @@ assert.ok(speech.includes("if (accountSignedOut || !window.currentUser) return;"
   "Late microphone results must be ignored after sign-out.");
 assert.ok(personal.includes("listPersonalSigns") && personal.includes("deletePersonalSign") && personal.includes("updatePersonalSign"),
   "Personal sign manager is missing list, deactivate, or delete operations.");
+assert.ok(libraryBrowser.includes("loadVersion") && libraryBrowser.includes("language !=="),
+  "Sign library must ignore stale results after a sign-language change.");
 assert.ok(libraryBrowser.includes("listPublishedSigns") && libraryBrowser.includes("sign-library-search"),
   "Published sign library browser is not connected to the public sign collection.");
 assert.ok(account.includes("loadVersion") && account.includes("getCurrentUser()?.id !== user.id"),
