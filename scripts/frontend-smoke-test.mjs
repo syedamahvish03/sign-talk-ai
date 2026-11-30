@@ -94,6 +94,8 @@ assert.ok(saved.includes("refreshVersion") && saved.includes("detailVersion"),
   "Saved conversation lists and details must ignore stale responses after account changes.");
 assert.ok(saved.includes("listConversations") && saved.includes("listMessages") && saved.includes("deleteConversation") && saved.includes("updateConversation"),
   "Saved conversation browser is not connected to the data adapter.");
+assert.ok(personal.includes("refreshVersion") && personal.includes("getCurrentUser()?.id !== user.id"),
+  "Personal signs must ignore stale responses after account switches.");
 assert.ok(personal.includes(".replace(/_v\\d+$/i"),
   "Personal sign sample versions must be grouped by their base gesture name.");
 assert.ok(history.includes("deleteConversation(conversationId)") && speech.includes("deleteConversation(conversationId)"),
