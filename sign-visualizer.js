@@ -14,6 +14,7 @@
 
   let cachedSigns = null;
   let cachedLanguage = "";
+  let renderVersion = 0;
 
   function normalize(value) {
     return String(value || "")
@@ -152,6 +153,7 @@
   }
 
   async function renderCues(text) {
+    const version = ++renderVersion;
     if (!text.trim()) {
       showMessage("Speak a phrase to see matching sign references.");
       return;
@@ -167,6 +169,7 @@
 
     try {
       const signs = await getSigns(languageCode);
+      if (version !== renderVersion || !window.SignTalkPocketBase.getCurrentUser()) return;
       const words = text.trim().split(/\s+/).filter(Boolean).slice(0, 36);
       const { matches, missing } = matchWords(words, signs);
       container.replaceChildren();
@@ -211,7 +214,7 @@
         container.appendChild(note);
       }
     } catch (error) {
-      showMessage(error.message || "Could not load sign references.");
+      if (version === renderVersion) showMessage(error.message || "Could not load sign references.");
     }
   }
 
@@ -227,6 +230,7 @@
   });
 
   window.addEventListener("sign-talk-auth-change", () => {
+    renderVersion++;
     cachedSigns = null;
     const transcript = window.getSignTalkSpeechTranscript?.() || "";
     if (transcript) renderCues(transcript);
