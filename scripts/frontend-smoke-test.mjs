@@ -13,6 +13,7 @@ const visualizer = readFileSync("sign-visualizer.js", "utf8");
 
 for (const id of [
   "auth-screen", "login-form", "signup-form", "logout-button",
+  "show-reset", "password-reset-request-form", "password-reset-confirm-form", "reset-token",
   "speech-language", "speech-start-button", "speech-stop-button",
   "speech-transcript", "speech-save-button", "save-session-button",
   "saved-conversations-list", "saved-conversation-detail",
@@ -37,6 +38,10 @@ assert.ok(scriptOrder.every((position, index) => index === 0 || scriptOrder[inde
   "Frontend scripts are not loaded in dependency order.");
 
 assert.ok(config.includes("authProvider"), "Backend provider configuration is missing.");
+assert.ok(auth.includes("requestPasswordResetUser") && auth.includes("confirmPasswordResetUser"),
+  "Password recovery is not connected to the backend provider.");
+assert.ok(auth.includes("confirmEmailVerification"),
+  "Email verification confirmation is not wired into the auth flow.");
 assert.ok(auth.includes("usesPocketBaseAuth") && auth.includes("SignTalkPocketBase"),
   "Auth UI is not connected to the PocketBase provider adapter.");
 assert.ok(gestures.includes("savePersonalSign") && gestures.includes("get-gestures"),
