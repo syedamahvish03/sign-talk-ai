@@ -9,13 +9,14 @@ const history = readFileSync("history.js", "utf8");
 const speech = readFileSync("speech-input.js", "utf8");
 const saved = readFileSync("saved-conversations.js", "utf8");
 const account = readFileSync("account-settings.js", "utf8");
+const visualizer = readFileSync("sign-visualizer.js", "utf8");
 
 for (const id of [
   "auth-screen", "login-form", "signup-form", "logout-button",
   "speech-language", "speech-start-button", "speech-stop-button",
   "speech-transcript", "speech-save-button", "save-session-button",
   "saved-conversations-list", "saved-conversation-detail",
-  "sign-language-select", "save-account-settings",
+  "sign-language-select", "save-account-settings", "speech-sign-cues-list",
 ]) {
   assert.ok(html.includes(`id="${id}"`), `index.html is missing #${id}`);
 }
@@ -28,6 +29,7 @@ const scriptOrder = [
   'src="speech-input.js"',
   'src="saved-conversations.js"',
   'src="account-settings.js"',
+  'src="sign-visualizer.js"',
   'src="script.js"',
 ].map((tag) => html.indexOf(tag));
 assert.ok(scriptOrder.every((position) => position >= 0), "A required frontend script is not loaded.");
@@ -47,5 +49,7 @@ assert.ok(saved.includes("listConversations") && saved.includes("listMessages"),
   "Saved conversation browser is not connected to the data adapter.");
 assert.ok(account.includes("updateProfile") && account.includes("savePreferences"),
   "Account preference controls are not connected to the data adapter.");
+assert.ok(visualizer.includes("drawHand") && visualizer.includes("listPublishedSigns"),
+  "Speech-to-sign visual cues are not connected to the sign library.");
 
 console.log("Frontend integration smoke checks passed.");
