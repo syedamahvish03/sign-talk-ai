@@ -25,11 +25,21 @@
     if (typeof PocketBaseSDK !== "function") {
       throw new Error("PocketBase SDK has not been loaded.");
     }
-    if (!baseUrl || !/^https:\/\//i.test(baseUrl)) {
-      throw new Error("PocketBase URL is not configured with a secure HTTPS address.");
+    if (!baseUrl) {
+      throw new Error("PocketBase URL is not configured.");
     }
 
-    pbInstance = new PocketBaseSDK(baseUrl);
+    let parsedUrl;
+    try { parsedUrl = new URL(baseUrl); }
+    catch (_) { throw new Error("PocketBase URL is invalid."); }
+    const localHost = ["localhost", "127.0.0.1", "::1", "[::1]"].includes(parsedUrl.hostname);
+    const secureUrl = parsedUrl.protocol === "https:" ||
+      (parsedUrl.protocol === "http:" && localHost);
+    if (!secureUrl) {
+      throw new Error("PocketBase must use HTTPS, except for localhost development.");
+    }
+
+    pbInstance = new PocketBaseSDK(parsedUrl.origin);
     pbInstance.autoCancellation(false);
     return pbInstance;
   }
