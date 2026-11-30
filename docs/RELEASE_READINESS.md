@@ -21,7 +21,8 @@ This checklist is intentionally separate from the implementation work. The Pocke
 6. **Legacy signs:** run `scripts/import-legacy-gestures.mjs` against the existing Netlify Blob endpoint after PocketBase is available. Imported records are unpublished; review them with an ISL content owner before publication, then set `includeLegacyGestures: false` in the frontend config.
 7. **Legacy write protection:** keep the existing Netlify gesture functions until cutover is verified; then remove or secure the unauthenticated legacy write path as part of the approved frontend migration.
 8. **End-to-end verification:** test signup, email verification, login, password reset, camera permissions, gesture recognition/training, microphone permissions, speech output, sign cues, saved conversations, delete actions, and account isolation on desktop and mobile over HTTPS.
-9. **Production switch:** only after approval, merge/release the feature branch and update the Netlify production branch/deploy configuration. Do not alter `production-deploy` before approval.
+9. **Backups and restore:** configure scheduled PocketBase backups to an offsite destination, verify a backup completes, and perform a restore test before storing real customer conversations or personal signs. The Render persistent disk is not itself an offsite backup.
+10. **Production switch:** only after approval, merge/release the feature branch and update the Netlify production branch/deploy configuration. Do not alter `production-deploy` before approval.
 
 ## Current release state
 
