@@ -53,7 +53,7 @@ function usesPocketBaseAuth() {
   return window.SIGNTALK_CONFIG?.authProvider === "pocketbase";
 }
 
-if (showResetButton) showResetButton.hidden = !usesPocketBaseAuth();
+if (showResetButton) showResetButton.hidden = !(usesPocketBaseAuth() && Boolean(window.SIGNTALK_CONFIG?.pocketbaseUrl));
 
 async function signUpUser(name, email, password) {
   if (usesPocketBaseAuth()) {
