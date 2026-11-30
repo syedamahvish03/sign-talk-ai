@@ -8,8 +8,6 @@ const blueprint = readFileSync("render.yaml", "utf8");
 assert.equal((html.match(/name="viewport"/g) || []).length, 1, "index.html must have one accessible viewport declaration.");
 assert.ok(/id="auth-message"[^>]*role="status"[^>]*aria-live="polite"/.test(html) && /id="modal-status"[^>]*role="status"[^>]*aria-live="polite"/.test(html),
   "Authentication and training status messages must be announced to assistive technology.");
-assert.ok(gestures.includes("Legacy training saves normalized hand-landmark samples to a shared library") && gestures.includes("Training saves normalized hand-landmark coordinates and short movement samples to your private account"),
-  "Training privacy notice must accurately reflect the active backend storage mode.");
 assert.ok(html.includes("storage destination depends on the active account provider"),
   "Personal sign training must disclose that landmark samples are saved but raw camera video is not uploaded.");
 assert.ok(/<label[^>]*for="custom-name"/.test(html) && /id="customModal"[^>]*role="dialog"[^>]*aria-modal="true"/.test(html),
@@ -49,6 +47,8 @@ const personal = readFileSync("personal-signs.js", "utf8");
 const libraryBrowser = readFileSync("sign-library-browser.js", "utf8");
 const account = readFileSync("account-settings.js", "utf8");
 const visualizer = readFileSync("sign-visualizer.js", "utf8");
+assert.ok(gestures.includes("Legacy training saves normalized hand-landmark samples to a shared library") && gestures.includes("Training saves normalized hand-landmark coordinates and short movement samples to your private account"),
+  "Training privacy notice must accurately reflect the active backend storage mode.");
 
 for (const id of [
   "auth-screen", "login-form", "signup-form", "logout-button",
