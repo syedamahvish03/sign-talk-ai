@@ -27,6 +27,7 @@ jobs:
           for file in pb_migrations/*.js; do
             node --check "$file"
           done
+          node --check pocketbase-client.js
 
       - name: Build pinned PocketBase container
         run: docker build --tag sign-talk-ai-pocketbase:ci .
