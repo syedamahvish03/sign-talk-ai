@@ -8,6 +8,7 @@ const audioBtn = document.querySelector(".voice-toggle");
 let gestureLibrary = [];
 let currentLandmarks = null;
 let isAudioEnabled = false;
+let speechOutputRate = 0.9;
 let currentMode = "alpha";
 let isTraining = false;
 let lastDetected = null;
@@ -23,11 +24,17 @@ let stabilityCounter = 0;
 const STABILITY_THRESHOLD = 8; // Number of frames a gesture must stay the same to count
 
 // Audio Toggle
+window.setSpeechOutputSettings = function({ enabled, rate } = {}) {
+  if (typeof enabled === "boolean") isAudioEnabled = enabled;
+  if (rate !== undefined) {
+    const parsedRate = Number(rate);
+    if (Number.isFinite(parsedRate)) speechOutputRate = Math.max(0.5, Math.min(2, parsedRate));
+  }
+  if (audioBtn) audioBtn.innerText = isAudioEnabled ? "🔊 Audio: ON" : "🔇 Audio: OFF";
+};
+
 audioBtn.onclick = () => {
-  isAudioEnabled = !isAudioEnabled;
-  audioBtn.innerText = isAudioEnabled ? "🔊 Audio: ON" : "🔇 Audio: OFF";
-  const u = new SpeechSynthesisUtterance("");
-  window.speechSynthesis.speak(u);
+  window.setSpeechOutputSettings({ enabled: !isAudioEnabled, rate: speechOutputRate });
 };
 
 /* function speak(text) {
@@ -39,6 +46,10 @@ audioBtn.onclick = () => {
 
 let isSpeaking = false;
 
+if (window.signTalkSpeechPreferences) {
+  window.setSpeechOutputSettings(window.signTalkSpeechPreferences);
+}
+
 function speak(text) {
   if (!isAudioEnabled || !text) return;
 
@@ -47,7 +58,7 @@ function speak(text) {
 
   const utterance = new SpeechSynthesisUtterance(text);
 
-  utterance.rate = 0.9;
+  utterance.rate = speechOutputRate;
   utterance.pitch = 1;
   utterance.volume = 1;
 
