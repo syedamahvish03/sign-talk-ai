@@ -4,6 +4,7 @@ This backend is being introduced alongside the existing Netlify frontend. The co
 
 ## Files
 
+- `pocketbase-client.js` provides an isolated browser adapter for PocketBase auth, six-digit email OTP sign-in, conversations, text messages, personal signs, and published sign-library reads. It is deliberately not loaded by `index.html` yet; the existing Supabase login remains active until the PocketBase service and email delivery are verified.
 - `Dockerfile` downloads a pinned PocketBase release (v0.40.6) and runs it on Render's assigned `PORT`.
 - `render.yaml` describes a Render Docker web service with a persistent disk mounted at `/pb/pb_data`.
 - `pb_migrations/` contains versioned schema migrations. PocketBase applies unapplied migrations when the server starts.
@@ -36,6 +37,10 @@ Do not deploy this Blueprint against production until the schema has been tested
 ## Authentication notes
 
 The `users` collection enables email/password authentication and six-digit PocketBase email OTP authentication. The collection's auth rule requires verified accounts. Email OTP is a sign-in method; it is not the same operation as resetting a forgotten password. PocketBase's built-in password-reset flow uses a reset token sent by email. If the product requires a six-digit code specifically for password recovery, that needs a separately designed and security-tested recovery flow; do not reuse login OTP as a password-reset token.
+
+## Frontend adapter and cutover
+
+The adapter expects the official PocketBase UMD SDK to be loaded as `window.PocketBase` and a secure URL in `window.SIGNTALK_CONFIG.pocketbaseUrl`. The current production page does not load this adapter or SDK. During the later cutover, pin the official `pocketbase` npm package/CDN version, provide the service URL through a public frontend config file (the API URL is not a secret), then replace the Supabase auth client and verify every existing form ID and camera workflow. Never put a PocketBase superuser credential in browser code. The adapter stores only text and 21-point landmarks; it does not upload camera or microphone recordings.
 
 ## Data migration and cutover
 
