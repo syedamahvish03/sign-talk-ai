@@ -79,3 +79,8 @@ When PocketBase is selected, the existing camera and 21-landmark recognition pip
 The current camera/MediaPipe recognition flow remains in place. A browser speech-recognition panel now provides the reverse direction (speaker to readable text), with English (India), Hindi, Urdu, and English (US) choices, start/stop controls, a live transcript, and clear-text control. Microphone access starts only after the user presses Start; this application does not record or upload raw microphone audio. Browser speech recognition may be processed by the browser's own speech service.
 
 Conversation text remains in the current page session unless the user explicitly chooses Save transcript or Save conversation. When PocketBase is enabled and the user is signed in, the save action creates an owner-scoped conversation and stores text messages with sender and language metadata. The feature branch keeps PocketBase disabled in the public config until the service is deployed and verified.
+
+
+## Saved conversation UI
+
+The app now has a saved-conversation browser in the sidebar. It lists only the signed-in user's conversations and loads their text messages on selection. Saving remains an explicit action from the speech transcript panel or the conversation-history panel. The list refreshes after a save and on account changes. Message content is rendered with text nodes rather than HTML injection.
