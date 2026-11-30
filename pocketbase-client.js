@@ -251,6 +251,12 @@
   }
 
 
+  async function resendVerification(email) {
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    if (!cleanEmail) throw new Error("Email address is required.");
+    return getClient().collection(COLLECTIONS.users).requestVerification(cleanEmail);
+  }
+
   async function requestPasswordReset(email) {
     const cleanEmail = String(email || "").trim().toLowerCase();
     if (!cleanEmail) throw new Error("Email address is required.");
@@ -419,6 +425,7 @@
     requestEmailOTP,
     signInWithEmailOTP,
     requestPasswordReset,
+    resendVerification,
     confirmPasswordReset,
     confirmEmailVerification,
     updateProfile,
