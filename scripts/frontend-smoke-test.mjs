@@ -56,6 +56,8 @@ assert.ok(scriptOrder.every((position, index) => index === 0 || scriptOrder[inde
 
 assert.ok(config.includes("authProvider") && config.includes("includeLegacyGestures"), "Backend provider or legacy migration configuration is missing.");
 assert.ok(gestures.includes("includeLegacyGestures === false"), "Legacy gesture fallback cannot be disabled after migration.");
+assert.ok(auth.includes("verificationSent === false") && auth.includes("verification email could not be sent"),
+  "Signup must report when verification email delivery fails after account creation.");
 assert.ok(auth.includes("requestPasswordResetUser") && auth.includes("confirmPasswordResetUser"),
   "Password recovery is not connected to the backend provider.");
 assert.ok(auth.includes("confirmEmailVerification"),
