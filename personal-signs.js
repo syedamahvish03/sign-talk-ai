@@ -51,7 +51,7 @@
 
       const grouped = new Map();
       for (const sign of signs) {
-        const baseName = String(sign.name || "Unnamed sign").replace(/_v\\d+$/i, "");
+        const baseName = String(sign.name || "Unnamed sign").replace(/_v\d+$/i, "");
         const key = `${sign.language_code || "ISL"}::${baseName.toLowerCase()}`;
         if (!grouped.has(key)) grouped.set(key, { name: baseName, language: sign.language_code || "ISL", samples: [] });
         grouped.get(key).samples.push(sign);
