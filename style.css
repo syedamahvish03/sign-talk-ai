@@ -670,3 +670,30 @@ body:not(.authenticated) #logout-button {
   min-height: auto;
   accent-color: #34d399;
 }
+
+
+.saved-conversation-row {
+  display: flex;
+  align-items: stretch;
+  gap: 7px;
+  margin: 7px 0;
+}
+.saved-conversation-row .saved-conversation-button {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+.saved-conversation-delete {
+  flex-shrink: 0;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  border-radius: 7px;
+  padding: 6px 9px;
+  background: transparent;
+  color: #fca5a5;
+  font-size: 11px;
+  cursor: pointer;
+}
+.saved-conversation-delete:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
