@@ -1,13 +1,14 @@
 // history.js - The Bulletproof Data Vault
 window.sentenceLog = []; 
 
-window.saveToHistoryFile = function(text, sender = "signer") {
+window.saveToHistoryFile = function(text, sender = "signer", language = "") {
     if (!text || text === "---" || text.includes("No history yet")) return;
 
     const entry = {
         time: new Date().toLocaleTimeString(),
         text: text.trim(),
-        sender: ["signer", "speaker", "system"].includes(sender) ? sender : "signer"
+        sender: ["signer", "speaker", "system"].includes(sender) ? sender : "signer",
+        language: String(language || "")
     };
 
     window.sentenceLog.push(entry);
@@ -56,7 +57,7 @@ if (saveSessionButton) {
                     conversationId: conversation.id,
                     content: entry.text,
                     sender: entry.sender,
-                    language: user.sign_language || "ISL",
+                    language: entry.language || user.sign_language || "ISL",
                     sequence: index + 1,
                 });
             }
