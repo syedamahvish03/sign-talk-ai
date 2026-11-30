@@ -138,3 +138,6 @@ Speech synthesis uses the selected spoken-language locale (for example, `en-IN`,
 
 
 The client config includes `includeLegacyGestures` as a migration switch. Keep it enabled during the transition if legacy samples are still needed; set it to `false` after the legacy library has been imported and reviewed so unpublished old records are no longer used by live recognition.
+
+
+The camera is started only after a signed-in account is available and its stream tracks are stopped on sign-out. Camera access is not started on the unauthenticated login screen.
