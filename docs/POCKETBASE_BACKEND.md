@@ -1,11 +1,11 @@
 # PocketBase backend (migration in progress)
 
-This backend is being introduced alongside the existing Netlify frontend. The container and CI tests are pinned to PocketBase v0.42.3. This pin is kept in sync with the official current stable release. Review official release notes and rerun the migration and security tests before changing the pin. The existing Supabase and Netlify gesture paths are intentionally left in place until the replacement has been deployed and tested.
+This backend is being introduced alongside the existing Netlify frontend. The container and CI tests are pinned to PocketBase v0.40.6. This is the last PocketBase binary release available from the former GitHub release host and the latest binary verified by this repository's CI. Newer PocketBase releases have moved to the maintainer's new distribution host; do not change the pin until the new binary URL and checksum can be verified in CI. Review upstream release notes and rerun migrations and security tests before changing the pin. The existing Supabase and Netlify gesture paths are intentionally left in place until the replacement has been deployed and tested.
 
 ## Files
 
 - `pocketbase-client.js` provides an isolated browser adapter for email/password and six-digit email OTP auth, email verification and password recovery, profile updates, per-user preferences, conversation lifecycle and messages, personal-sign create/update/delete, and published sign-library reads. It is deliberately not loaded by `index.html` yet; the existing Supabase login remains active until the PocketBase service and email delivery are verified.
-- `Dockerfile` downloads a pinned PocketBase release (v0.42.3) and runs it on Render's assigned `PORT`.
+- `Dockerfile` downloads a pinned PocketBase release (v0.40.6) and runs it on Render's assigned `PORT`.
 - `render.yaml` describes a Render Docker web service with a persistent disk mounted at `/pb/pb_data`.
 - `pb_migrations/` contains versioned schema migrations. PocketBase applies unapplied migrations when the server starts.
 - `scripts/pocketbase-smoke-test.sh` starts the built container, waits for the health endpoint, creates a temporary CI-only superuser, and verifies all six application collections exist.
