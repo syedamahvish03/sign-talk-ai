@@ -90,6 +90,8 @@ assert.ok(auth.includes("showResetButton.hidden = !(usesPocketBaseAuth()"),
   "PocketBase-specific password recovery must stay hidden until that provider is enabled.");
 assert.ok(!auth.includes("email: user.email") && auth.includes("account session active"),
   "Browser console must not log customer email or profile identity.");
+assert.ok(readFileSync("pocketbase-client.js", "utf8").includes("pb.authStore.isValid ? toAppUser"),
+  "Expired PocketBase tokens must not be treated as authenticated sessions.");
 assert.ok(auth.includes("usesPocketBaseAuth") && auth.includes("SignTalkPocketBase"),
   "Auth UI is not connected to the PocketBase provider adapter.");
 assert.ok(gestures.includes("savePersonalSign") && gestures.includes("get-gestures"),
