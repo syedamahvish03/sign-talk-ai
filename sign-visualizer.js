@@ -185,6 +185,12 @@
     renderCues(transcript);
   });
 
+  window.addEventListener("sign-talk-personal-signs-updated", () => {
+    cachedSigns = null;
+    const transcript = window.getSignTalkSpeechTranscript?.() || "";
+    if (transcript) renderCues(transcript);
+  });
+
   window.addEventListener("sign-talk-auth-change", () => {
     cachedSigns = null;
     const transcript = window.getSignTalkSpeechTranscript?.() || "";
