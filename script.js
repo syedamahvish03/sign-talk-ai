@@ -287,7 +287,12 @@ function toRecognitionGesture(sign) {
   };
 }
 
+let gestureLibraryLoadVersion = 0;
+
 async function loadGesturesFromDB() {
+  const version = ++gestureLibraryLoadVersion;
+  const userId = window.currentUser?.id || null;
+  const isCurrentLoad = () => version === gestureLibraryLoadVersion && (window.currentUser?.id || null) === userId;
   try {
     if (window.SIGNTALK_CONFIG?.authProvider === "pocketbase" && window.SignTalkPocketBase) {
       const [publishedSigns, personalSigns, legacyGestures] = await Promise.all([
@@ -314,12 +319,14 @@ async function loadGesturesFromDB() {
     }
 
     const response = await fetch("/.netlify/functions/get-gestures");
+    if (!isCurrentLoad()) return;
     if (!response.ok) {
       console.log("Gesture library unavailable.");
       gestureLibrary = [];
       return;
     }
     const data = await response.json();
+    if (!isCurrentLoad()) return;
     if (Array.isArray(data)) {
       gestureLibrary = data;
       console.log("Gesture library loaded:", gestureLibrary.length);
@@ -328,6 +335,7 @@ async function loadGesturesFromDB() {
       gestureLibrary = [];
     }
   } catch (err) {
+    if (!isCurrentLoad()) return;
     console.error("Gesture library loading error:", err);
     gestureLibrary = [];
   }
