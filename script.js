@@ -241,6 +241,9 @@ function toRecognitionGesture(sign) {
   return {
     gesture_name: sign.name || sign.gesture_name,
     points_json: JSON.stringify(landmarks),
+    landmark_frames: sign.landmark_frames || [],
+    duration_ms: sign.duration_ms || 0,
+    frame_rate: sign.frame_rate || 0,
   };
 }
 
