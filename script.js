@@ -331,9 +331,8 @@ async function startAuthenticatedCamera() {
 }
 
 function stopAuthenticatedCamera() {
-  if (!cameraStarted) return;
   try {
-    if (typeof camera.stop === "function") camera.stop();
+    if (cameraStarted && typeof camera.stop === "function") camera.stop();
     const stream = videoElement.srcObject;
     if (stream?.getTracks) stream.getTracks().forEach((track) => track.stop());
     videoElement.srcObject = null;
