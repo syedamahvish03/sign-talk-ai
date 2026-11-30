@@ -83,7 +83,7 @@ window.downloadHistory = function() {
     content += "====================================\n\n";
     
     window.sentenceLog.forEach((item, i) => {
-        content += `${i + 1}. [${item.time}] ${item.text}\n`;
+        content += `${i + 1}. [${item.time}] [${item.sender || "signer"}] ${item.text}\n`;
     });
     
     const blob = new Blob([content], { type: 'text/plain' });
