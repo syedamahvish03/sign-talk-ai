@@ -15,7 +15,7 @@ This backend is being introduced alongside the existing Netlify frontend. The co
 
 | Collection | Purpose | Access |
 | --- | --- | --- |
-| `users` | Auth accounts, display name, sign-language preference | User can access only their own auth record; sign-in requires verified email |
+| `app_users` | Auth accounts, display name, sign-language preference | User can access only their own auth record; sign-in requires verified email |
 | `user_preferences` | Per-user settings | Owner only |
 | `conversations` | Conversation/session metadata | Owner only |
 | `conversation_messages` | Conversation messages | Owner only; message and parent conversation must belong to the same user |
