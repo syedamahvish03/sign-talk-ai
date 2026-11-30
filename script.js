@@ -379,16 +379,31 @@ window.onload = async () => {
 };
 
 function openModal() {
-  document.getElementById("customModal").style.display = "block";
+  if (!window.currentUser) {
+    alert("Please sign in before training a personal sign.");
+    return;
+  }
+  const modal = document.getElementById("customModal");
+  modal.style.display = "block";
+  modal.setAttribute("aria-hidden", "false");
+  document.getElementById("custom-name")?.focus();
 }
-function closeModal() {
-  document.getElementById("customModal").style.display = "none";
+function closeModal(restoreFocus = true) {
+  const modal = document.getElementById("customModal");
+  if (!modal) return;
+  modal.style.display = "none";
+  modal.setAttribute("aria-hidden", "true");
+  if (restoreFocus) document.querySelector(".add-btn")?.focus();
 }
+document.addEventListener("keydown", (event) => {
+  const modal = document.getElementById("customModal");
+  if (event.key === "Escape" && modal?.style.display === "block") closeModal();
+});
 
 window.addEventListener("sign-talk-auth-change", (event) => {
   if (!event.detail?.user) {
     isTraining = false;
-    closeModal();
+    closeModal(false);
   }
 });
 
