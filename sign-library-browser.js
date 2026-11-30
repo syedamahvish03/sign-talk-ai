@@ -10,6 +10,7 @@
 
   let entries = [];
   let activeLanguage = "ISL";
+  let loadVersion = 0;
 
   function setStatus(message, isError = false) {
     status.textContent = message;
@@ -56,6 +57,7 @@
   }
 
   async function loadLibrary() {
+    const version = ++loadVersion;
     if (window.SIGNTALK_CONFIG?.authProvider !== "pocketbase" ||
         !window.SIGNTALK_CONFIG?.pocketbaseUrl || !window.SignTalkPocketBase) {
       entries = [];
@@ -71,12 +73,17 @@
     refreshButton.disabled = true;
     setStatus(`Loading ${activeLanguage} sign library…`);
     try {
-      entries = await window.SignTalkPocketBase.listPublishedSigns(activeLanguage);
+      const language = activeLanguage;
+      const records = await window.SignTalkPocketBase.listPublishedSigns(language);
+      if (version !== loadVersion || language !== (languageSelect?.value || window.SignTalkPocketBase.getCurrentUser()?.sign_language || "ISL")) return;
+      entries = records;
       render();
     } catch (error) {
-      entries = [];
-      showMessage(error.message || "Could not load the published sign library.");
-      setStatus("Library could not be loaded.", true);
+      if (version === loadVersion) {
+        entries = [];
+        showMessage(error.message || "Could not load the published sign library.");
+        setStatus("Library could not be loaded.", true);
+      }
     } finally {
       refreshButton.disabled = false;
       search.disabled = false;
