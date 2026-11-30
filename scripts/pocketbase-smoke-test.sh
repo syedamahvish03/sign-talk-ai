@@ -47,7 +47,7 @@ COLLECTIONS="$(curl --silent --show-error --fail \
   "$BASE_URL/api/collections?page=1&perPage=100" \
   -H "Authorization: $TOKEN")"
 
-for collection in users user_preferences conversations conversation_messages personal_signs sign_library; do
+for collection in app_users user_preferences conversations conversation_messages personal_signs sign_library; do
   if ! printf '%s' "$COLLECTIONS" | node -e '
     let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{
       const data=JSON.parse(s);
