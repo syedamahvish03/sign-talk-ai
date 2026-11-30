@@ -49,16 +49,26 @@
         return;
       }
 
+      const grouped = new Map();
       for (const sign of signs) {
+        const baseName = String(sign.name || "Unnamed sign").replace(/_v\\d+$/i, "");
+        const key = `${sign.language_code || "ISL"}::${baseName.toLowerCase()}`;
+        if (!grouped.has(key)) grouped.set(key, { name: baseName, language: sign.language_code || "ISL", samples: [] });
+        grouped.get(key).samples.push(sign);
+      }
+
+      for (const group of grouped.values()) {
         const item = document.createElement("li");
         item.className = "personal-sign-item";
         const details = document.createElement("div");
         details.className = "personal-sign-details";
         const name = document.createElement("strong");
-        name.textContent = String(sign.name || "Unnamed sign").replace(/_v\d+$/i, "");
+        name.textContent = group.name;
+        const active = group.samples.some((sign) => sign.is_active !== false);
+        const frameCount = Math.max(...group.samples.map((sign) =>
+          Array.isArray(sign.landmark_frames) ? sign.landmark_frames.length : 0));
         const meta = document.createElement("span");
-        const frames = Array.isArray(sign.landmark_frames) ? sign.landmark_frames.length : 0;
-        meta.textContent = `${sign.language_code || "ISL"} · ${frames > 1 ? `${frames} movement frames` : "static sample"} · ${sign.is_active === false ? "inactive" : "active"}`;
+        meta.textContent = `${group.language} · ${group.samples.length} training sample(s) · ${frameCount > 1 ? `${frameCount} movement frames` : "static sample"} · ${active ? "active" : "inactive"}`;
         details.append(name, meta);
 
         const actions = document.createElement("div");
@@ -66,16 +76,14 @@
         const toggle = document.createElement("button");
         toggle.type = "button";
         toggle.className = "personal-sign-action";
-        toggle.textContent = sign.is_active === false ? "Activate" : "Deactivate";
+        toggle.textContent = active ? "Deactivate" : "Activate";
         toggle.addEventListener("click", async () => {
           toggle.disabled = true;
           try {
-            await window.SignTalkPocketBase.updatePersonalSign(sign.id, {
-              isActive: sign.is_active === false,
-            });
+            await Promise.all(group.samples.map((sign) =>
+              window.SignTalkPocketBase.updatePersonalSign(sign.id, { isActive: !active })));
             setStatus("Personal sign updated.");
             window.dispatchEvent(new Event("sign-talk-personal-signs-updated"));
-            await refresh();
           } catch (error) {
             setStatus(error.message || "Could not update this sign.", true);
             toggle.disabled = false;
@@ -87,13 +95,13 @@
         remove.className = "personal-sign-action danger";
         remove.textContent = "Delete";
         remove.addEventListener("click", async () => {
-          if (!window.confirm(`Delete the trained sample "${sign.name}"? This cannot be undone.`)) return;
+          if (!window.confirm(`Delete "${group.name}" and its ${group.samples.length} training sample(s)? This cannot be undone.`)) return;
           remove.disabled = true;
           try {
-            await window.SignTalkPocketBase.deletePersonalSign(sign.id);
+            await Promise.all(group.samples.map((sign) =>
+              window.SignTalkPocketBase.deletePersonalSign(sign.id)));
             setStatus("Personal sign deleted.");
             window.dispatchEvent(new Event("sign-talk-personal-signs-updated"));
-            await refresh();
           } catch (error) {
             setStatus(error.message || "Could not delete this sign.", true);
             remove.disabled = false;
@@ -104,7 +112,7 @@
         item.append(details, actions);
         list.appendChild(item);
       }
-      setStatus(`${signs.length} personal training sample(s).`);
+      setStatus(`${grouped.size} personal sign(s) · ${signs.length} training sample(s).`);
     } catch (error) {
       addMessage(error.message || "Could not load personal signs.");
       setStatus("Personal sign library could not be loaded.", true);
