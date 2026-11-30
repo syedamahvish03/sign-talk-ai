@@ -138,6 +138,7 @@
       await window.SignTalkPocketBase.finishConversation(conversation.id);
       saveButton.dataset.savedText = text;
       setStatus("Transcript saved securely to your account.");
+      window.dispatchEvent(new Event("sign-talk-conversations-updated"));
     } catch (error) {
       saveButton.disabled = false;
       setStatus(error.message || "Could not save the transcript.", true);
