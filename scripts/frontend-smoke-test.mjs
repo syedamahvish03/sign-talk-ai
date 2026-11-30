@@ -32,7 +32,7 @@ for (const id of [
   "speech-language", "speech-start-button", "speech-stop-button",
   "speech-transcript", "speech-save-button", "save-session-button",
   "saved-conversations-list", "saved-conversation-detail", "personal-signs-list", "refresh-personal-signs", "sign-library-search", "sign-library-list",
-  "sign-language-select", "save-account-settings", "speech-sign-cues-list", "speech-output-enabled", "speech-output-rate",
+  "sign-language-select", "display-name-setting", "save-account-settings", "speech-sign-cues-list", "speech-output-enabled", "speech-output-rate",
 ]) {
   assert.ok(html.includes(`id="${id}"`), `index.html is missing #${id}`);
 }
@@ -75,7 +75,7 @@ assert.ok(personal.includes("listPersonalSigns") && personal.includes("deletePer
   "Personal sign manager is missing list, deactivate, or delete operations.");
 assert.ok(libraryBrowser.includes("listPublishedSigns") && libraryBrowser.includes("sign-library-search"),
   "Published sign library browser is not connected to the public sign collection.");
-assert.ok(account.includes("updateProfile") && account.includes("savePreferences") && account.includes("speechEnabled") && account.includes("speechRate"),
+assert.ok(account.includes("updateProfile") && account.includes("displayName") && account.includes("savePreferences") && account.includes("speechEnabled") && account.includes("speechRate"),
   "Account preference controls are not connected to the data adapter.");
 assert.ok(visualizer.includes("drawHand") && visualizer.includes("listPublishedSigns") && visualizer.includes("animateHand"),
   "Speech-to-sign visual cues are not connected to the sign library or temporal animation.");
