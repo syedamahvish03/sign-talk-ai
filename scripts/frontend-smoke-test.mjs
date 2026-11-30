@@ -8,6 +8,8 @@ const blueprint = readFileSync("render.yaml", "utf8");
 assert.equal((html.match(/name="viewport"/g) || []).length, 1, "index.html must have one accessible viewport declaration.");
 assert.ok(/id="auth-message"[^>]*role="status"[^>]*aria-live="polite"/.test(html) && /id="modal-status"[^>]*role="status"[^>]*aria-live="polite"/.test(html),
   "Authentication and training status messages must be announced to assistive technology.");
+assert.ok(html.includes("normalized hand-landmark coordinates") && html.includes("Camera video is processed in your browser and is not uploaded."),
+  "Personal sign training must disclose that landmark samples are saved but raw camera video is not uploaded.");
 assert.ok(/<label[^>]*for="custom-name"/.test(html) && /id="customModal"[^>]*role="dialog"[^>]*aria-modal="true"/.test(html),
   "Custom sign training must have an accessible label and modal semantics.");
 assert.ok(/<button[^>]*aria-label="Close sign training"[^>]*onclick="closeModal\(\)"/.test(html),
