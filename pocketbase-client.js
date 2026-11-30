@@ -200,6 +200,158 @@
     });
   }
 
+
+  async function requestPasswordReset(email) {
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    if (!cleanEmail) throw new Error("Email address is required.");
+    return getClient().collection(COLLECTIONS.users).requestPasswordReset(cleanEmail);
+  }
+
+  async function confirmPasswordReset(token, password, passwordConfirm) {
+    if (!token || !password || password !== passwordConfirm) {
+      throw new Error("A valid reset token and matching passwords are required.");
+    }
+    if (String(password).length < 8) {
+      throw new Error("Password must contain at least 8 characters.");
+    }
+    return getClient().collection(COLLECTIONS.users).confirmPasswordReset(
+      String(token), String(password), String(passwordConfirm),
+    );
+  }
+
+  async function confirmEmailVerification(token) {
+    if (!token) throw new Error("Verification token is required.");
+    return getClient().collection(COLLECTIONS.users).confirmVerification(String(token));
+  }
+
+  async function updateProfile({ displayName, signLanguage } = {}) {
+    const user = requireUser();
+    const changes = {};
+    if (displayName !== undefined) {
+      const value = String(displayName).trim();
+      if (!value || value.length > 120) throw new Error("Display name must be 1–120 characters.");
+      changes.display_name = value;
+    }
+    if (signLanguage !== undefined) {
+      const value = String(signLanguage).trim().toUpperCase();
+      if (!/^[A-Z0-9_-]{2,12}$/.test(value)) throw new Error("Invalid sign-language code.");
+      changes.sign_language = value;
+    }
+    if (!Object.keys(changes).length) return toAppUser(user);
+    const record = await getClient().collection(COLLECTIONS.users).update(user.id, changes);
+    return toAppUser(record);
+  }
+
+  async function getPreferences() {
+    const user = requireUser();
+    try {
+      return await getClient().collection(COLLECTIONS.preferences).getFirstListItem(
+        `user = "${user.id}"`,
+      );
+    } catch (error) {
+      if (error?.status === 404 || error?.response?.code === 404) return null;
+      throw error;
+    }
+  }
+
+  async function savePreferences({
+    preferredLanguage, speechEnabled, speechRate, theme, settings,
+  } = {}) {
+    const user = requireUser();
+    const changes = {};
+    if (preferredLanguage !== undefined) {
+      const value = String(preferredLanguage).trim().toUpperCase();
+      if (!/^[A-Z0-9_-]{2,12}$/.test(value)) throw new Error("Invalid preferred language code.");
+      changes.preferred_language = value;
+    }
+    if (speechEnabled !== undefined) changes.speech_enabled = Boolean(speechEnabled);
+    if (speechRate !== undefined) {
+      const value = Number(speechRate);
+      if (!Number.isFinite(value) || value < 0.5 || value > 2) {
+        throw new Error("Speech rate must be between 0.5 and 2.");
+      }
+      changes.speech_rate = value;
+    }
+    if (theme !== undefined) {
+      if (!["system", "light", "dark"].includes(theme)) throw new Error("Invalid theme.");
+      changes.theme = theme;
+    }
+    if (settings !== undefined) {
+      if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
+        throw new Error("Settings must be a plain object.");
+      }
+      changes.settings = settings;
+    }
+    const collection = getClient().collection(COLLECTIONS.preferences);
+    const existing = await getPreferences();
+    if (!existing) return collection.create({ user: user.id, ...changes });
+    if (!Object.keys(changes).length) return existing;
+    return collection.update(existing.id, changes);
+  }
+
+  async function updateConversation(conversationId, { title, endedAt, metadata } = {}) {
+    requireUser();
+    const id = safeRecordId(conversationId, "conversation");
+    const changes = {};
+    if (title !== undefined) {
+      const value = String(title).trim();
+      if (!value || value.length > 180) throw new Error("Conversation title must be 1–180 characters.");
+      changes.title = value;
+    }
+    if (endedAt !== undefined) changes.ended_at = endedAt;
+    if (metadata !== undefined) {
+      if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) {
+        throw new Error("Conversation metadata must be an object.");
+      }
+      changes.metadata = metadata;
+    }
+    if (!Object.keys(changes).length) throw new Error("No conversation changes supplied.");
+    return getClient().collection(COLLECTIONS.conversations).update(id, changes);
+  }
+
+  async function finishConversation(conversationId) {
+    return updateConversation(conversationId, { endedAt: new Date().toISOString() });
+  }
+
+  async function deleteConversation(conversationId) {
+    requireUser();
+    const id = safeRecordId(conversationId, "conversation");
+    return getClient().collection(COLLECTIONS.conversations).delete(id);
+  }
+
+  async function updatePersonalSign(signId, { name, languageCode, description, landmarks, isActive } = {}) {
+    requireUser();
+    const id = safeRecordId(signId, "personal sign");
+    const changes = {};
+    if (name !== undefined) {
+      const value = String(name).trim();
+      if (!value || value.length > 120) throw new Error("Sign name must be 1–120 characters.");
+      changes.name = value;
+    }
+    if (languageCode !== undefined) {
+      const value = String(languageCode).trim().toUpperCase();
+      if (!/^[A-Z0-9_-]{2,12}$/.test(value)) throw new Error("Invalid sign-language code.");
+      changes.language_code = value;
+    }
+    if (description !== undefined) changes.description = String(description).trim().slice(0, 1000);
+    if (landmarks !== undefined) {
+      if (!Array.isArray(landmarks) || landmarks.length !== 21 ||
+          landmarks.some((p) => !p || !Number.isFinite(p.x) || !Number.isFinite(p.y))) {
+        throw new Error("A personal sign must contain exactly 21 valid x/y landmarks.");
+      }
+      changes.landmarks = landmarks;
+    }
+    if (isActive !== undefined) changes.is_active = Boolean(isActive);
+    if (!Object.keys(changes).length) throw new Error("No personal-sign changes supplied.");
+    return getClient().collection(COLLECTIONS.personalSigns).update(id, changes);
+  }
+
+  async function deletePersonalSign(signId) {
+    requireUser();
+    const id = safeRecordId(signId, "personal sign");
+    return getClient().collection(COLLECTIONS.personalSigns).delete(id);
+  }
+
   window.SignTalkPocketBase = Object.freeze({
     getClient,
     getCurrentUser: () => toAppUser(getClient().authStore.record),
