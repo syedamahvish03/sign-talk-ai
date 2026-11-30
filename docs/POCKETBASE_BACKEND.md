@@ -62,3 +62,8 @@ PocketBase documentation currently warns that it is pre-v1.0 and backward compat
 ## Automated access-isolation checks
 
 The CI smoke test now creates two temporary verified test accounts using a temporary PocketBase superuser token. It verifies that the second account cannot read, update, or delete the first account's conversation; cannot read its messages or attach messages to that conversation; cannot read or modify its personal signs or preferences; and cannot update its profile. It also checks that public sign-library listing contains only published records. These checks run against the temporary PocketBase container in GitHub Actions and do not create accounts in a live environment.
+
+
+## Frontend auth integration status
+
+The existing login and signup UI now supports a backend-provider switch through `sign-talk-config.js`. It remains set to `authProvider: "supabase"` while the PocketBase service and email delivery are not yet deployed. The PocketBase UMD SDK is pinned in the page to `pocketbase@0.29.0`, and the adapter is loaded without initializing a network connection unless PocketBase is selected. Once the new PocketBase service is deployed and its HTTPS URL and email verification delivery are verified, the config can be switched to `authProvider: "pocketbase"` and the public service URL. The current live frontend is not changed by these feature-branch edits.
