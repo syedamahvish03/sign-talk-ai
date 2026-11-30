@@ -4,6 +4,7 @@
   const startButton = document.getElementById("speech-start-button");
   const stopButton = document.getElementById("speech-stop-button");
   const clearButton = document.getElementById("speech-clear-button");
+  const saveButton = document.getElementById("speech-save-button");
   const languageSelect = document.getElementById("speech-language");
   const status = document.getElementById("speech-status");
   const transcript = document.getElementById("speech-transcript");
@@ -59,6 +60,7 @@
       const combined = [previous, finalText].filter(Boolean).join(" ").trim();
       transcript.dataset.finalText = combined;
       transcript.textContent = combined + (interim ? ` ${interim}` : "");
+      if (saveButton) saveButton.disabled = !combined || saveButton.dataset.savedText === combined;
       if (typeof window.saveToHistoryFile === "function") window.saveToHistoryFile(finalText);
       window.dispatchEvent(new CustomEvent("sign-talk-speech-result", {
         detail: { text: finalText, language: recognition.lang },
@@ -101,7 +103,45 @@
   clearButton?.addEventListener("click", () => {
     transcript.dataset.finalText = "";
     transcript.textContent = "";
+    if (saveButton) { saveButton.disabled = true; delete saveButton.dataset.savedText; }
     setStatus("Transcript cleared.");
+  });
+
+  saveButton?.addEventListener("click", async () => {
+    const text = transcript.dataset.finalText || "";
+    if (!text) return;
+    if (window.SIGNTALK_CONFIG?.authProvider !== "pocketbase" || !window.SignTalkPocketBase) {
+      setStatus("Cloud transcript saving will be available after the PocketBase backend is enabled.", true);
+      return;
+    }
+    const user = window.SignTalkPocketBase.getCurrentUser();
+    if (!user) {
+      setStatus("Please sign in before saving a conversation.", true);
+      return;
+    }
+
+    saveButton.disabled = true;
+    setStatus("Saving transcript to your account…");
+    try {
+      const conversation = await window.SignTalkPocketBase.createConversation({
+        title: `Speech conversation · ${new Date().toLocaleString()}`,
+        signLanguage: user.sign_language || "ISL",
+        direction: "speech_to_text",
+      });
+      await window.SignTalkPocketBase.saveMessage({
+        conversationId: conversation.id,
+        content: text,
+        sender: "speaker",
+        language: languageSelect.value || "en-IN",
+        sequence: 1,
+      });
+      await window.SignTalkPocketBase.finishConversation(conversation.id);
+      saveButton.dataset.savedText = text;
+      setStatus("Transcript saved securely to your account.");
+    } catch (error) {
+      saveButton.disabled = false;
+      setStatus(error.message || "Could not save the transcript.", true);
+    }
   });
 
   window.getSignTalkSpeechTranscript = () => transcript.dataset.finalText || "";
