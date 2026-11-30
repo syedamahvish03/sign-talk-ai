@@ -383,6 +383,13 @@ function closeModal() {
   document.getElementById("customModal").style.display = "none";
 }
 
+window.addEventListener("sign-talk-auth-change", (event) => {
+  if (!event.detail?.user) {
+    isTraining = false;
+    closeModal();
+  }
+});
+
 async function captureTemporalLandmarks(frameCount = 12, intervalMs = 100) {
   const frames = [];
   let origin = null;
@@ -422,6 +429,7 @@ async function startCustomTraining() {
   let savedCount = 0;
   try {
     for (let i = 1; i <= 3; i++) {
+      if (!window.currentUser) throw new Error("Training was cancelled because the account signed out.");
       document.getElementById("modal-status").innerText =
         `Prepare to perform ${name} (${i}/3) in 3s...`;
       await new Promise((resolve) => setTimeout(resolve, 3000));
@@ -435,6 +443,7 @@ async function startCustomTraining() {
       document.getElementById("modal-status").innerText =
         `Move through ${name} now — recording movement (${i}/3)...`;
       const frames = await captureTemporalLandmarks(12, 100);
+      if (!window.currentUser) throw new Error("Training was cancelled because the account signed out.");
       if (frames.length < 3) {
         document.getElementById("modal-status").innerText =
           "Hand tracking was interrupted. Keep your hand visible and repeat this sample.";
