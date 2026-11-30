@@ -1,0 +1,52 @@
+# PocketBase backend (migration in progress)
+
+This backend is being introduced alongside the existing Netlify frontend. The existing Supabase and Netlify gesture paths are intentionally left in place until the replacement has been deployed and tested.
+
+## Files
+
+- `Dockerfile` downloads a pinned PocketBase release (v0.42.3) and runs it on Render's assigned `PORT`.
+- `render.yaml` describes a Render Docker web service with a persistent disk mounted at `/pb/pb_data`.
+- `pb_migrations/` contains versioned schema migrations. PocketBase applies unapplied migrations when the server starts.
+- `pb_data/` is runtime database, uploaded-file, and settings storage. It is ignored by Git and must live on the persistent disk.
+
+## Collections created by the initial migration
+
+| Collection | Purpose | Access |
+| --- | --- | --- |
+| `users` | Auth accounts, display name, sign-language preference | User can access only their own auth record; sign-in requires verified email |
+| `user_preferences` | Per-user settings | Owner only |
+| `conversations` | Conversation/session metadata | Owner only |
+| `conversation_messages` | Conversation messages | Owner only; message and parent conversation must belong to the same user |
+| `personal_signs` | User-trained signs and 21-point landmark JSON | Owner only |
+| `sign_library` | Curated shared sign library | Public read of published entries; writes reserved for PocketBase superusers |
+
+PocketBase superusers bypass collection API rules and are for backend maintenance only. Never place a superuser credential or token in frontend code.
+
+## Render deployment notes
+
+1. Create the service from this repository and select the `feature/pocketbase-migration-audit` branch for initial testing.
+2. Review the Blueprint before applying it. It specifies the paid `starter` web-service plan and a 1 GB persistent disk; it is not a free, durable deployment.
+3. Confirm the disk is mounted at exactly `/pb/pb_data`. PocketBase database files and uploads must stay under this mount.
+4. After first deploy, create the first PocketBase superuser using the PocketBase installer/dashboard flow, then secure the account with a strong unique password and MFA where available.
+5. Configure SMTP in PocketBase settings before relying on email verification, OTP email, or password-reset email.
+6. Verify `/api/health`, the admin dashboard, and the collection schema before connecting the frontend.
+
+Do not deploy this Blueprint against production until the schema has been tested on a separate service and a backup/restore procedure has been verified. Render persistent disks are single-instance storage and deployments can briefly interrupt service.
+
+## Authentication notes
+
+The `users` collection enables email/password authentication and six-digit PocketBase email OTP authentication. The collection's auth rule requires verified accounts. Email OTP is a sign-in method; it is not the same operation as resetting a forgotten password. PocketBase's built-in password-reset flow uses a reset token sent by email. If the product requires a six-digit code specifically for password recovery, that needs a separately designed and security-tested recovery flow; do not reuse login OTP as a password-reset token.
+
+## Data migration and cutover
+
+No existing Supabase records are deleted or migrated by these schema files. Before cutover:
+
+- Export and back up existing Supabase data if it is still accessible.
+- Decide how to map existing user IDs and conversation records.
+- Import data with explicit ownership mapping and validate counts.
+- Keep the existing Netlify gesture library working until per-user personal-sign storage and the curated public library are verified.
+- Switch the frontend auth/data clients only after end-to-end tests pass.
+
+## Current limitations
+
+PocketBase documentation currently warns that it is pre-v1.0 and backward compatibility is not guaranteed. Pin the runtime version, review release notes before upgrades, and test migrations against a backup before updating production.
