@@ -280,9 +280,11 @@ async function loadGesturesFromDB() {
         window.SignTalkPocketBase.getCurrentUser()
           ? window.SignTalkPocketBase.listPersonalSigns().catch(() => [])
           : Promise.resolve([]),
-        fetch("/.netlify/functions/get-gestures")
-          .then((response) => response.ok ? response.json() : [])
-          .catch(() => []),
+        window.SIGNTALK_CONFIG?.includeLegacyGestures === false
+          ? Promise.resolve([])
+          : fetch("/.netlify/functions/get-gestures")
+              .then((response) => response.ok ? response.json() : [])
+              .catch(() => []),
       ]);
 
       const legacy = Array.isArray(legacyGestures) ? legacyGestures : [];
