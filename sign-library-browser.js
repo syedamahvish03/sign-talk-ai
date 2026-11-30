@@ -1,0 +1,91 @@
+(() => {
+  "use strict";
+
+  const search = document.getElementById("sign-library-search");
+  const refreshButton = document.getElementById("refresh-sign-library");
+  const list = document.getElementById("sign-library-list");
+  const status = document.getElementById("sign-library-status");
+  const languageSelect = document.getElementById("sign-language-select");
+  if (!search || !refreshButton || !list || !status) return;
+
+  let entries = [];
+  let activeLanguage = "ISL";
+
+  function setStatus(message, isError = false) {
+    status.textContent = message;
+    status.dataset.state = isError ? "error" : "normal";
+  }
+
+  function showMessage(message) {
+    list.replaceChildren();
+    const item = document.createElement("li");
+    item.textContent = message;
+    list.appendChild(item);
+  }
+
+  function render() {
+    const term = search.value.trim().toLowerCase();
+    const filtered = entries.filter((entry) =>
+      [entry.name, entry.description, entry.category]
+        .some((value) => String(value || "").toLowerCase().includes(term)));
+
+    list.replaceChildren();
+    if (!filtered.length) {
+      showMessage(term ? "No published signs match your search." : "No published signs are available for this language yet.");
+      setStatus(`${entries.length} published sign(s) in ${activeLanguage}.`);
+      return;
+    }
+
+    for (const entry of filtered) {
+      const item = document.createElement("li");
+      item.className = "sign-library-item";
+      const heading = document.createElement("strong");
+      heading.textContent = entry.name || "Unnamed sign";
+      const description = document.createElement("p");
+      description.textContent = entry.description || "No description has been added yet.";
+      const meta = document.createElement("span");
+      const frameCount = Array.isArray(entry.landmark_frames) ? entry.landmark_frames.length : 0;
+      meta.textContent = [
+        entry.category || activeLanguage,
+        frameCount > 1 ? "Movement reference" : "Static pose reference",
+      ].join(" · ");
+      item.append(heading, description, meta);
+      list.appendChild(item);
+    }
+    setStatus(`Showing ${filtered.length} of ${entries.length} published sign(s).`);
+  }
+
+  async function loadLibrary() {
+    if (window.SIGNTALK_CONFIG?.authProvider !== "pocketbase" ||
+        !window.SIGNTALK_CONFIG?.pocketbaseUrl || !window.SignTalkPocketBase) {
+      entries = [];
+      showMessage("The published sign library will be available when PocketBase is enabled.");
+      setStatus("Library connection is not configured.");
+      refreshButton.disabled = true;
+      search.disabled = true;
+      return;
+    }
+
+    activeLanguage = languageSelect?.value ||
+      window.SignTalkPocketBase.getCurrentUser()?.sign_language || "ISL";
+    refreshButton.disabled = true;
+    setStatus(`Loading ${activeLanguage} sign library…`);
+    try {
+      entries = await window.SignTalkPocketBase.listPublishedSigns(activeLanguage);
+      render();
+    } catch (error) {
+      entries = [];
+      showMessage(error.message || "Could not load the published sign library.");
+      setStatus("Library could not be loaded.", true);
+    } finally {
+      refreshButton.disabled = false;
+      search.disabled = false;
+    }
+  }
+
+  search.addEventListener("input", render);
+  refreshButton.addEventListener("click", loadLibrary);
+  languageSelect?.addEventListener("change", loadLibrary);
+  window.addEventListener("sign-talk-auth-change", loadLibrary);
+  loadLibrary();
+})();
