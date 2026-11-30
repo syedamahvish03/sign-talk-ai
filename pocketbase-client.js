@@ -1,6 +1,6 @@
 /* PocketBase adapter for Sign Talk AI.
- * This file is intentionally not wired into index.html until the PocketBase
- * service URL, email delivery, and collection migrations are verified.
+ * It is loaded with the frontend, but does not initialize a network client
+ * until sign-talk-config.js selects PocketBase and supplies its HTTPS URL.
  */
 (() => {
   "use strict";
