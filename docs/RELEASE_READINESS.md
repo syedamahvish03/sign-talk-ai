@@ -4,7 +4,7 @@ This checklist is intentionally separate from the implementation work. The Pocke
 
 ## Verified in the feature branch
 
-- PocketBase Docker image builds from the pinned version.
+- PocketBase Docker image builds from the pinned v0.40.6 binary and verifies its SHA-256 before extraction.
 - All six collections and their access rules are created by the migration.
 - CI starts PocketBase, applies migrations, checks the schema, and exercises two-account isolation.
 - CI covers public signup, the verified-email sign-in gate, profile self-update, cross-user conversation/message/personal-sign/preference isolation, owner CRUD, protected sign-library writes, conversation-message cascade deletion, and published-only sign-library visibility.
