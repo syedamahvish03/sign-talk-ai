@@ -62,7 +62,7 @@ assert.ok(auth.includes("requestPasswordResetUser") && auth.includes("confirmPas
   "Password recovery is not connected to the backend provider.");
 assert.ok(auth.includes("confirmEmailVerification"),
   "Email verification confirmation is not wired into the auth flow.");
-assert.ok(auth.includes("showResetButton.hidden = !usesPocketBaseAuth()"),
+assert.ok(auth.includes("showResetButton.hidden = !(usesPocketBaseAuth()"),
   "PocketBase-specific password recovery must stay hidden until that provider is enabled.");
 assert.ok(auth.includes("usesPocketBaseAuth") && auth.includes("SignTalkPocketBase"),
   "Auth UI is not connected to the PocketBase provider adapter.");
