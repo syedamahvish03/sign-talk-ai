@@ -89,3 +89,8 @@ The app now has a saved-conversation browser in the sidebar. It lists only the s
 ## Account preferences
 
 The frontend includes a staged account-preferences panel for the user's display identity and sign-language choice (ISL, ASL, or BSL). The selected sign language is stored on the PocketBase auth record; the speech-recognition locale is stored separately in `user_preferences.preferred_language`. Locale values retain BCP-47 casing (for example `en-IN`) so they match the browser speech-recognition language selector. These controls activate when PocketBase is selected and a user is authenticated.
+
+
+## Speech-to-sign visual references
+
+When the signed-in user's selected sign language has published or personal sign records with 21 landmarks, the speech panel matches recognized words and short phrases to those records and draws static hand-pose references. Personal signs are preferred for the account, and the cache refreshes after new training. This is intentionally labeled as a static cue system, not full sign-language translation: natural sign languages also use movement, orientation, facial expression, body position, and grammar that a single static hand pose cannot represent. A curated, reviewed sign dataset and temporal sign-animation format are still required for complete reverse-direction sign output.
