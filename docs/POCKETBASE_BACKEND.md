@@ -124,3 +124,6 @@ Authenticated users can store whether spoken output is enabled and choose a spee
 ## Published sign library browser
 
 The sidebar provides a searchable public sign-library browser filtered by the user's selected sign language. Only records with `is_published = true` are returned by the PocketBase collection rules; unpublished review imports remain hidden.
+
+
+The account-preferences panel also lets a user update their display name and sign-language preference. Both are saved to the authenticated PocketBase profile record.
