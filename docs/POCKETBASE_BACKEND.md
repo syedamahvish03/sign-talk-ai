@@ -57,3 +57,8 @@ No existing Supabase records are deleted or migrated by these schema files. Befo
 ## Current limitations
 
 PocketBase documentation currently warns that it is pre-v1.0 and backward compatibility is not guaranteed. Pin the runtime version, review release notes before upgrades, and test migrations against a backup before updating production.
+
+
+## Automated access-isolation checks
+
+The CI smoke test now creates two temporary verified test accounts using a temporary PocketBase superuser token. It verifies that the second account cannot read, update, or delete the first account's conversation; cannot read its messages or attach messages to that conversation; cannot read or modify its personal signs or preferences; and cannot update its profile. It also checks that public sign-library listing contains only published records. These checks run against the temporary PocketBase container in GitHub Actions and do not create accounts in a live environment.
