@@ -113,8 +113,9 @@
     if (typeof callback !== "function") {
       throw new TypeError("Auth change callback must be a function.");
     }
-    return getClient().authStore.onChange((_token, record) => {
-      callback(toAppUser(record));
+    const pb = getClient();
+    return pb.authStore.onChange((_token, record) => {
+      callback(pb.authStore.isValid ? toAppUser(record) : null);
     }, true);
   }
 
@@ -407,7 +408,10 @@
 
   window.SignTalkPocketBase = Object.freeze({
     getClient,
-    getCurrentUser: () => toAppUser(getClient().authStore.record),
+    getCurrentUser: () => {
+      const pb = getClient();
+      return pb.authStore.isValid ? toAppUser(pb.authStore.record) : null;
+    },
     onAuthChange,
     signUp,
     signIn,
