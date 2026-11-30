@@ -33,7 +33,7 @@ migrate((app) => {
     listRule: "@request.auth.id != '' && user = @request.auth.id",
     viewRule: "@request.auth.id != '' && user = @request.auth.id",
     createRule: "@request.auth.id != '' && user = @request.auth.id",
-    updateRule: "@request.auth.id != '' && user = @request.auth.id && (@request.data.user:isset = false || @request.data.user = @request.auth.id)",
+    updateRule: "@request.auth.id != '' && user = @request.auth.id && (@request.body.user:isset = false || @request.body.user = @request.auth.id)",
     deleteRule: "@request.auth.id != '' && user = @request.auth.id",
     indexes: ["CREATE UNIQUE INDEX idx_user_preferences_user ON user_preferences (user)"],
   });
@@ -54,7 +54,7 @@ migrate((app) => {
     listRule: "@request.auth.id != '' && user = @request.auth.id",
     viewRule: "@request.auth.id != '' && user = @request.auth.id",
     createRule: "@request.auth.id != '' && user = @request.auth.id",
-    updateRule: "@request.auth.id != '' && user = @request.auth.id && (@request.data.user:isset = false || @request.data.user = @request.auth.id)",
+    updateRule: "@request.auth.id != '' && user = @request.auth.id && (@request.body.user:isset = false || @request.body.user = @request.auth.id)",
     deleteRule: "@request.auth.id != '' && user = @request.auth.id",
     indexes: ["CREATE INDEX idx_conversations_user_started ON conversations (user, started_at DESC)"],
   });
@@ -75,7 +75,7 @@ migrate((app) => {
     listRule: "@request.auth.id != '' && user = @request.auth.id && conversation.user = @request.auth.id",
     viewRule: "@request.auth.id != '' && user = @request.auth.id && conversation.user = @request.auth.id",
     createRule: "@request.auth.id != '' && user = @request.auth.id && conversation.user = @request.auth.id",
-    updateRule: "@request.auth.id != '' && user = @request.auth.id && conversation.user = @request.auth.id && (@request.data.user:isset = false || @request.data.user = @request.auth.id) && (@request.data.conversation:isset = false || @request.data.conversation = conversation)",
+    updateRule: "@request.auth.id != '' && user = @request.auth.id && conversation.user = @request.auth.id && (@request.body.user:isset = false || @request.body.user = @request.auth.id) && (@request.body.conversation:isset = false || @request.body.conversation = conversation)",
     deleteRule: "@request.auth.id != '' && user = @request.auth.id && conversation.user = @request.auth.id",
     indexes: ["CREATE INDEX idx_messages_conversation_sequence ON conversation_messages (conversation, sequence)"],
   });
@@ -99,7 +99,7 @@ migrate((app) => {
     listRule: "@request.auth.id != '' && user = @request.auth.id",
     viewRule: "@request.auth.id != '' && user = @request.auth.id",
     createRule: "@request.auth.id != '' && user = @request.auth.id",
-    updateRule: "@request.auth.id != '' && user = @request.auth.id && (@request.data.user:isset = false || @request.data.user = @request.auth.id)",
+    updateRule: "@request.auth.id != '' && user = @request.auth.id && (@request.body.user:isset = false || @request.body.user = @request.auth.id)",
     deleteRule: "@request.auth.id != '' && user = @request.auth.id",
     indexes: ["CREATE INDEX idx_personal_signs_user_language ON personal_signs (user, language_code)"],
   });
