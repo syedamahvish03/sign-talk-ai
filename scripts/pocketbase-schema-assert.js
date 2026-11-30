@@ -51,8 +51,8 @@ process.stdin.on("end", () => {
     ["personal_signs", personalSigns],
   ]) {
     const rule = collection.updateRule || "";
-    if (!rule.includes("@request.data.user:isset") ||
-        !rule.includes("@request.data.user = @request.auth.id")) {
+    if (!rule.includes("@request.body.user:isset") ||
+        !rule.includes("@request.body.user = @request.auth.id")) {
       throw new Error(`${name} updateRule must prevent ownership reassignment.`);
     }
   }
@@ -65,10 +65,10 @@ process.stdin.on("end", () => {
   }
 
   const messageUpdateRule = messages.updateRule || "";
-  if (!messageUpdateRule.includes("@request.data.user:isset") ||
-      !messageUpdateRule.includes("@request.data.user = @request.auth.id") ||
-      !messageUpdateRule.includes("@request.data.conversation:isset") ||
-      !messageUpdateRule.includes("@request.data.conversation = conversation")) {
+  if (!messageUpdateRule.includes("@request.body.user:isset") ||
+      !messageUpdateRule.includes("@request.body.user = @request.auth.id") ||
+      !messageUpdateRule.includes("@request.body.conversation:isset") ||
+      !messageUpdateRule.includes("@request.body.conversation = conversation")) {
     throw new Error("conversation_messages updateRule must prevent owner or parent reassignment");
   }
 
