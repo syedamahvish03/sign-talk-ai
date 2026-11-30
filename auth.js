@@ -256,6 +256,7 @@ if (resetConfirmForm) {
     try {
       showAuthMessage("Updating your password…");
       await confirmPasswordResetUser(token, password, confirmPassword);
+      clearAuthActionQuery();
       showLoginView();
       showAuthMessage("Password updated. You can now sign in.");
     } catch (error) {
@@ -265,16 +266,29 @@ if (resetConfirmForm) {
   });
 }
 
+function clearAuthActionQuery() {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("token");
+  url.searchParams.delete("type");
+  window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
+}
+
 async function handleAuthEmailToken() {
   const params = new URLSearchParams(window.location.search);
   const token = params.get("token");
   const type = (params.get("type") || "").toLowerCase();
   if (!token) return;
 
-  if (["verify", "verification", "email-verification"].includes(type) && usesPocketBaseAuth()) {
+  if (["verify", "verification", "email-verification"].includes(type)) {
+    if (!usesPocketBaseAuth()) {
+      showLoginView();
+      showAuthMessage("This verification link belongs to the previous account provider.", true);
+      return;
+    }
     try {
       showAuthMessage("Verifying your email address…");
       await window.SignTalkPocketBase.confirmEmailVerification(token);
+      clearAuthActionQuery();
       showLoginView();
       showAuthMessage("Email verified. You can now sign in.");
     } catch (error) {
