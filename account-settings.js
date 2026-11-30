@@ -25,6 +25,8 @@
       userLabel.textContent = "Account preference sync is staged for the PocketBase backend.";
       signLanguage.disabled = true;
       saveButton.disabled = true;
+      if (speechOutputEnabled) speechOutputEnabled.disabled = true;
+      if (speechOutputRate) speechOutputRate.disabled = true;
       setStatus("Settings will be available after the backend migration is enabled.");
       return;
     }
@@ -34,6 +36,8 @@
       userLabel.textContent = "Sign in to manage your preferences.";
       signLanguage.disabled = true;
       saveButton.disabled = true;
+      if (speechOutputEnabled) speechOutputEnabled.disabled = true;
+      if (speechOutputRate) speechOutputRate.disabled = true;
       setStatus("");
       return;
     }
@@ -41,6 +45,8 @@
     userLabel.textContent = [user.user_metadata?.display_name, user.email].filter(Boolean).join(" · ");
     signLanguage.disabled = false;
     saveButton.disabled = false;
+    if (speechOutputEnabled) speechOutputEnabled.disabled = false;
+    if (speechOutputRate) speechOutputRate.disabled = false;
     signLanguage.value = user.sign_language || "ISL";
 
     try {
