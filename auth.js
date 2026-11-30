@@ -211,6 +211,7 @@ if (usesPocketBaseAuth()) {
         window.currentUser = null;
         showAuthentication();
       }
+      window.dispatchEvent(new CustomEvent("sign-talk-auth-change", { detail: { user } }));
     });
   } else {
     showAuthentication();
@@ -223,6 +224,7 @@ if (usesPocketBaseAuth()) {
       window.currentUser = null;
       showAuthentication();
     }
+    window.dispatchEvent(new CustomEvent("sign-talk-auth-change", { detail: { user: session?.user || null } }));
   });
 } else {
   showAuthentication();
