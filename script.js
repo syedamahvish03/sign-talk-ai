@@ -302,6 +302,7 @@ async function loadGesturesFromDB() {
               .catch(() => []),
       ]);
 
+      if (!isCurrentLoad()) return;
       const legacy = Array.isArray(legacyGestures) ? legacyGestures : [];
       const shared = Array.isArray(publishedSigns) ? publishedSigns.map(toRecognitionGesture) : [];
       const personal = Array.isArray(personalSigns) ? personalSigns
