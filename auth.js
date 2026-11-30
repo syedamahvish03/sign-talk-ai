@@ -42,44 +42,45 @@ function showSignupView() {
   showAuthMessage("");
 }
 
+function usesPocketBaseAuth() {
+  return window.SIGNTALK_CONFIG?.authProvider === "pocketbase";
+}
+
 async function signUpUser(name, email, password) {
+  if (usesPocketBaseAuth()) {
+    if (!window.SignTalkPocketBase) throw new Error("PocketBase client is not loaded.");
+    return window.SignTalkPocketBase.signUp({ name, email, password });
+  }
   const { data, error } = await window.supabaseClient.auth.signUp({
     email,
     password,
     options: {
-      data: {
-        display_name: name,
-      },
+      data: { display_name: name },
       emailRedirectTo: window.location.origin,
     },
   });
-
-  if (error) {
-    throw error;
-  }
-
+  if (error) throw error;
   return data;
 }
 
 async function signInUser(email, password) {
-  const { data, error } = await window.supabaseClient.auth.signInWithPassword({
-    email,
-    password,
-  });
-
-  if (error) {
-    throw error;
+  if (usesPocketBaseAuth()) {
+    if (!window.SignTalkPocketBase) throw new Error("PocketBase client is not loaded.");
+    return window.SignTalkPocketBase.signIn(email, password);
   }
-
+  const { data, error } = await window.supabaseClient.auth.signInWithPassword({ email, password });
+  if (error) throw error;
   return data;
 }
 
 async function signOutUser() {
-  const { error } = await window.supabaseClient.auth.signOut();
-
-  if (error) {
-    throw error;
+  if (usesPocketBaseAuth()) {
+    if (!window.SignTalkPocketBase) throw new Error("PocketBase client is not loaded.");
+    window.SignTalkPocketBase.signOut();
+    return;
   }
+  const { error } = await window.supabaseClient.auth.signOut();
+  if (error) throw error;
 }
 
 function showApplication(user = null) {
@@ -202,11 +203,28 @@ if (logoutButton) {
    AUTH STATE
 --------------------------------- */
 
-window.supabaseClient.auth.onAuthStateChange((event, session) => {
-  if (session?.user) {
-    showApplication(session.user);
+if (usesPocketBaseAuth()) {
+  if (window.SignTalkPocketBase) {
+    window.SignTalkPocketBase.onAuthChange((user) => {
+      if (user) showApplication(user);
+      else {
+        window.currentUser = null;
+        showAuthentication();
+      }
+    });
   } else {
-    window.currentUser = null;
     showAuthentication();
+    showAuthMessage("The account service is not available. Please try again later.", true);
   }
-});
+} else if (window.supabaseClient?.auth) {
+  window.supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (session?.user) showApplication(session.user);
+    else {
+      window.currentUser = null;
+      showAuthentication();
+    }
+  });
+} else {
+  showAuthentication();
+  showAuthMessage("The account service is not configured.", true);
+}
