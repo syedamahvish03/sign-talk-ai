@@ -771,3 +771,19 @@ body:not(.authenticated) #logout-button {
   background: #0f172a;
   color: #f8fafc;
 }
+
+
+.saved-conversation-rename {
+  flex-shrink: 0;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 7px;
+  padding: 6px 9px;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 11px;
+  cursor: pointer;
+}
+.saved-conversation-rename:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
