@@ -40,7 +40,7 @@ PocketBase recommends SMTP for reliable production delivery, a rate limiter, and
 - Run the existing two-account access checks against the deployed service using a temporary test environment and superuser credentials held outside the repository.
 - Verify that ordinary users cannot read or change another user's profile, preferences, conversations, messages, or personal signs.
 - Verify that ordinary users cannot create or publish shared sign-library records.
-- Create a test account, complete email verification, sign in, request a password reset, and complete the reset.
+- Create a test account, complete email verification, test resend verification for an unverified account, sign in, request a password reset, and complete the reset.
 - Verify the persistent disk survives a service restart.
 
 Do not use real customer data for these checks.
