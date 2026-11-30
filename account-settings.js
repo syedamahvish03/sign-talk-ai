@@ -52,7 +52,7 @@
         speechOutputRate.value = "0.9";
       }
       if (speechLanguage) speechLanguage.value = "en-IN";
-      window.signTalkSpeechPreferences = { enabled: false, rate: 0.9 };
+      window.signTalkSpeechPreferences = { enabled: false, rate: 0.9, language: "en-IN" };
       window.setSpeechOutputSettings?.(window.signTalkSpeechPreferences);
       setStatus("");
       return;
@@ -78,6 +78,7 @@
       window.signTalkSpeechPreferences = {
         enabled: Boolean(preferences?.speech_enabled),
         rate: Number(preferences?.speech_rate || 0.9),
+        language: preferences?.preferred_language || speechLanguage?.value || "en-IN",
       };
       window.setSpeechOutputSettings?.(window.signTalkSpeechPreferences);
       setStatus("Your preferences are ready.");
@@ -120,6 +121,7 @@
       window.signTalkSpeechPreferences = {
         enabled: Boolean(speechOutputEnabled?.checked),
         rate: Number(speechOutputRate?.value || 0.9),
+        language: speechLanguage?.value || "en-IN",
       };
       window.setSpeechOutputSettings?.(window.signTalkSpeechPreferences);
       setStatus("Account preferences saved.");
