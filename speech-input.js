@@ -13,6 +13,7 @@
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   let recognition = null;
   let listening = false;
+  let accountSignedOut = false;
 
   function setStatus(message, isError = false) {
     status.textContent = message;
@@ -83,7 +84,11 @@
 
   recognition.onend = () => {
     setListening(false);
-    if (status.dataset.state !== "error") setStatus("Stopped listening. Your transcript remains on this screen.");
+    if (accountSignedOut) {
+      setStatus("Microphone is off. Sign in to start a new conversation.");
+    } else if (status.dataset.state !== "error") {
+      setStatus("Stopped listening. Your transcript remains on this screen.");
+    }
   };
 
   startButton.addEventListener("click", () => {
@@ -146,7 +151,11 @@
   });
 
   window.addEventListener("sign-talk-auth-change", (event) => {
-    if (event.detail?.user) return;
+    if (event.detail?.user) {
+      accountSignedOut = false;
+      return;
+    }
+    accountSignedOut = true;
     if (listening) recognition.stop();
     transcript.dataset.finalText = "";
     transcript.textContent = "";
