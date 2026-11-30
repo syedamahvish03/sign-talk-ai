@@ -148,3 +148,8 @@ Microphone access is also gated behind an authenticated session; the start contr
 ## Immutable record ownership
 
 Owner-scoped update rules check both the existing record owner and any owner/parent relation fields supplied in the update request. This prevents a user from reassigning a conversation, personal sign, preference record, or message to another account, or moving a message into another user's conversation. The access-control CI test explicitly attempts these transfers and also verifies that normal owner edits still work.
+
+
+## PocketBase lifecycle note
+
+PocketBase remains pre-v1.0.0 and its maintainers do not guarantee full backward compatibility before v1.0.0. Treat upgrades as planned migrations: read release notes, back up data, test migration scripts, and verify restore before upgrading. This architecture is suitable for the current project prototype/portfolio deployment only if the owner accepts that maintenance requirement; do not use it for a production-critical service without accepting that risk.
