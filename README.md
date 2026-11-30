@@ -79,3 +79,6 @@ PocketBase personal-sign training records a short sequence of hand landmarks (ra
 
 
 Users can review their personal sign library, activate or deactivate a trained word, and remove its training samples from their account.
+
+
+A searchable published sign library is included for the selected sign language. Unreviewed legacy imports remain private to administrators until approved for publication.
