@@ -112,6 +112,24 @@ style.innerHTML = `
         80% { opacity: 1; bottom: 100px; }
         100% { opacity: 0; bottom: 120px; }
     }
+    .demo-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        filter: grayscale(0.4);
+    }
+    @media (max-width: 640px) {
+        #gesture-controls {
+            width: calc(100% - 24px);
+            justify-content: center;
+            flex-wrap: wrap;
+            bottom: 12px !important;
+            gap: 8px !important;
+        }
+        .demo-btn {
+            padding: 10px 12px;
+            font-size: 11px;
+        }
+    }
 `;
 document.head.appendChild(style);
 
