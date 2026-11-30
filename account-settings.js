@@ -3,6 +3,7 @@
 
   const userLabel = document.getElementById("account-settings-user");
   const signLanguage = document.getElementById("sign-language-select");
+  const displayName = document.getElementById("display-name-setting");
   const saveButton = document.getElementById("save-account-settings");
   const status = document.getElementById("account-settings-status");
   const speechLanguage = document.getElementById("speech-language");
@@ -24,6 +25,7 @@
     if (!providerReady()) {
       userLabel.textContent = "Account preference sync is staged for the PocketBase backend.";
       signLanguage.disabled = true;
+      if (displayName) displayName.disabled = true;
       saveButton.disabled = true;
       if (speechOutputEnabled) speechOutputEnabled.disabled = true;
       if (speechOutputRate) speechOutputRate.disabled = true;
@@ -44,10 +46,12 @@
 
     userLabel.textContent = [user.user_metadata?.display_name, user.email].filter(Boolean).join(" · ");
     signLanguage.disabled = false;
+    if (displayName) displayName.disabled = false;
     saveButton.disabled = false;
     if (speechOutputEnabled) speechOutputEnabled.disabled = false;
     if (speechOutputRate) speechOutputRate.disabled = false;
     signLanguage.value = user.sign_language || "ISL";
+    if (displayName) displayName.value = user.user_metadata?.display_name || "";
     signLanguage.dispatchEvent(new Event("change"));
 
     try {
@@ -84,6 +88,7 @@
     setStatus("Saving preferences…");
     try {
       await window.SignTalkPocketBase.updateProfile({
+        displayName: displayName?.value,
         signLanguage: signLanguage.value,
       });
       if (speechLanguage) {
