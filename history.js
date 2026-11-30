@@ -52,6 +52,7 @@ if (saveSessionButton) {
 
         saveSessionButton.disabled = true;
         if (historySaveStatus) historySaveStatus.textContent = "Saving conversation…";
+        let conversationId = null;
         try {
             const entries = [...window.sentenceLog];
             const senders = new Set(entries.map((entry) => entry.sender));
@@ -62,6 +63,7 @@ if (saveSessionButton) {
                 signLanguage: user.sign_language || "ISL",
                 direction,
             });
+            conversationId = conversation.id;
 
             for (let index = 0; index < entries.length; index++) {
                 const entry = entries[index];
@@ -79,6 +81,10 @@ if (saveSessionButton) {
             if (historySaveStatus) historySaveStatus.textContent = "Conversation saved to your account.";
             window.dispatchEvent(new Event("sign-talk-conversations-updated"));
         } catch (error) {
+            if (conversationId) {
+                try { await window.SignTalkPocketBase.deleteConversation(conversationId); }
+                catch (cleanupError) { console.error("Could not clean up incomplete conversation:", cleanupError); }
+            }
             saveSessionButton.disabled = false;
             if (historySaveStatus) historySaveStatus.textContent = error.message || "Could not save conversation.";
         }
