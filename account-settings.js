@@ -48,6 +48,7 @@
     if (speechOutputEnabled) speechOutputEnabled.disabled = false;
     if (speechOutputRate) speechOutputRate.disabled = false;
     signLanguage.value = user.sign_language || "ISL";
+    signLanguage.dispatchEvent(new Event("change"));
 
     try {
       const preferences = await window.SignTalkPocketBase.getPreferences();
