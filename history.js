@@ -91,7 +91,7 @@ window.downloadHistory = function() {
         return;
     }
     
-    let content = "GESTURE TALK AI - SESSION HISTORY\n";
+    let content = "SIGN TALK AI - SESSION HISTORY\n";
     content += "====================================\n\n";
     
     window.sentenceLog.forEach((item, i) => {
@@ -102,7 +102,7 @@ window.downloadHistory = function() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = "Gesture_History.txt";
+    a.download = "Sign_Talk_History.txt";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
