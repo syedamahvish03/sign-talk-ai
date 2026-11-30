@@ -37,10 +37,23 @@
     if (!user) {
       userLabel.textContent = "Sign in to manage your preferences.";
       signLanguage.disabled = true;
-      if (displayName) displayName.disabled = true;
+      if (displayName) {
+        displayName.disabled = true;
+        displayName.value = "";
+      }
+      signLanguage.value = "ISL";
       saveButton.disabled = true;
-      if (speechOutputEnabled) speechOutputEnabled.disabled = true;
-      if (speechOutputRate) speechOutputRate.disabled = true;
+      if (speechOutputEnabled) {
+        speechOutputEnabled.disabled = true;
+        speechOutputEnabled.checked = false;
+      }
+      if (speechOutputRate) {
+        speechOutputRate.disabled = true;
+        speechOutputRate.value = "0.9";
+      }
+      if (speechLanguage) speechLanguage.value = "en-IN";
+      window.signTalkSpeechPreferences = { enabled: false, rate: 0.9 };
+      window.setSpeechOutputSettings?.(window.signTalkSpeechPreferences);
       setStatus("");
       return;
     }
