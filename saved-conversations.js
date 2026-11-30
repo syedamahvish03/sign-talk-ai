@@ -45,6 +45,9 @@
 
       for (const conversation of conversations) {
         const item = document.createElement("li");
+        item.className = "saved-conversation-item";
+        const row = document.createElement("div");
+        row.className = "saved-conversation-row";
         const button = document.createElement("button");
         button.type = "button";
         button.className = "saved-conversation-button";
@@ -52,7 +55,28 @@
         const date = conversation.started_at ? new Date(conversation.started_at) : null;
         const dateLabel = date && !Number.isNaN(date.getTime()) ? date.toLocaleString() : "";
         button.textContent = [conversation.title || "Conversation", dateLabel].filter(Boolean).join(" · ");
-        item.appendChild(button);
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "saved-conversation-delete";
+        remove.textContent = "Delete";
+        remove.setAttribute("aria-label", `Delete ${conversation.title || "conversation"}`);
+        remove.addEventListener("click", async () => {
+          if (!window.confirm("Delete this saved conversation and all its messages? This cannot be undone.")) return;
+          remove.disabled = true;
+          try {
+            await window.SignTalkPocketBase.deleteConversation(conversation.id);
+            if (detail.dataset.conversationId === conversation.id) {
+              detail.replaceChildren();
+              delete detail.dataset.conversationId;
+            }
+            await refreshSavedConversations();
+          } catch (error) {
+            remove.disabled = false;
+            showMessage(list, error.message || "Could not delete this conversation.");
+          }
+        });
+        row.append(button, remove);
+        item.appendChild(row);
         list.appendChild(item);
       }
     } catch (error) {
@@ -74,6 +98,7 @@
     detail.appendChild(loading);
 
     try {
+      detail.dataset.conversationId = conversationId;
       const messages = await window.SignTalkPocketBase.listMessages(conversationId);
       detail.replaceChildren();
       if (!messages.length) {
