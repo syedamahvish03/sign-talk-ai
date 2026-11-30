@@ -52,7 +52,7 @@ assert.ok(gestures.includes("Legacy training saves normalized hand-landmark samp
 
 for (const id of [
   "auth-screen", "login-form", "signup-form", "logout-button",
-  "show-reset", "password-reset-request-form", "password-reset-confirm-form", "reset-token",
+  "show-reset", "show-resend-verification", "resend-verification-form", "password-reset-request-form", "password-reset-confirm-form", "reset-token",
   "speech-language", "speech-start-button", "speech-stop-button",
   "speech-transcript", "speech-save-button", "save-session-button",
   "saved-conversations-list", "saved-conversation-detail", "personal-signs-list", "refresh-personal-signs", "sign-library-search", "sign-library-list",
@@ -96,6 +96,8 @@ assert.ok(!auth.includes("email: user.email") && auth.includes("account session 
   "Browser console must not log customer email or profile identity.");
 assert.ok(readFileSync("pocketbase-client.js", "utf8").includes("pb.authStore.isValid ? toAppUser"),
   "Expired PocketBase tokens must not be treated as authenticated sessions.");
+assert.ok(auth.includes("resendVerification") && auth.includes("If this account needs verification"),
+  "Unverified PocketBase users must be able to request a new verification email.");
 assert.ok(auth.includes("usesPocketBaseAuth") && auth.includes("SignTalkPocketBase"),
   "Auth UI is not connected to the PocketBase provider adapter.");
 assert.ok(gestures.includes("savePersonalSign") && gestures.includes("get-gestures"),
