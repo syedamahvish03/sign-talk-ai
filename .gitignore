@@ -4,3 +4,7 @@ node_modules/
 
 # Local Netlify folder
 .netlify/
+
+# PocketBase runtime data (never commit database files or secrets)
+pb_data/
+pb_public/
