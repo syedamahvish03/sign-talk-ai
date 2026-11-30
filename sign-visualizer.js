@@ -32,7 +32,7 @@
 
   async function getSigns(languageCode) {
     if (cachedSigns && cachedLanguage === languageCode) return cachedSigns;
-    if (window.SIGNTALK_CONFIG?.authProvider !== "pocketbase" || !window.SignTalkPocketBase) {
+    if (window.SIGNTALK_CONFIG?.authProvider !== "pocketbase" || !window.SignTalkPocketBase || !window.SIGNTALK_CONFIG?.pocketbaseUrl) {
       return [];
     }
 
