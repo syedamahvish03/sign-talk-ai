@@ -13,7 +13,7 @@ assert.ok(/class="input_video"[^>]*aria-hidden="true"/.test(html.replace(/\s+/g,
   "Camera preview and recognized-gesture status must have accessible descriptions.");
 assert.ok(/id="auth-message"[^>]*role="status"[^>]*aria-live="polite"/.test(html) && /id="modal-status"[^>]*role="status"[^>]*aria-live="polite"/.test(html),
   "Authentication and training status messages must be announced to assistive technology.");
-assert.ok(html.includes("Camera frames are processed in your browser; raw video is not uploaded or stored.") && html.includes("Only when you explicitly train a personal sign"),
+assert.ok(html.includes("Camera frames are processed locally; raw video is not uploaded or stored.") && html.includes("Training sample storage depends on the active account provider"),
   "The live camera UI must explain local processing and explicit landmark storage.");
 assert.ok(html.includes("storage destination depends on the active account provider"),
   "Personal sign training must disclose that landmark samples are saved but raw camera video is not uploaded.");
@@ -54,7 +54,7 @@ const personal = readFileSync("personal-signs.js", "utf8");
 const libraryBrowser = readFileSync("sign-library-browser.js", "utf8");
 const account = readFileSync("account-settings.js", "utf8");
 const visualizer = readFileSync("sign-visualizer.js", "utf8");
-assert.ok(gestures.includes("Legacy training saves normalized hand-landmark samples to a shared library") && gestures.includes("Training saves normalized hand-landmark coordinates and short movement samples to your private account"),
+assert.ok(gestures.includes("Legacy training saves normalized hand-landmark samples to a shared library") && gestures.includes("Training saves normalized hand-landmark coordinates and short movement samples to your private account") && gestures.includes("Legacy sign training writes normalized hand-landmark samples to a shared library"),
   "Training privacy notice must accurately reflect the active backend storage mode.");
 
 for (const id of [
