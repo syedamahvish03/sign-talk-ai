@@ -6,6 +6,8 @@
   const saveButton = document.getElementById("save-account-settings");
   const status = document.getElementById("account-settings-status");
   const speechLanguage = document.getElementById("speech-language");
+  const speechOutputEnabled = document.getElementById("speech-output-enabled");
+  const speechOutputRate = document.getElementById("speech-output-rate");
   if (!userLabel || !signLanguage || !saveButton || !status) return;
 
   function providerReady() {
@@ -46,6 +48,13 @@
       if (preferences?.preferred_language && speechLanguage) {
         speechLanguage.value = preferences.preferred_language;
       }
+      if (speechOutputEnabled) speechOutputEnabled.checked = Boolean(preferences?.speech_enabled);
+      if (speechOutputRate) speechOutputRate.value = String(preferences?.speech_rate || 0.9);
+      window.signTalkSpeechPreferences = {
+        enabled: Boolean(preferences?.speech_enabled),
+        rate: Number(preferences?.speech_rate || 0.9),
+      };
+      window.setSpeechOutputSettings?.(window.signTalkSpeechPreferences);
       setStatus("Your preferences are ready.");
     } catch (error) {
       setStatus(error.message || "Could not load preferences.", true);
@@ -73,8 +82,20 @@
       if (speechLanguage) {
         await window.SignTalkPocketBase.savePreferences({
           preferredLanguage: speechLanguage.value,
+          speechEnabled: Boolean(speechOutputEnabled?.checked),
+          speechRate: Number(speechOutputRate?.value || 0.9),
+        });
+      } else if (speechOutputEnabled || speechOutputRate) {
+        await window.SignTalkPocketBase.savePreferences({
+          speechEnabled: Boolean(speechOutputEnabled?.checked),
+          speechRate: Number(speechOutputRate?.value || 0.9),
         });
       }
+      window.signTalkSpeechPreferences = {
+        enabled: Boolean(speechOutputEnabled?.checked),
+        rate: Number(speechOutputRate?.value || 0.9),
+      };
+      window.setSpeechOutputSettings?.(window.signTalkSpeechPreferences);
       setStatus("Account preferences saved.");
       window.dispatchEvent(new Event("sign-talk-auth-change"));
     } catch (error) {
