@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: sign-talk-ai-pocketbase
+    runtime: docker
+    plan: starter
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: "10000"
+    disk:
+      name: pocketbase-data
+      mountPath: /pb/pb_data
+      sizeGB: 1
