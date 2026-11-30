@@ -313,14 +313,19 @@ handleAuthEmailToken();
 
 if (usesPocketBaseAuth()) {
   if (window.SignTalkPocketBase) {
-    window.SignTalkPocketBase.onAuthChange((user) => {
-      if (user) showApplication(user);
-      else {
-        window.currentUser = null;
-        showAuthentication();
-      }
-      window.dispatchEvent(new CustomEvent("sign-talk-auth-change", { detail: { user } }));
-    });
+    try {
+      window.SignTalkPocketBase.onAuthChange((user) => {
+        if (user) showApplication(user);
+        else {
+          window.currentUser = null;
+          showAuthentication();
+        }
+        window.dispatchEvent(new CustomEvent("sign-talk-auth-change", { detail: { user } }));
+      });
+    } catch (error) {
+      showAuthentication();
+      showAuthMessage(error.message || "PocketBase is not configured.", true);
+    }
   } else {
     showAuthentication();
     showAuthMessage("The account service is not available. Please try again later.", true);
