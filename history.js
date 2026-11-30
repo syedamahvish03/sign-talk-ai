@@ -64,6 +64,7 @@ if (saveSessionButton) {
             await window.SignTalkPocketBase.finishConversation(conversation.id);
             saveSessionButton.dataset.savedCount = String(entries.length);
             if (historySaveStatus) historySaveStatus.textContent = "Conversation saved to your account.";
+            window.dispatchEvent(new Event("sign-talk-conversations-updated"));
         } catch (error) {
             saveSessionButton.disabled = false;
             if (historySaveStatus) historySaveStatus.textContent = error.message || "Could not save conversation.";
