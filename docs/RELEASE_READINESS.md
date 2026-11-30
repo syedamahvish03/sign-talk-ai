@@ -1,0 +1,35 @@
+# Sign Talk AI — release readiness
+
+This checklist is intentionally separate from the implementation work. The PocketBase migration is prepared on `feature/pocketbase-migration-audit`; production remains on `production-deploy`.
+
+## Verified in the feature branch
+
+- PocketBase Docker image builds from the pinned version.
+- All six collections and their access rules are created by the migration.
+- CI starts PocketBase, applies migrations, checks the schema, and exercises two-account isolation.
+- CI covers public signup, the verified-email sign-in gate, profile self-update, cross-user conversation/message/personal-sign/preference isolation, and published-only sign-library visibility.
+- Frontend smoke checks validate script order, unique element IDs, local script assets, account settings, speech controls, saved conversations, personal signs, and sign-library UI.
+- No camera frames, microphone recordings, or raw audio are stored by the application.
+
+## Required before deployment
+
+1. **Deployment approval and cost:** the Render Blueprint uses a paid Starter web service and a 1 GB persistent disk. Do not create the service or incur charges until the user explicitly approves deployment.
+2. **PocketBase setup:** create the separate PocketBase service from this Blueprint. Do not repurpose the existing Node.js `sign-talk-ai` Render service.
+3. **Secrets and mail:** create a strong PocketBase superuser; configure SMTP and test verification and password-reset emails with the real Netlify frontend redirect URL.
+4. **Frontend cutover:** set `sign-talk-config.js` to `authProvider: "pocketbase"` and the deployed HTTPS PocketBase URL only after the service and authentication flows are verified.
+5. **Data migration:** export/backup any required Supabase conversations before retiring that source. The former Supabase project was paused and its data has not been migrated by this branch.
+6. **Legacy signs:** run `scripts/import-legacy-gestures.mjs` against the existing Netlify Blob endpoint after PocketBase is available. Imported records are unpublished; review them with an ISL content owner before publication.
+7. **Legacy write protection:** keep the existing Netlify gesture functions until cutover is verified; then remove or secure the unauthenticated legacy write path as part of the approved frontend migration.
+8. **End-to-end verification:** test signup, email verification, login, password reset, camera permissions, gesture recognition/training, microphone permissions, speech output, sign cues, saved conversations, delete actions, and account isolation on desktop and mobile over HTTPS.
+9. **Production switch:** only after approval, merge/release the feature branch and update the Netlify production branch/deploy configuration. Do not alter `production-deploy` before approval.
+
+## Current release state
+
+- Feature branch implementation: active.
+- CI: automated checks run on each branch update.
+- Render Blueprint: created with auto-sync disabled; no PocketBase service/resources have been deployed.
+- Existing Render Node.js service: unchanged.
+- Netlify production site and production branch: unchanged.
+- PocketBase frontend provider: deliberately remains disabled until deployment and verification.
+- Supabase conversation export and legacy gesture import: not yet run.
+- SMTP and sign-language dataset curation: not yet configured.
