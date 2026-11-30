@@ -3,13 +3,32 @@ import assert from "node:assert/strict";
 
 const legacyUrl = process.env.LEGACY_GESTURES_URL;
 const pocketbaseUrl = (process.env.POCKETBASE_URL || "").replace(/\/$/, "");
-const adminToken = process.env.PB_ADMIN_TOKEN;
+let adminToken = process.env.PB_ADMIN_TOKEN || "";
 const languageCode = (process.env.PB_IMPORT_LANGUAGE || "ISL").toUpperCase();
 const publishImported = process.env.PB_IMPORT_PUBLISH === "true";
 
 assert.ok(legacyUrl, "LEGACY_GESTURES_URL is required.");
 assert.ok(/^https:\/\//i.test(pocketbaseUrl), "POCKETBASE_URL must be an HTTPS URL.");
-assert.ok(adminToken, "PB_ADMIN_TOKEN is required at runtime; never store it in the repository.");
+const adminEmail = process.env.PB_ADMIN_EMAIL;
+const adminPassword = process.env.PB_ADMIN_PASSWORD;
+assert.ok(adminToken || (adminEmail && adminPassword),
+  "Provide PB_ADMIN_TOKEN or PB_ADMIN_EMAIL and PB_ADMIN_PASSWORD at runtime; never store them in the repository.");
+
+async function authenticateSuperuser() {
+  if (adminToken) return;
+  const response = await fetch(`${pocketbaseUrl}/api/collections/_superusers/auth-with-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ identity: adminEmail, password: adminPassword }),
+  });
+  const body = await response.text();
+  let data = null;
+  try { data = body ? JSON.parse(body) : null; } catch { data = body; }
+  if (!response.ok || !data?.token) {
+    throw new Error(`PocketBase superuser authentication failed (HTTP ${response.status}).`);
+  }
+  adminToken = data.token;
+}
 
 async function request(url, options = {}) {
   const response = await fetch(url, {
@@ -40,6 +59,8 @@ function readLandmarks(gesture) {
       !Number.isFinite(point.x) || !Number.isFinite(point.y))) return null;
   return landmarks;
 }
+
+await authenticateSuperuser();
 
 const response = await fetch(legacyUrl);
 if (!response.ok) throw new Error(`Legacy gesture endpoint returned HTTP ${response.status}.`);
