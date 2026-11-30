@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 "use strict";
 
+const { randomUUID } = require("node:crypto");
+
 const baseUrl = (process.env.PB_TEST_URL || "http://127.0.0.1:8090").replace(/\/$/, "");
 const adminToken = process.env.PB_ADMIN_TOKEN;
 if (!adminToken) throw new Error("PB_ADMIN_TOKEN is required for access-control tests.");
 
-const password = `Ci-test-${crypto.randomUUID()}-A9!`;
-const suffix = crypto.randomUUID().replace(/-/g, "").slice(0, 12);
+const password = `Ci-test-${randomUUID()}-A9!`;
+const suffix = randomUUID().replace(/-/g, "").slice(0, 12);
 const landmarks = Array.from({ length: 21 }, (_, i) => ({ x: i / 21, y: (21 - i) / 21 }));
 
 async function api(path, { token, method = "GET", body } = {}) {
