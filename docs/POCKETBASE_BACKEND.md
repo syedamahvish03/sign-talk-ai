@@ -4,7 +4,7 @@ This backend is being introduced alongside the existing Netlify frontend. The co
 
 ## Files
 
-- `pocketbase-client.js` provides an isolated browser adapter for email/password and six-digit email OTP auth, email verification and password recovery, profile updates, per-user preferences, conversation lifecycle and messages, personal-sign create/update/delete, and published sign-library reads. It is deliberately not loaded by `index.html` yet; the existing Supabase login remains active until the PocketBase service and email delivery are verified.
+- `pocketbase-client.js` provides an isolated browser adapter for email/password and six-digit email OTP auth, email verification and password recovery, profile updates, per-user preferences, conversation lifecycle and messages, personal-sign create/update/delete, and published sign-library reads. The PocketBase SDK, `sign-talk-config.js`, and adapter are loaded by `index.html` in dependency order. The adapter remains dormant until the config selects PocketBase and supplies its URL; the existing Supabase login remains active until the PocketBase service and email delivery are verified.
 - `Dockerfile` downloads a pinned PocketBase release (v0.40.6) and runs it on Render's assigned `PORT`.
 - `render.yaml` describes a Render Docker web service with a persistent disk mounted at `/pb/pb_data`.
 - `pb_migrations/` contains versioned schema migrations. PocketBase applies unapplied migrations when the server starts.
