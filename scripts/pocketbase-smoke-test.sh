@@ -13,7 +13,7 @@ cleanup() {
 trap cleanup EXIT
 
 docker rm -f "$NAME" >/dev/null 2>&1 || true
-docker run -d --name "$NAME" -p 8090:10000 "$IMAGE" >/dev/null
+docker run -d --name "$NAME" -p 8090:10000 -e PB_ENCRYPTION_KEY=ci-encryption-key-32-characters-minimum-1234 "$IMAGE" >/dev/null
 
 ready=0
 for _ in $(seq 1 40); do
