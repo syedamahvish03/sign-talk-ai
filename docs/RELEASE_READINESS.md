@@ -9,7 +9,7 @@ This checklist is intentionally separate from the implementation work. The Pocke
 - CI starts PocketBase, applies migrations, checks the schema, and exercises two-account isolation.
 - CI covers public signup, the verified-email sign-in gate, profile self-update, cross-user conversation/message/personal-sign/preference isolation, owner CRUD, protected sign-library writes, conversation-message cascade deletion, and published-only sign-library visibility.
 - Frontend smoke checks validate script order, unique element IDs, local script assets, labelled form controls, explicit button types, keyboard-accessible modal behavior, privacy-safe logging, account settings, speech controls, saved conversations, personal signs, and sign-library UI.
-- No camera frames, microphone recordings, or raw audio are stored by the application.
+- Camera frames, microphone recordings, and raw audio are not stored. When a user explicitly trains a personal sign, normalized hand-landmark coordinates and short movement samples are saved to that user's private collection; the UI discloses this and distinguishes the shared legacy mode.
 
 ## Required before deployment
 
