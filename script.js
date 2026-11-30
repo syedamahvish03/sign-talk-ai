@@ -345,6 +345,7 @@ async function startCustomTraining() {
     if (!savedCount) throw new Error("No valid hand samples were recorded. Please try again.");
     document.getElementById("modal-status").innerText = `Saved ${savedCount} training sample(s).`;
     await loadGesturesFromDB();
+    window.dispatchEvent(new Event("sign-talk-personal-signs-updated"));
     closeModal();
   } catch (error) {
     console.error("Custom sign training failed:", error);
