@@ -92,7 +92,7 @@ assert.ok(account.includes("enabled: false, rate: 0.9") && account.includes('dis
   "Account-specific settings must be cleared when a user signs out.");
 assert.ok(visualizer.includes("drawHand") && visualizer.includes("listPublishedSigns") && visualizer.includes("animateHand"),
   "Speech-to-sign visual cues are not connected to the sign library or temporal animation.");
-assert.ok(gestures.includes("captureTemporalLandmarks") && gestures.includes("landmarkFrames"),
+assert.ok(gestures.includes("captureTemporalLandmarks") && gestures.includes("landmarkFrames") && gestures.includes("Training was cancelled because the account signed out"),
   "Personal sign training does not capture temporal landmark sequences.");
 assert.ok(readFileSync("pocketbase-client.js", "utf8").includes("landmark_frames"),
   "PocketBase personal sign adapter does not persist temporal frames.");
