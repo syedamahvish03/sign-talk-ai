@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 
 const html = readFileSync("index.html", "utf8");
 const formatter = readFileSync("formatter.js", "utf8");
+const dockerfile = readFileSync("Dockerfile", "utf8");
+const blueprint = readFileSync("render.yaml", "utf8");
 assert.equal((html.match(/name="viewport"/g) || []).length, 1, "index.html must have one accessible viewport declaration.");
 const allIds = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
 const duplicateIds = allIds.filter((id, index) => allIds.indexOf(id) !== index);
@@ -56,6 +58,8 @@ assert.ok(scriptOrder.every((position) => position >= 0), "A required frontend s
 assert.ok(scriptOrder.every((position, index) => index === 0 || scriptOrder[index - 1] < position),
   "Frontend scripts are not loaded in dependency order.");
 
+assert.ok(dockerfile.includes("--origins=") && blueprint.includes("POCKETBASE_ALLOWED_ORIGINS"),
+  "PocketBase CORS must be restricted to the configured frontend origin.");
 assert.ok(config.includes("authProvider") && config.includes("includeLegacyGestures"), "Backend provider or legacy migration configuration is missing.");
 assert.ok(gestures.includes("includeLegacyGestures === false"), "Legacy gesture fallback cannot be disabled after migration.");
 assert.ok(auth.includes("verificationSent === false") && auth.includes("verification email could not be sent"),
