@@ -657,3 +657,16 @@ body:not(.authenticated) #logout-button {
 #personal-signs-status[data-state="error"] {
   color: #fca5a5;
 }
+
+
+.account-settings-container .speech-setting-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 12px 0;
+}
+.account-settings-container .speech-setting-toggle input {
+  width: auto;
+  min-height: auto;
+  accent-color: #34d399;
+}
