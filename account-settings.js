@@ -11,6 +11,8 @@
   const speechOutputRate = document.getElementById("speech-output-rate");
   if (!userLabel || !signLanguage || !saveButton || !status) return;
 
+  let loadVersion = 0;
+
   function providerReady() {
     return window.SIGNTALK_CONFIG?.authProvider === "pocketbase" &&
       Boolean(window.SignTalkPocketBase) && Boolean(window.SIGNTALK_CONFIG?.pocketbaseUrl);
@@ -22,6 +24,7 @@
   }
 
   async function loadAccountSettings() {
+    const version = ++loadVersion;
     if (!providerReady()) {
       userLabel.textContent = "Account preference sync is staged for the PocketBase backend.";
       signLanguage.disabled = true;
@@ -70,6 +73,7 @@
 
     try {
       const preferences = await window.SignTalkPocketBase.getPreferences();
+      if (version !== loadVersion || window.SignTalkPocketBase.getCurrentUser()?.id !== user.id) return;
       if (preferences?.preferred_language && speechLanguage) {
         speechLanguage.value = preferences.preferred_language;
       }
@@ -83,7 +87,9 @@
       window.setSpeechOutputSettings?.(window.signTalkSpeechPreferences);
       setStatus("Your preferences are ready.");
     } catch (error) {
-      setStatus(error.message || "Could not load preferences.", true);
+      if (version === loadVersion && window.SignTalkPocketBase.getCurrentUser()?.id === user.id) {
+        setStatus(error.message || "Could not load preferences.", true);
+      }
     }
   }
 
