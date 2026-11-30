@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const html = readFileSync("index.html", "utf8");
+const formatter = readFileSync("formatter.js", "utf8");
 assert.equal((html.match(/name="viewport"/g) || []).length, 1, "index.html must have one accessible viewport declaration.");
 const allIds = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
 const duplicateIds = allIds.filter((id, index) => allIds.indexOf(id) !== index);
@@ -69,6 +70,8 @@ assert.ok(auth.includes("usesPocketBaseAuth") && auth.includes("SignTalkPocketBa
   "Auth UI is not connected to the PocketBase provider adapter.");
 assert.ok(gestures.includes("savePersonalSign") && gestures.includes("get-gestures"),
   "Gesture training must preserve the legacy path and support PocketBase personal signs.");
+assert.ok(formatter.includes("setCaptureControlsEnabled") && formatter.includes("window.speakSignTalkText?.(finalStr)") && formatter.includes("!window.currentUser"),
+  "Legacy formatter controls must require authentication and use shared speech preferences.");
 assert.ok(gestures.includes("startAuthenticatedCamera") && gestures.includes("stopAuthenticatedCamera") && gestures.includes("Camera remains off until a user signs in"),
   "Camera must start only after authentication and stop on sign out.");
 assert.ok(gestures.includes("saveToHistoryFile") && !gestures.includes("innerHTML"),
