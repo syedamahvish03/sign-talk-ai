@@ -67,3 +67,8 @@ The CI smoke test now creates two temporary verified test accounts using a tempo
 ## Frontend auth integration status
 
 The existing login and signup UI now supports a backend-provider switch through `sign-talk-config.js`. It remains set to `authProvider: "supabase"` while the PocketBase service and email delivery are not yet deployed. The PocketBase UMD SDK is pinned in the page to `pocketbase@0.29.0`, and the adapter is loaded without initializing a network connection unless PocketBase is selected. Once the new PocketBase service is deployed and its HTTPS URL and email verification delivery are verified, the config can be switched to `authProvider: "pocketbase"` and the public service URL. The current live frontend is not changed by these feature-branch edits.
+
+
+## Gesture training compatibility
+
+When PocketBase is selected, the existing camera and 21-landmark recognition pipeline loads published sign-library entries and the signed-in user's active personal signs, mapping them into the legacy recognition data shape. The legacy Netlify Blob library remains read-only as a compatibility source during migration. New training samples are saved to the authenticated user's `personal_signs` collection instead of the shared Netlify Blob store. Signing out reloads the shared and published libraries so one account's personal signs are not retained in the active recognition list. The original Netlify save path remains active while the Supabase provider is selected.
