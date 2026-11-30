@@ -6,6 +6,8 @@
   const status = document.getElementById("personal-signs-status");
   if (!list || !refreshButton || !status) return;
 
+  let refreshVersion = 0;
+
   function setStatus(message, isError = false) {
     status.textContent = message;
     status.dataset.state = isError ? "error" : "normal";
@@ -25,6 +27,7 @@
   }
 
   async function refresh() {
+    const version = ++refreshVersion;
     list.replaceChildren();
     if (!ready()) {
       addMessage("Your trained signs will appear after PocketBase is enabled.");
@@ -42,6 +45,7 @@
     addMessage("Loading your trained signs…");
     try {
       const signs = await window.SignTalkPocketBase.listPersonalSigns();
+      if (version !== refreshVersion || window.SignTalkPocketBase.getCurrentUser()?.id !== user.id) return;
       list.replaceChildren();
       if (!signs.length) {
         addMessage("No personal signs yet. Use Train New Word to add your first sign.");
@@ -114,8 +118,10 @@
       }
       setStatus(`${grouped.size} personal sign(s) · ${signs.length} training sample(s).`);
     } catch (error) {
-      addMessage(error.message || "Could not load personal signs.");
-      setStatus("Personal sign library could not be loaded.", true);
+      if (version === refreshVersion && window.SignTalkPocketBase.getCurrentUser()?.id === user.id) {
+        addMessage(error.message || "Could not load personal signs.");
+        setStatus("Personal sign library could not be loaded.", true);
+      }
     } finally {
       refreshButton.disabled = false;
     }
