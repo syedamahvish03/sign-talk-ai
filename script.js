@@ -309,6 +309,26 @@ function closeModal() {
   document.getElementById("customModal").style.display = "none";
 }
 
+async function captureTemporalLandmarks(frameCount = 12, intervalMs = 100) {
+  const frames = [];
+  for (let index = 0; index < frameCount; index++) {
+    if (Array.isArray(currentLandmarks) && currentLandmarks.length === 21) {
+      const wrist = currentLandmarks[0];
+      const frame = currentLandmarks.map((point) => ({
+        x: point.x - wrist.x,
+        y: point.y - wrist.y,
+      }));
+      if (frame.every((point) => Number.isFinite(point.x) && Number.isFinite(point.y))) {
+        frames.push(frame);
+      }
+    }
+    if (index < frameCount - 1) {
+      await new Promise((resolve) => setTimeout(resolve, intervalMs));
+    }
+  }
+  return frames;
+}
+
 async function startCustomTraining() {
   const name = document.getElementById("custom-name").value.trim();
   if (!name) return alert("Enter word name");
@@ -323,7 +343,7 @@ async function startCustomTraining() {
   try {
     for (let i = 1; i <= 3; i++) {
       document.getElementById("modal-status").innerText =
-        `Pose for ${name} (${i}/3) in 3s...`;
+        `Prepare to perform ${name} (${i}/3) in 3s...`;
       await new Promise((resolve) => setTimeout(resolve, 3000));
 
       if (!currentLandmarks || currentLandmarks.length !== 21) {
@@ -332,11 +352,15 @@ async function startCustomTraining() {
         continue;
       }
 
-      const base = currentLandmarks[0];
-      const rel = currentLandmarks.map((point) => ({
-        x: point.x - base.x,
-        y: point.y - base.y,
-      }));
+      document.getElementById("modal-status").innerText =
+        `Move through ${name} now — recording movement (${i}/3)...`;
+      const frames = await captureTemporalLandmarks(12, 100);
+      if (frames.length < 3) {
+        document.getElementById("modal-status").innerText =
+          "Hand tracking was interrupted. Keep your hand visible and repeat this sample.";
+        continue;
+      }
+      const rel = frames[0];
 
       if (usePocketBase) {
         const user = window.SignTalkPocketBase.getCurrentUser();
@@ -344,6 +368,10 @@ async function startCustomTraining() {
           name: `${name}_v${i}`,
           languageCode: user.sign_language || "ISL",
           landmarks: rel,
+          landmarkFrames: frames,
+          durationMs: frames.length * 100,
+          frameRate: 10,
+          trainingVersion: i,
         });
       } else {
         const response = await fetch("/.netlify/functions/update-gesture", {
