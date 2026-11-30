@@ -1,10 +1,10 @@
 # PocketBase backend (migration in progress)
 
-This backend is being introduced alongside the existing Netlify frontend. The existing Supabase and Netlify gesture paths are intentionally left in place until the replacement has been deployed and tested.
+This backend is being introduced alongside the existing Netlify frontend. The container is pinned to PocketBase v0.40.6, the latest release returned by the official PocketBase GitHub releases endpoint during this audit. The existing Supabase and Netlify gesture paths are intentionally left in place until the replacement has been deployed and tested.
 
 ## Files
 
-- `Dockerfile` downloads a pinned PocketBase release (v0.42.3) and runs it on Render's assigned `PORT`.
+- `Dockerfile` downloads a pinned PocketBase release (v0.40.6) and runs it on Render's assigned `PORT`.
 - `render.yaml` describes a Render Docker web service with a persistent disk mounted at `/pb/pb_data`.
 - `pb_migrations/` contains versioned schema migrations. PocketBase applies unapplied migrations when the server starts.
 - `pb_data/` is runtime database, uploaded-file, and settings storage. It is ignored by Git and must live on the persistent disk.
