@@ -46,6 +46,8 @@ assert.ok(auth.includes("usesPocketBaseAuth") && auth.includes("SignTalkPocketBa
   "Auth UI is not connected to the PocketBase provider adapter.");
 assert.ok(gestures.includes("savePersonalSign") && gestures.includes("get-gestures"),
   "Gesture training must preserve the legacy path and support PocketBase personal signs.");
+assert.ok(gestures.includes("saveToHistoryFile") && !gestures.includes("innerHTML"),
+  "Recognized sign text must be saved safely without HTML injection.");
 assert.ok(history.includes("saveConversation") || history.includes("save-session-button"),
   "Conversation history save action is missing.");
 assert.ok(speech.includes("SpeechRecognition") && speech.includes("sign-talk-speech-result"),
