@@ -411,8 +411,11 @@ async function startCustomTraining() {
   if (name.length > 100) return alert("Sign names must be 100 characters or fewer.");
 
   const usePocketBase = window.SIGNTALK_CONFIG?.authProvider === "pocketbase";
-  if (usePocketBase && !window.SignTalkPocketBase?.getCurrentUser()) {
+  if (!window.currentUser) {
     return alert("Please sign in before saving a personal sign.");
+  }
+  if (usePocketBase && !window.SignTalkPocketBase?.getCurrentUser()) {
+    return alert("Your account session is not ready. Please sign in again.");
   }
 
   isTraining = true;
