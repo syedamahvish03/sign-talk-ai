@@ -5,6 +5,7 @@ const html = readFileSync("index.html", "utf8");
 const formatter = readFileSync("formatter.js", "utf8");
 const dockerfile = readFileSync("Dockerfile", "utf8");
 const blueprint = readFileSync("render.yaml", "utf8");
+const importer = readFileSync("scripts/import-legacy-gestures.mjs", "utf8");
 assert.ok(html.includes('<h1 class="logo">Sign <span>Talk</span> AI</h1>') && !html.includes("GestureTalk"),
   "Visible product branding must consistently say Sign Talk AI.");
 assert.equal((html.match(/name="viewport"/g) || []).length, 1, "index.html must have one accessible viewport declaration.");
@@ -84,6 +85,10 @@ assert.ok(dockerfile.includes("--encryptionEnv=PB_ENCRYPTION_KEY") && blueprint.
   "PocketBase settings encryption must use a private Render environment secret.");
 assert.ok(dockerfile.includes("--origins=") && blueprint.includes("POCKETBASE_ALLOWED_ORIGINS"),
   "PocketBase CORS must be restricted to the configured frontend origin.");
+assert.ok(importer.includes('process.env.PB_IMPORT_DRY_RUN !== "false"') && importer.includes("if (!dryRun)") && importer.includes("wouldImport"),
+  "Legacy gesture import must default to a no-write dry run.");
+assert.ok(importer.includes('replace(/_v\\d+$/i'),
+  "Legacy sample versions must be normalized to one public sign name.");
 assert.ok(config.includes("authProvider") && config.includes("includeLegacyGestures"), "Backend provider or legacy migration configuration is missing.");
 assert.ok(gestures.includes("includeLegacyGestures === false"), "Legacy gesture fallback cannot be disabled after migration.");
 assert.ok(auth.includes("verificationSent === false") && auth.includes("verification email could not be sent"),
