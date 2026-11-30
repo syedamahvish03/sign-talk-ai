@@ -31,3 +31,6 @@ jobs:
 
       - name: Build pinned PocketBase container
         run: docker build --tag sign-talk-ai-pocketbase:ci .
+
+      - name: Start PocketBase and verify migrated collections
+        run: bash scripts/pocketbase-smoke-test.sh sign-talk-ai-pocketbase:ci
