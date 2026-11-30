@@ -5,4 +5,5 @@
 window.SIGNTALK_CONFIG = Object.freeze({
   authProvider: "supabase",
   pocketbaseUrl: "",
+  includeLegacyGestures: true, // Set false after legacy signs are imported and reviewed.
 });
