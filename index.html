@@ -171,10 +171,11 @@
       </main>
     </div>
 
-    <div id="customModal" class="modal">
+    <div id="customModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="custom-modal-title">
       <div class="modal-content">
-        <span class="close" onclick="closeModal()">&times;</span>
-        <h2>Train Custom Sign</h2>
+        <button type="button" class="close" aria-label="Close sign training" onclick="closeModal()">&times;</button>
+        <h2 id="custom-modal-title">Train Custom Sign</h2>
+        <label for="custom-name">Sign or word name</label>
         <input type="text" id="custom-name" maxlength="100" placeholder="Enter word name..." />
         <button
           onclick="startCustomTraining()"
