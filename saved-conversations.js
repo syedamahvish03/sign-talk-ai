@@ -6,6 +6,9 @@
   const refreshButton = document.getElementById("refresh-saved-conversations");
   if (!list || !detail || !refreshButton) return;
 
+  let refreshVersion = 0;
+  let detailVersion = 0;
+
   function showMessage(target, message) {
     target.replaceChildren();
     const item = document.createElement("li");
@@ -19,6 +22,8 @@
   }
 
   async function refreshSavedConversations() {
+    const version = ++refreshVersion;
+    detailVersion++;
     list.replaceChildren();
     detail.replaceChildren();
 
@@ -37,6 +42,7 @@
     showMessage(list, "Loading saved conversations…");
     try {
       const conversations = await window.SignTalkPocketBase.listConversations();
+      if (version !== refreshVersion || window.SignTalkPocketBase.getCurrentUser()?.id !== user.id) return;
       list.replaceChildren();
       if (!conversations.length) {
         showMessage(list, "No saved conversations yet.");
@@ -98,13 +104,16 @@
         list.appendChild(item);
       }
     } catch (error) {
-      showMessage(list, error.message || "Could not load saved conversations.");
+      if (version === refreshVersion && window.SignTalkPocketBase.getCurrentUser()?.id === user.id) {
+        showMessage(list, error.message || "Could not load saved conversations.");
+      }
     } finally {
       refreshButton.disabled = false;
     }
   }
 
   async function openConversation(conversationId) {
+    const version = ++detailVersion;
     detail.replaceChildren();
     if (!providerReady() || !window.SignTalkPocketBase.getCurrentUser()) {
       showMessage(detail, "Sign in to open saved conversations.");
@@ -118,6 +127,7 @@
     try {
       detail.dataset.conversationId = conversationId;
       const messages = await window.SignTalkPocketBase.listMessages(conversationId);
+      if (version !== detailVersion || !window.SignTalkPocketBase.getCurrentUser()) return;
       detail.replaceChildren();
       if (!messages.length) {
         showMessage(detail, "This conversation has no messages.");
@@ -136,8 +146,10 @@
         detail.appendChild(article);
       }
     } catch (error) {
-      detail.replaceChildren();
-      showMessage(detail, error.message || "Could not open this conversation.");
+      if (version === detailVersion) {
+        detail.replaceChildren();
+        showMessage(detail, error.message || "Could not open this conversation.");
+      }
     }
   }
 
