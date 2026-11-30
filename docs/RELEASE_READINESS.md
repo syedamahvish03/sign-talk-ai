@@ -36,3 +36,8 @@ This checklist is intentionally separate from the implementation work. The Pocke
 - SMTP and sign-language dataset curation: not yet configured.
 
 10. **CORS:** the Render Blueprint allowlists the current Netlify frontend origin through `POCKETBASE_ALLOWED_ORIGINS`. Update that value if the Netlify domain changes; use localhost origins only in local development.
+
+
+## Runtime upgrade note
+
+The current runtime is pinned to PocketBase v0.40.6, the last binary release available from the former GitHub release host and the newest one verified by this repository's CI. PocketBase v0.41+ releases moved to a new maintainer-hosted distribution; verify the binary URL and published checksum before upgrading the pin.
