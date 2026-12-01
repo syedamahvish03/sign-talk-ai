@@ -17,7 +17,7 @@ let stableFrames = 0;
 function updateTrainingPrivacyNotice() {
   const notice = document.querySelector(".training-privacy-note");
   const cameraNotice = document.querySelector(".camera-privacy-note");
-  const usesPrivateCloudAccount = ["pocketbase", "firebase"].includes(window.SIGNTALK_CONFIG?.authProvider);
+  const usesPrivateCloudAccount = ["supabase", "pocketbase", "firebase"].includes(window.SIGNTALK_CONFIG?.authProvider);
   if (notice) {
     notice.textContent = usesPrivateCloudAccount
       ? "Training saves normalized hand-landmark coordinates and short movement samples to your private account. Camera video is processed in your browser and is not uploaded."
@@ -295,6 +295,19 @@ function toRecognitionGesture(sign) {
 
 let gestureLibraryLoadVersion = 0;
 
+async function fetchLegacyGestures() {
+  const headers = {};
+  if (window.supabaseClient?.auth) {
+    const { data } = await window.supabaseClient.auth.getSession();
+    const token = data?.session?.access_token;
+    if (token) headers.Authorization = `Bearer ${token}`;
+  }
+  const response = await fetch("/.netlify/functions/get-gestures", { headers });
+  if (!response.ok) return [];
+  const gestures = await response.json();
+  return Array.isArray(gestures) ? gestures : [];
+}
+
 async function loadGesturesFromDB() {
   const version = ++gestureLibraryLoadVersion;
   const userId = window.currentUser?.id || null;
@@ -308,9 +321,7 @@ async function loadGesturesFromDB() {
           : Promise.resolve([]),
         window.SIGNTALK_CONFIG?.includeLegacyGestures === false
           ? Promise.resolve([])
-          : fetch("/.netlify/functions/get-gestures")
-              .then((response) => response.ok ? response.json() : [])
-              .catch(() => []),
+          : fetchLegacyGestures().catch(() => []),
       ]);
 
       if (!isCurrentLoad()) return;
@@ -324,14 +335,8 @@ async function loadGesturesFromDB() {
       return;
     }
 
-    const response = await fetch("/.netlify/functions/get-gestures");
+    const data = await fetchLegacyGestures();
     if (!isCurrentLoad()) return;
-    if (!response.ok) {
-      console.log("Gesture library unavailable.");
-      gestureLibrary = [];
-      return;
-    }
-    const data = await response.json();
     if (!isCurrentLoad()) return;
     if (Array.isArray(data)) {
       gestureLibrary = data;
@@ -517,9 +522,15 @@ async function startCustomTraining() {
           trainingVersion: i,
         });
       } else {
+        const { data: sessionData } = await window.supabaseClient.auth.getSession();
+        const accessToken = sessionData?.session?.access_token;
+        if (!accessToken) throw new Error("Sign in again before saving personal signs.");
         const response = await fetch("/.netlify/functions/update-gesture", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${accessToken}`,
+          },
           body: JSON.stringify({ name: `${name}_v${i}`, points: rel }),
         });
         if (!response.ok) throw new Error("Could not save the trained gesture.");
