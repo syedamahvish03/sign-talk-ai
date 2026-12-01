@@ -194,6 +194,12 @@ assert.ok(firebaseAdapter.includes("listConversations") && firebaseAdapter.inclu
   firebaseAdapter.includes("savePersonalSign") && firebaseAdapter.includes("listPublishedSigns") &&
   firebaseAdapter.includes("savePreferences"),
   "Firebase adapter is missing a required account, conversation, sign, or preference operation.");
+assert.ok(firebaseAdapter.includes("function normalizeSignLanguage") &&
+  firebaseAdapter.includes('["mixed","speech_to_text","sign_to_text"]') &&
+  firebaseAdapter.includes("Sign name must be 1–100 characters.") &&
+  firebaseAdapter.includes("Display name must be 1–100 characters.") &&
+  firebaseAdapter.includes('checkSize({landmarks},"Training sample")'),
+  "Firebase adapter must validate profile, conversation, and personal-sign data before writes.");
 assert.ok(firebaseAdapter.includes("!credential.user.emailVerified") &&
   firebaseAdapter.includes("Please verify your email address before signing in."),
   "Unverified Firebase accounts must not be allowed into the application.");
