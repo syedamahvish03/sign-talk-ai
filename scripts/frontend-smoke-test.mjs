@@ -109,6 +109,8 @@ assert.ok(auth.includes("verificationSent === false") && auth.includes("verifica
   "Signup must report when verification email delivery fails after account creation.");
 assert.ok(firebase.includes("async function ensureProfile(user)") && firebase.includes("await ensureProfile(credential.user)") && firebase.includes("await ensureProfile(user)"),
   "Firebase sign-in and restored verified sessions must repair missing account profiles.");
+assert.ok(firebase.includes('console.error("Could not load account profile.");') && firebase.includes("callback(null);") && firebase.includes("return;"),
+  "Firebase must fail closed instead of exposing an authenticated session when profile loading fails.");
 assert.ok(firebase.includes("profileSaved=false") && firebase.includes("verificationSent,profileSaved"),
   "Firebase signup must continue the verification flow when profile setup fails.");
 assert.ok(auth.includes("result?.profileSaved === false") && auth.includes("profile setup is pending"),
