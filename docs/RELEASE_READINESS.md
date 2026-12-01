@@ -28,6 +28,13 @@ Do not add a billing account or upgrade Firebase to Blaze. No paid Render servic
 6. Configure the Firebase CLI against that exact project and deploy only the reviewed Firestore rules and indexes.
 7. Enable Firebase on the feature branch and run real signup, email verification, sign-in, password reset, profile/preferences, conversations, messages, personal-sign, and sign-library tests.
 
+## Legacy gesture endpoint security
+
+- The legacy Netlify gesture writer now verifies Supabase access tokens server-side and stores new training samples under the verified user's private Blob key.
+- Authenticated reads combine the existing public seed library with only that user's private samples; unauthenticated reads retain access to the existing public seed library.
+- Before deploying this change, configure Netlify Function environment variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Do not use a service-role key.
+- Verify isolation with two test accounts and confirm sign-out prevents private sample access. See `docs/LEGACY_GESTURE_ENDPOINT_AUDIT.md`.
+
 ## Data migration still pending
 
 - Export and verify any required existing Supabase user/conversation data before changing or retiring that source.
