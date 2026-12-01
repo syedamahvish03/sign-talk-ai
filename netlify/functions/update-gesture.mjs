@@ -1,22 +1,38 @@
 import { getStore } from "@netlify/blobs";
 
+const MAX_BODY_BYTES = 16 * 1024;
+const MAX_GESTURE_NAME_LENGTH = 100;
+const MAX_GESTURES = 1000;
+
 export default async function handler(req) {
   try {
     if (req.method !== "POST") {
-      return Response.json(
-        { error: "Method not allowed" },
-        { status: 405 }
-      );
+      return Response.json({ error: "Method not allowed" }, { status: 405 });
     }
 
-    const body = await req.json();
+    const contentLength = Number(req.headers.get("content-length") || 0);
+    if (contentLength > MAX_BODY_BYTES) {
+      return Response.json({ error: "Request is too large" }, { status: 413 });
+    }
 
-    const name = String(body.name || "").trim();
-    const points = body.points;
+    const rawBody = await req.text();
+    if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
+      return Response.json({ error: "Request is too large" }, { status: 413 });
+    }
 
-    if (!name) {
+    let body;
+    try {
+      body = JSON.parse(rawBody);
+    } catch {
+      return Response.json({ error: "Invalid JSON body" }, { status: 400 });
+    }
+
+    const name = typeof body?.name === "string" ? body.name.trim() : "";
+    const points = body?.points;
+
+    if (!name || name.length > MAX_GESTURE_NAME_LENGTH) {
       return Response.json(
-        { error: "Gesture name is required" },
+        { error: "Gesture name must be 1–100 characters" },
         { status: 400 }
       );
     }
@@ -44,13 +60,17 @@ export default async function handler(req) {
     }
 
     const store = getStore("gesture-library");
+    let gestures = await store.get("gestures", { type: "json" });
+    if (!Array.isArray(gestures)) gestures = [];
 
-    let gestures = await store.get("gestures", {
-      type: "json",
-    });
-
-    if (!Array.isArray(gestures)) {
-      gestures = [];
+    const existingIndex = gestures.findIndex(
+      (gesture) => gesture?.gesture_name === name
+    );
+    if (existingIndex < 0 && gestures.length >= MAX_GESTURES) {
+      return Response.json(
+        { error: "The shared gesture library has reached its limit" },
+        { status: 409 }
+      );
     }
 
     const newGesture = {
@@ -58,12 +78,8 @@ export default async function handler(req) {
       points_json: JSON.stringify(points),
     };
 
-    // Remove the same exact gesture version before replacing it.
-    gestures = gestures.filter(
-      (gesture) => gesture.gesture_name !== name
-    );
-
-    gestures.push(newGesture);
+    if (existingIndex >= 0) gestures[existingIndex] = newGesture;
+    else gestures.push(newGesture);
 
     await store.setJSON("gestures", gestures);
 
@@ -72,14 +88,10 @@ export default async function handler(req) {
       gesture: newGesture,
       total: gestures.length,
     });
-  } catch (error) {
-    console.error("update-gesture error:", error);
-
+  } catch {
+    console.error("Legacy gesture save failed.");
     return Response.json(
-      {
-        error: "Failed to save gesture",
-        details: error.message,
-      },
+      { error: "Failed to save gesture" },
       { status: 500 }
     );
   }
