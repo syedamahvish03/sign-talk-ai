@@ -178,7 +178,7 @@ if (signupForm) {
       showAuthMessage("Creating your account...");
 
       const result = await signUpUser(name, email, password);
-      if (usesPocketBaseAuth() && result?.verificationSent === false) {
+      if ((usesPocketBaseAuth() || usesFirebaseAuth()) && result?.verificationSent === false) {
         showAuthMessage("Account created, but the verification email could not be sent. Open the sign-in screen and use “Resend verification email” after mail delivery is configured.", true);
       } else {
         showAuthMessage("Account created. Check your email to verify your account.");
@@ -250,7 +250,7 @@ if (showResendVerificationButton && resendVerificationForm) {
     const email = document.getElementById("resend-verification-email").value.trim();
     try {
       showAuthMessage("Requesting a new verification link…");
-      await window.SignTalkPocketBase.resendVerification(email);
+      await activeAuthBackend().resendVerification(email);
       showAuthMessage("If this account needs verification, a new link has been sent.");
       resendVerificationForm.reset();
       resendVerificationForm.style.display = "none";
@@ -320,7 +320,7 @@ async function handleAuthEmailToken() {
     }
     try {
       showAuthMessage("Verifying your email address…");
-      await window.SignTalkPocketBase.confirmEmailVerification(token);
+      await activeAuthBackend().confirmEmailVerification(token);
       clearAuthActionQuery();
       showLoginView();
       showAuthMessage("Email verified. You can now sign in.");
@@ -357,7 +357,7 @@ if (usesPocketBaseAuth()) {
       });
     } catch (error) {
       showAuthentication();
-      showAuthMessage(error.message || "PocketBase is not configured.", true);
+      showAuthMessage(error.message || "The selected account service is not configured.", true);
     }
   } else {
     showAuthentication();
