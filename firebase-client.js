@@ -96,7 +96,7 @@
     return {id:ref.id,title,sign_language:signLanguage,direction,started_at:new Date().toISOString()};
   }
   async function listConversations() {
-    const user=requireUser(), snap=await userRef(user.uid).collection("conversations").orderBy("updated_at","desc").limit(100).get();
+    const user=requireUser(), snap=await userRef(user.uid).collection("conversations").where("owner_id","==",user.uid).orderBy("updated_at","desc").limit(100).get();
     return snap.docs.map(doc=>{const v=docData(doc);return {...v,started_at:iso(v.started_at),updated_at:iso(v.updated_at),ended_at:iso(v.ended_at)};});
   }
   async function saveMessage({conversationId,content,sender,language="ISL",sequence=0}) {
@@ -108,7 +108,7 @@
   }
   async function listMessages(conversationId) {
     const user=requireUser(), snap=await userRef(user.uid).collection("conversations").doc(conversationId)
-      .collection("messages").orderBy("sequence","asc").limit(500).get();
+      .collection("messages").where("owner_id","==",user.uid).orderBy("sequence","asc").limit(500).get();
     return snap.docs.map(doc=>{const v=docData(doc);return {...v,created_at:iso(v.created_at)};});
   }
   async function updateConversation(id,{title,endedAt,metadata}={}) {
@@ -122,7 +122,7 @@
   async function deleteConversation(id) {
     const user=requireUser(), ref=userRef(user.uid).collection("conversations").doc(id);
     while (true) {
-      const snap = await ref.collection("messages").limit(400).get();
+      const snap = await ref.collection("messages").where("owner_id", "==", user.uid).limit(400).get();
       if (!snap.size) break;
       const batch = getServices().db.batch();
       snap.docs.forEach((doc) => batch.delete(doc.ref));
@@ -140,7 +140,7 @@
     return {id:ref.id};
   }
   async function listPersonalSigns() {
-    const user=requireUser(),snap=await userRef(user.uid).collection("personal_signs").orderBy("created_at","desc").limit(300).get();
+    const user=requireUser(),snap=await userRef(user.uid).collection("personal_signs").where("owner_id","==",user.uid).orderBy("created_at","desc").limit(300).get();
     return snap.docs.map(doc=>{const v=docData(doc);return {...v,landmarkFrames:v.landmark_frames||[],languageCode:v.language_code,created_at:iso(v.created_at)};});
   }
   async function updatePersonalSign(id,{name,languageCode,description,landmarks,isActive}={}) {
