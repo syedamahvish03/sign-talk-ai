@@ -1,78 +1,79 @@
-# Sign Talk AI — deployment runbook
+# Sign Talk AI — free Firebase deployment runbook
 
-This runbook is preparation only. It does not authorize or trigger a deployment. The live Netlify site, `production-deploy` branch, and existing Render Node.js service must remain unchanged until the owner explicitly approves the deployment step.
+This runbook is preparation only. It does not authorize or trigger a deployment. The live Netlify site, `production-deploy` branch, and existing Supabase/Netlify Blob data must remain unchanged until the owner explicitly approves the final deployment and cutover.
 
-## 1. Pre-deployment checks
+## Selected architecture
 
-- Confirm the feature branch's latest GitHub Actions run is successful.
-- Review the feature-branch diff against `production-deploy`; all changes must remain within this repository and the intended Sign Talk AI files.
-- Confirm the separate Render Blueprint `sign-talk-ai-pocketbase` is selected. Never repurpose the existing Node.js Render service named `sign-talk-ai`.
-- Confirm the owner understands that the Blueprint uses a paid Render Starter service and a 1 GB persistent disk. The service must not be created until deployment is explicitly approved.
-- Keep Supabase data and the existing Netlify Blob gesture functions intact until exports/imports and end-to-end tests are complete.
+- Frontend hosting: existing Netlify site.
+- Authentication: Firebase Authentication (email/password).
+- Database: Cloud Firestore.
+- Firebase plan: **Spark (free)** only. Do not add a billing account or upgrade to Blaze.
+- Camera and hand-landmark processing: browser-local MediaPipe.
+- Microphone recognition: browser Web Speech API; microphone recordings are not uploaded or saved by the app.
 
-## 2. Create the separate PocketBase service
+## 1. Create the Firebase project
 
-After approval:
+Follow [FIREBASE_SPARK_SETUP.md](FIREBASE_SPARK_SETUP.md):
 
-1. Open the Render Blueprint for this repository and select `feature/pocketbase-migration-audit` for the initial backend test.
-2. Review the Blueprint before applying it. The Docker build verifies the pinned PocketBase archive's SHA-256 before extraction. It creates `sign-talk-ai-pocketbase`, a Docker web service in Singapore with a 1 GB persistent disk mounted at `/pb/pb_data`.
-3. When Render requests `PB_ENCRYPTION_KEY`, provide a fresh random value of exactly 32 ASCII characters. Generate one locally with `openssl rand -hex 16`. Store it in Render's private environment settings and in a secure offline password manager/backup. Never commit it or paste it into chat.
-4. Keep `POCKETBASE_ALLOWED_ORIGINS` restricted to `https://gesturetalk-ai.netlify.app` unless the frontend's verified domain changes.
-5. Wait for Render's health check at `/api/health` to pass. Confirm the service has mounted the persistent disk before creating any real data.
+1. Create the Firebase project and add a Web App.
+2. Enable Email/Password Authentication.
+3. Add the Netlify domain to Firebase Authentication's authorized domains.
+4. Create Firestore in a suitable region. Firestore location cannot be changed later.
+5. Deploy `firestore.rules` and `firestore.indexes.json` using Firebase CLI.
+6. Keep the Firebase project on Spark; do not add billing.
 
-The container starts PocketBase with `--encryptionEnv=PB_ENCRYPTION_KEY`; this encrypts sensitive application settings such as SMTP and S3 credentials. Losing the encryption key can make those settings unreadable. Do not rotate or replace it casually.
+## 2. Add the public web configuration
 
-## 3. Secure the PocketBase administrator and mail
+- Copy the Web App config object into `sign-talk-config.js` on the feature branch.
+- Set `authProvider: "firebase"`.
+- Do not put service-account JSON, Admin SDK credentials, or private keys in frontend files.
+- Do not change the current `authProvider: "supabase"` value until the Firebase project is created and tested.
 
-1. Open the PocketBase dashboard at the new service's `/_/` path and create the first superuser with a unique strong password.
-2. Configure SMTP under **Settings → Mail settings**. Enter the SMTP provider credentials directly in the PocketBase dashboard; do not place credentials in source code, GitHub, or browser configuration.
-3. Use PocketBase's auth-collection email templates for verification and password reset. Configure the links to return to the frontend using the parameters consumed by `auth.js`: verification uses `?type=verify&token=...`; reset uses `?type=reset&token=...`.
-4. Send a test verification and password-reset email from the dashboard. Then complete both token flows from the real Netlify HTTPS domain.
-5. Enable the built-in rate limiter under **Settings → Application** before public registration is opened.
-6. Enable MFA for the PocketBase superuser after SMTP/OTP delivery works. Do not use the superuser account for normal customer testing.
-7. Do not set a superuser IP allowlist unless the administrator has a stable IP and understands the recovery path; changing mobile/home IP addresses can lock out the administrator.
+## 3. Validate Firebase services before connecting customer traffic
 
-PocketBase recommends SMTP for reliable production delivery, a rate limiter, and additional superuser protection. See the official [production guidance](https://pocketbase.io/docs/going-to-production/).
+Use a local development server or a private Netlify Deploy Preview only after explicitly approving that preview action. Test:
 
-## 4. Verify the backend before connecting the frontend
+- Email/password signup and verification email delivery.
+- Login gate for unverified accounts and resend-verification behavior.
+- Password reset.
+- Account profile and ISL/ASL/BSL preference persistence.
+- Saving, listing, renaming, opening, and deleting conversations.
+- Saving, listing, activating/deactivating, and deleting personal sign samples.
+- Published-only sign-library access.
+- Two-account isolation for profiles, conversations, messages, preferences, and personal signs.
+- Camera permission, MediaPipe tracking, gesture matching, sentence building, and SpeechSynthesis.
+- Microphone permission, speech recognition, transcript editing/clearing, and explicit transcript saving.
+- Desktop and mobile browser behavior over HTTPS.
 
-- Confirm all six collections and their API rules exist.
-- Run the existing two-account access checks against the deployed service using a temporary test environment and superuser credentials held outside the repository.
-- Verify that ordinary users cannot read or change another user's profile, preferences, conversations, messages, or personal signs.
-- Verify that ordinary users cannot create or publish shared sign-library records.
-- Create a test account, complete email verification, test resend verification for an unverified account, sign in, request a password reset, and complete the reset.
-- Verify the persistent disk survives a service restart.
+The GitHub Actions workflow tests Firestore rules in the Firebase emulator, but emulator success does not replace live Firebase email and browser end-to-end testing.
 
-Do not use real customer data for these checks.
+## 4. Preserve and migrate existing data
 
-## 5. Backups and restore
+- Do not delete, pause, or overwrite the old Supabase project or its data.
+- The former Supabase project was paused due to the free-project limit; no export or migration is assumed complete.
+- Export any required conversations and messages before retiring Supabase. Preserve original ownership and timestamps; do not assign orphaned records to a guessed user.
+- Preserve the existing Netlify Blob gesture library until its contents are backed up and reviewed.
+- Legacy shared gestures must not automatically become any one user's private signs. Review them with an ISL content owner before publishing them in Firestore.
+- Keep the old Netlify gesture functions until the replacement library has been verified. Then secure or retire the unauthenticated legacy write path in a separate reviewed change.
 
-- Configure PocketBase's built-in backups under **Settings → Backups** to a separate S3-compatible bucket, not only the Render disk.
-- Keep backup storage credentials protected by PocketBase settings encryption.
-- Create a backup, download or otherwise verify the resulting archive, and restore it to an isolated test instance before any production cutover.
-- Keep a secure copy of `PB_ENCRYPTION_KEY`; an encrypted backup without the matching key may not restore its settings.
-- Set a backup schedule and verify that it continues to run.
+## 5. Backups, quotas, and privacy
 
-PocketBase documents local and S3-compatible backups and recommends a separate bucket for backups in its [backup and restore guidance](https://pocketbase.io/docs/going-to-production/#backup-and-restore).
+- Keep Firebase on Spark and monitor usage against the free quotas. Do not enable billing as an automatic fallback.
+- Store only conversation text and normalized hand-landmark samples when the user explicitly chooses to save them.
+- Do not upload raw camera frames or microphone recordings.
+- Export essential Firestore data periodically to a secure location. Firebase's free Firestore plan does not include every managed backup feature; do not assume scheduled managed backups are available on Spark.
+- Restrict access to backup exports and test that they can be read before relying on them.
 
-## 6. Import and frontend cutover
-
-- Export any required Supabase conversations and map ownership before importing. The existing Supabase project is currently inactive, so no export is assumed complete.
-- Run `scripts/import-legacy-gestures.mjs` first in its default dry-run mode and review the planned import/skip/invalid counts. Only then rerun with `PB_IMPORT_DRY_RUN=false` and credentials supplied only through a secure runtime environment. Keep imported records unpublished until an ISL content owner reviews them; do not set `PB_IMPORT_PUBLISH=true` during the initial import.
-- Confirm legacy recognition still works, then switch `includeLegacyGestures` to `false` only when the legacy dataset has been reviewed and replaced.
-- Set `sign-talk-config.js` to `authProvider: "pocketbase"` and the verified PocketBase HTTPS URL only after backend checks pass.
-- Test camera, gesture recognition/training, microphone permission, speech-to-text, speech output, personal signs, published sign cues, conversation save/list/rename/delete, and account isolation on desktop and mobile.
-- Keep the old Supabase and Netlify Blob paths available until the replacement has passed these checks.
-
-## 7. Production release
+## 6. Final Netlify deployment and cutover
 
 Only after the owner explicitly approves deployment:
 
-1. Review and merge the prepared feature branch through the agreed release process.
-2. Update the separate PocketBase Blueprint's source branch from `feature/pocketbase-migration-audit` to `production-deploy` and review/approve its planned code sync. Keep auto-sync disabled until the first production release is stable.
-3. Update the Netlify production branch/deploy settings deliberately; do not change `production-deploy` beforehand.
-4. Verify the live HTTPS site and all authentication/data flows.
-5. Keep rollback instructions and the last verified backup available.
-6. Remove or secure the legacy unauthenticated Netlify gesture-write function only after the new path is confirmed live.
+1. Review the feature-branch changes and confirm the latest GitHub Actions run passes.
+2. Verify Firebase project configuration, published Firestore rules/indexes, authentication emails, and end-to-end tests.
+3. Review the final branch diff and prepare a rollback plan.
+4. Ask the owner for final deployment approval.
+5. Only after approval, merge/release the feature branch through the agreed process and update Netlify's production branch/deploy settings deliberately.
+6. Verify the live site and all account, camera, speech, conversation, and personal-sign flows.
+7. Keep the previous provider and legacy gesture data available until the new live release is stable.
 
-**No deployment, paid resource creation, production-branch update, or live-site cutover is performed by this runbook itself.**
+**No production deployment, production-branch update, Firebase billing upgrade, or live-site cutover is performed by this runbook itself.**
