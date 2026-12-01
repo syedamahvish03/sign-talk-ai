@@ -191,7 +191,7 @@ if (signupForm) {
         showAuthMessage("Account created. Check your email to verify your account.");
       }
     } catch (error) {
-      console.error("Signup error:", error);
+      console.error("Signup failed.");
       showAuthMessage(error.message, true);
     }
   });
@@ -215,7 +215,7 @@ if (loginForm) {
 
       showApplication(data.user);
     } catch (error) {
-      console.error("Login error:", error);
+      console.error("Login failed.");
       showAuthMessage(error.message, true);
     }
   });
@@ -231,7 +231,7 @@ if (logoutButton) {
       await signOutUser();
       showAuthentication();
     } catch (error) {
-      console.error("Logout error:", error);
+      console.error("Logout failed.");
       showAuthMessage(error.message, true);
     }
   });
@@ -277,7 +277,7 @@ if (resetRequestForm) {
       await requestPasswordResetUser(email);
       showAuthMessage("If an account exists for that email, a password-reset link has been sent.");
     } catch (error) {
-      console.error("Password reset request failed:", error);
+      console.error("Password reset request failed.");
       showAuthMessage(error.message || "Could not request a password reset.", true);
     }
   });
@@ -300,7 +300,7 @@ if (resetConfirmForm) {
       showLoginView();
       showAuthMessage("Password updated. You can now sign in.");
     } catch (error) {
-      console.error("Password reset confirmation failed:", error);
+      console.error("Password reset confirmation failed.");
       showAuthMessage(error.message || "Could not update the password.", true);
     }
   });
