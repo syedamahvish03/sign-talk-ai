@@ -139,30 +139,39 @@
     setStatus("Saving transcript to your account…");
     let conversationId = null;
     try {
-      const conversation = await window.SignTalkBackend.createConversation({
+      const saveInput = {
         title: `Speech conversation · ${new Date().toLocaleString()}`,
         signLanguage: user.sign_language || "ISL",
         direction: "speech_to_text",
-      });
-      conversationId = conversation.id;
-      await window.SignTalkBackend.saveMessage({
-        conversationId: conversation.id,
-        content: text,
-        sender: "speaker",
-        language: languageSelect.value || "en-IN",
-        sequence: 1,
-      });
-      await window.SignTalkBackend.finishConversation(conversation.id);
+        messages: [{ content: text, sender: "speaker", language: languageSelect.value || "en-IN" }],
+      };
+      if (typeof window.SignTalkBackend.saveConversation === "function") {
+        await window.SignTalkBackend.saveConversation(saveInput);
+      } else {
+        const conversation = await window.SignTalkBackend.createConversation(saveInput);
+        conversationId = conversation.id;
+        await window.SignTalkBackend.saveMessage({
+          conversationId: conversation.id,
+          content: text,
+          sender: "speaker",
+          language: languageSelect.value || "en-IN",
+          sequence: 1,
+        });
+        await window.SignTalkBackend.finishConversation(conversation.id);
+      }
+      if (window.SignTalkBackend.getCurrentUser()?.id !== user.id) return;
       saveButton.dataset.savedText = text;
       setStatus("Transcript saved securely to your account.");
       window.dispatchEvent(new Event("sign-talk-conversations-updated"));
     } catch (error) {
-      if (conversationId) {
+      if (conversationId && window.SignTalkBackend.getCurrentUser()?.id === user.id) {
         try { await window.SignTalkBackend.deleteConversation(conversationId); }
         catch (cleanupError) { console.error("Could not clean up incomplete speech conversation."); }
       }
-      saveButton.disabled = false;
-      setStatus(error.message || "Could not save the transcript.", true);
+      if (window.SignTalkBackend.getCurrentUser()?.id === user.id) {
+        saveButton.disabled = false;
+        setStatus(error.message || "Could not save the transcript.", true);
+      }
     }
   });
 
