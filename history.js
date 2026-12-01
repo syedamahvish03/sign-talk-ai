@@ -83,7 +83,7 @@ if (saveSessionButton) {
         } catch (error) {
             if (conversationId) {
                 try { await window.SignTalkBackend.deleteConversation(conversationId); }
-                catch (cleanupError) { console.error("Could not clean up incomplete conversation:", cleanupError); }
+                catch (cleanupError) { console.error("Could not clean up incomplete conversation."); }
             }
             saveSessionButton.disabled = false;
             if (historySaveStatus) historySaveStatus.textContent = error.message || "Could not save conversation.";
