@@ -321,7 +321,7 @@ assert.ok(legacyGestureReader.includes('req.method !== "GET"') &&
   legacyGestureAudit.includes("SUPABASE_PUBLISHABLE_KEY"),
   "Gesture endpoints must be method-restricted, avoid exposing internal errors, and document required server environment.");
 assert.ok(gestures.includes('fetch("/.netlify/functions/update-gesture"') &&
-  gestures.includes('fetch("/.netlify/functions/get-gestures")') &&
+  gestures.includes('fetch("/.netlify/functions/get-gestures"') &&
   gestures.includes("Authorization: `Bearer ${accessToken}`") &&
   gestures.includes("fetchLegacyGestures"),
   "The browser training and recognition flow must use authenticated private gesture requests.");
