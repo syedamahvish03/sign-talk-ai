@@ -17,7 +17,7 @@ let stableFrames = 0;
 function updateTrainingPrivacyNotice() {
   const notice = document.querySelector(".training-privacy-note");
   const cameraNotice = document.querySelector(".camera-privacy-note");
-  const usesPrivatePocketBase = window.SIGNTALK_CONFIG?.authProvider === "pocketbase";
+  const usesPrivateCloudAccount = ["pocketbase", "firebase"].includes(window.SIGNTALK_CONFIG?.authProvider);
   if (notice) {
     notice.textContent = usesPrivatePocketBase
       ? "Training saves normalized hand-landmark coordinates and short movement samples to your private account. Camera video is processed in your browser and is not uploaded."
@@ -300,11 +300,11 @@ async function loadGesturesFromDB() {
   const userId = window.currentUser?.id || null;
   const isCurrentLoad = () => version === gestureLibraryLoadVersion && (window.currentUser?.id || null) === userId;
   try {
-    if (window.SIGNTALK_CONFIG?.authProvider === "pocketbase" && window.SignTalkPocketBase) {
+    if (["pocketbase", "firebase"].includes(window.SIGNTALK_CONFIG?.authProvider) && window.SignTalkBackend) {
       const [publishedSigns, personalSigns, legacyGestures] = await Promise.all([
-        window.SignTalkPocketBase.listPublishedSigns().catch(() => []),
-        window.SignTalkPocketBase.getCurrentUser()
-          ? window.SignTalkPocketBase.listPersonalSigns().catch(() => [])
+        window.SignTalkBackend.listPublishedSigns().catch(() => []),
+        window.SignTalkBackend.getCurrentUser()
+          ? window.SignTalkBackend.listPersonalSigns().catch(() => [])
           : Promise.resolve([]),
         window.SIGNTALK_CONFIG?.includeLegacyGestures === false
           ? Promise.resolve([])
@@ -471,11 +471,11 @@ async function startCustomTraining() {
   if (!name) return alert("Enter word name");
   if (name.length > 100) return alert("Sign names must be 100 characters or fewer.");
 
-  const usePocketBase = window.SIGNTALK_CONFIG?.authProvider === "pocketbase";
+  const useCloudAccount = ["pocketbase", "firebase"].includes(window.SIGNTALK_CONFIG?.authProvider);
   if (!window.currentUser) {
     return alert("Please sign in before saving a personal sign.");
   }
-  if (usePocketBase && !window.SignTalkPocketBase?.getCurrentUser()) {
+  if (useCloudAccount && !window.SignTalkBackend?.getCurrentUser()) {
     return alert("Your account session is not ready. Please sign in again.");
   }
 
