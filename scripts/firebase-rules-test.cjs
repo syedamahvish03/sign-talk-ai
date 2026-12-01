@@ -57,12 +57,14 @@ const { doc, setDoc, getDoc, updateDoc, deleteDoc, collection, query, where, get
       direction: "mixed", started_at: new Date(), updated_at: new Date(),
       ended_at: new Date(), metadata: {},
     });
-    atomicBatch.set(doc(owner, "users/owner-uid/conversations/conversation-atomic/messages/message-atomic"), {
-      owner_id: "owner-uid", content: "Created with its parent", sender: "signer",
-      language: "ISL", sequence: 1, created_at: new Date(),
-    });
+    for (let sequence = 1; sequence <= 25; sequence++) {
+      atomicBatch.set(doc(owner, `users/owner-uid/conversations/conversation-atomic/messages/message-${sequence}`), {
+        owner_id: "owner-uid", content: "Created with its parent", sender: "signer",
+        language: "ISL", sequence, created_at: new Date(),
+      });
+    }
     await assertSucceeds(atomicBatch.commit());
-    await assertSucceeds(getDoc(doc(owner, "users/owner-uid/conversations/conversation-atomic/messages/message-atomic")));
+    await assertSucceeds(getDoc(doc(owner, "users/owner-uid/conversations/conversation-atomic/messages/message-1")));
     const validLandmarks = Array.from({ length: 21 }, () => ({ x: 0.5, y: 0.5 }));
     const validPersonalSign = {
       owner_id: "owner-uid", name: "My sign", language_code: "ISL", description: "",
