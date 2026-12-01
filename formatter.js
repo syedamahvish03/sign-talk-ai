@@ -246,7 +246,7 @@ document.getElementById('reset-btn').addEventListener('click', () => {
 
     // 2. FORCE SAVE before clearing
     if (finalSentence !== "" && finalSentence !== "---") {
-        console.log("Final Syncing: " + finalSentence);
+
         window.saveToHistoryFile(finalSentence);
         if (typeof showToast === "function") showToast();
     }
