@@ -50,11 +50,11 @@ GitHub Actions runs frontend smoke checks and starts the Firestore Emulator to e
 ## 4. Preserve and migrate existing data
 
 - Do not delete, pause, or overwrite the old Supabase project or its data.
-- The former Supabase project was paused due to the free-project limit; no export or migration is assumed complete.
+- The former Supabase project was previously reported as paused due to the free-project limit; confirm its current status before attempting export. No export or migration is assumed complete.
 - Export any required conversations and messages before retiring Supabase. Preserve original ownership and timestamps; do not assign orphaned records to a guessed user.
 - Preserve the existing Netlify Blob gesture library until its contents are backed up and reviewed.
 - Legacy shared gestures must not automatically become any one user's private signs. Review them with an ISL content owner before publishing them in Firestore.
-- Keep the old Netlify gesture functions until the replacement library has been verified. Then secure or retire the unauthenticated legacy write path in a separate reviewed change.
+- The legacy Netlify write path has been hardened to require server-verified Supabase bearer tokens and store samples per user. It is retained only for compatibility; Firebase personal-sign writes use Firestore. Keep the legacy Blob seed data until its backup, review, and migration are verified.
 
 ## 5. Backups, quotas, and privacy
 
