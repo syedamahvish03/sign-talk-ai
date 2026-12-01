@@ -45,7 +45,7 @@ Use a local development server or a private Netlify Deploy Preview only after ex
 - Microphone permission, speech recognition, transcript editing/clearing, and explicit transcript saving.
 - Desktop and mobile browser behavior over HTTPS.
 
-The GitHub Actions workflow tests Firestore rules in the Firebase emulator, but emulator success does not replace live Firebase email and browser end-to-end testing.
+The GitHub Actions workflow runs frontend and static Firebase integration smoke checks. It does not execute Firestore Emulator tests or replace live Firebase email and browser end-to-end testing.
 
 ## 4. Preserve and migrate existing data
 
