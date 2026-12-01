@@ -1,4 +1,4 @@
-name: PocketBase backend checks
+name: Sign Talk AI backend checks
 
 on:
   push:
@@ -7,6 +7,10 @@ on:
   pull_request:
     branches:
       - production-deploy
+
+concurrency:
+  group: sign-talk-ai-checks-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate:
