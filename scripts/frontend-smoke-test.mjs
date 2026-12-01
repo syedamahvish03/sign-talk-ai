@@ -6,6 +6,7 @@ const formatter = readFileSync("formatter.js", "utf8");
 const dockerfile = readFileSync("Dockerfile", "utf8");
 const blueprint = readFileSync("render.yaml", "utf8");
 const importer = readFileSync("scripts/import-legacy-gestures.mjs", "utf8");
+const firestoreRules = readFileSync("firestore.rules", "utf8");
 assert.ok(html.includes('<h1 class="logo">Sign <span>Talk</span> AI</h1>') && !html.includes("GestureTalk"),
   "Visible product branding must consistently say Sign Talk AI.");
 assert.equal((html.match(/name="viewport"/g) || []).length, 1, "index.html must have one accessible viewport declaration.");
@@ -157,6 +158,10 @@ assert.ok(firebase.includes("messages.length>499"),
   "Atomic conversation writes must stay within Firestore's 500-write batch limit.");
 assert.ok(firebase.includes("payloadBytes>8*1024*1024"),
   "Atomic conversation writes must stay within a safe Firestore request payload budget.");
+assert.ok(firestoreRules.includes("function parentAfterOwned()") &&
+  firestoreRules.includes("existsAfter(parentPath())") &&
+  firestoreRules.includes("getAfter(parentPath()).data.owner_id == uid"),
+  "Firestore must authorize messages created atomically with their owner-verified parent conversation.");
 assert.ok(!/console\.(?:log|info|debug)\([^\n]*entry/.test(history),
   "Conversation text and transcript entries must never be written to browser diagnostic logs.");
 assert.ok(speech.includes("sign-talk-auth-change") && speech.includes("recognition.stop()") && speech.includes("Sign in before using the microphone"),
