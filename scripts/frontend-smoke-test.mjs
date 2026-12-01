@@ -215,8 +215,8 @@ assert.ok(account.includes("const settingsSnapshot = {") &&
   "An in-flight settings save must use the original account's captured values, stop before a second write after an account switch, and preserve the disabled state after sign-out.");
 assert.ok(account.includes("enabled: false, rate: 0.9") && account.includes('displayName.value = ""'),
   "Account-specific settings must be cleared when a user signs out.");
-assert.ok(visualizer.includes("renderVersion") && visualizer.includes("!window.SignTalkBackend.getCurrentUser()"),
-  "Speech sign cues must ignore stale personal sign results after sign-out.");
+assert.ok(visualizer.includes("renderVersion") && visualizer.includes("currentOwnerId() !== ownerId"),
+  "Speech sign cues must ignore stale personal sign results after sign-out and account changes.");
 assert.ok(visualizer.includes("drawHand") && visualizer.includes("listPublishedSigns") && visualizer.includes("animateHand"),
   "Speech-to-sign visual cues are not connected to the sign library or temporal animation.");
 assert.ok(visualizer.includes("cachedOwnerId") && visualizer.includes("currentOwnerId() !== ownerId") &&
