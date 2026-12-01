@@ -20,11 +20,12 @@ The reverse-direction feature provides speech-to-text and matching static or ani
 - **Camera / hand landmarks:** MediaPipe Hands loaded in the browser.
 - **Speech recognition:** browser-provided Web Speech API where supported.
 - **Speech output:** browser SpeechSynthesis.
-- **Backend target:** PocketBase, self-hosted as a separate Render service.
-- **Database:** PocketBase collections and API rules defined in `pb_migrations/`.
-- **Automation:** GitHub Actions validates JavaScript syntax, builds a pinned PocketBase container, runs schema checks, and tests two-account access isolation.
+- **Selected free backend:** Firebase Authentication + Cloud Firestore on the Spark plan, with Netlify continuing to host the frontend.
+- **Database:** Firestore user-owned paths, owner-scoped security rules, and query indexes in `firestore.rules` and `firestore.indexes.json`.
+- **Authentication:** Firebase email/password accounts, email verification, and password recovery.
+- **Automation:** GitHub Actions syntax checks, frontend integration smoke checks, PocketBase compatibility checks, and Firebase Firestore emulator security tests.
 
-The existing Supabase and Netlify Blob paths are retained as compatibility paths during migration. PocketBase is loaded through a provider adapter, but the public frontend config must not be switched to PocketBase until the backend URL, email verification delivery, and deployed collection rules have been verified.
+Supabase remains the currently selected provider until a Firebase project is created, its public web config is added, Firestore rules are deployed, and end-to-end tests pass. PocketBase files remain as an unselected compatibility option; no Render service is required for the free Firebase plan. See [Firebase Spark setup](docs/FIREBASE_SPARK_SETUP.md).
 
 ## Project operations and data governance
 
@@ -32,7 +33,7 @@ The existing Supabase and Netlify Blob paths are retained as compatibility paths
 - ISL dataset sources, compatibility, attribution, and release restrictions: [`docs/ISL_DATASET_REVIEW.md`](docs/ISL_DATASET_REVIEW.md).
 - Current deployment gates: [`docs/RELEASE_READINESS.md`](docs/RELEASE_READINESS.md).
 
-## Local PocketBase development
+## Optional PocketBase development (not the selected free hosting plan)
 
 Build and run the container:
 
@@ -48,7 +49,7 @@ The frontend configuration is in `sign-talk-config.js`:
 - `authProvider` selects the current auth provider.
 - `pocketbaseUrl` is the public HTTPS URL of the PocketBase service; it is not a secret. Local development may use `http://127.0.0.1:8090` or `http://localhost:8090`.
 
-Keep the existing provider selected until the PocketBase instance and its email delivery are ready. The official PocketBase browser SDK is pinned in `index.html`.
+Keep the existing provider selected until the Firebase project and its email delivery are ready. The PocketBase browser SDK remains available for isolated compatibility testing.
 
 ## Data and privacy
 
@@ -80,16 +81,16 @@ node --check scripts/import-legacy-gestures.mjs
 node scripts/frontend-smoke-test.mjs
 ```
 
-The GitHub Actions workflow also builds the pinned PocketBase image, starts it with the schema migrations, asserts all six collections and their access rules, and verifies that a second test account cannot access the first account's private records.
+The GitHub Actions workflow also builds the pinned PocketBase compatibility image and verifies its schema, while Firebase Firestore ownership rules are exercised in the Firebase emulator with two separate users.
 
 ## Deployment notes
 
-The Netlify frontend and PocketBase backend are separate services. The Render Blueprint uses persistent storage for PocketBase data; confirm the current Render pricing and service plan before creating paid resources. Never deploy the feature branch to the live site until end-to-end authentication, email delivery, camera, speech, data isolation, backups, and migration checks pass.
+The Netlify frontend and Firebase backend remain separate managed services. Keep Firebase on the free Spark plan; do not add billing or upgrade to Blaze. Never deploy the feature branch to the live site until Firebase authentication, email delivery, camera, speech, data isolation, backups, and migration checks pass.
 
 
 ## Movement-aware personal sign training
 
-PocketBase personal-sign training records a short sequence of hand landmarks (rather than only one still pose) for each training sample. The speech panel can animate these recorded frames as a visual reference when a matching word is recognized. The existing live gesture classifier continues to use its established 21-landmark matching path; sequence capture and playback are not a claim of continuous sign-language recognition or translation.
+Cloud personal-sign training records a short sequence of hand landmarks (rather than only one still pose) for each training sample. The speech panel can animate these recorded frames as a visual reference when a matching word is recognized. The existing live gesture classifier continues to use its established 21-landmark matching path; sequence capture and playback are not a claim of continuous sign-language recognition or translation.
 
 
 Users can review their personal sign library, activate or deactivate a trained word, and remove its training samples from their account.
@@ -98,4 +99,4 @@ Users can review their personal sign library, activate or deactivate a trained w
 A searchable published sign library is included for the selected sign language. Unreviewed legacy imports remain private to administrators until approved for publication.
 
 
-See [docs/POCKETBASE_BACKEND.md](docs/POCKETBASE_BACKEND.md) for backend details and [docs/RELEASE_READINESS.md](docs/RELEASE_READINESS.md) for the deployment and migration gates.
+See [docs/FIREBASE_SPARK_SETUP.md](docs/FIREBASE_SPARK_SETUP.md) for the selected free backend setup, [docs/POCKETBASE_BACKEND.md](docs/POCKETBASE_BACKEND.md) for the retained compatibility backend, and [docs/RELEASE_READINESS.md](docs/RELEASE_READINESS.md) for release gates.
