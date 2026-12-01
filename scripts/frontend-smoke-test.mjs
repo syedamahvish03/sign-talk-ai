@@ -200,8 +200,11 @@ assert.ok(firebaseAdapter.includes("!credential.user.emailVerified") &&
 assert.ok(firebaseRulesTest.includes("assertFails(deleteDoc(doc(stranger") &&
   firebaseRulesTest.includes("missing-parent/messages/orphan") &&
   firebaseRulesTest.includes("owner-forbidden") &&
-  firebaseRulesTest.includes("anonymous-forbidden"),
-  "Firestore Emulator tests must cover cross-account deletes, orphan-message denial, and public-library write denial.");
+  firebaseRulesTest.includes("anonymous-forbidden") &&
+  firebaseRulesTest.includes("unverifiedExtra") &&
+  firebaseRulesTest.includes("email_verified: false") &&
+  firebaseRulesTest.includes("Changed before verification"),
+  "Firestore Emulator tests must cover cross-account isolation, unverified-account restrictions, orphan-message denial, and public-library write denial.");
 assert.ok(firestoreRules.includes("request.auth.uid == uid") && firestoreRules.includes("request.auth.token.email_verified == true") &&
   firestoreRules.includes("request.resource.data.owner_id == uid") &&
   firestoreRules.includes("resource.data.owner_id == uid") &&
