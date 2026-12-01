@@ -125,7 +125,7 @@
   saveButton?.addEventListener("click", async () => {
     const text = transcript.dataset.finalText || "";
     if (!text) return;
-    if (!["pocketbase", "firebase"].includes(window.SIGNTALK_CONFIG?.authProvider) || !window.SignTalkBackend || !window.SIGNTALK_CONFIG?.pocketbaseUrl) {
+    if (!["pocketbase", "firebase"].includes(window.SIGNTALK_CONFIG?.authProvider) || !window.SignTalkBackend) {
       setStatus("Cloud transcript saving will be available after the cloud backend is enabled.", true);
       return;
     }
