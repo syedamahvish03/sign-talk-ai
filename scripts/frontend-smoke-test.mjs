@@ -49,6 +49,10 @@ const auth = readFileSync("auth.js", "utf8");
 const gestures = readFileSync("script.js", "utf8");
 const history = readFileSync("history.js", "utf8");
 const speech = readFileSync("speech-input.js", "utf8");
+for (const [label, source] of [["history", history], ["gesture recognition", gestures], ["speech formatter", formatter]]) {
+  assert.ok(!/console\\.(?:log|info|debug)\\([^\\n]*(?:sentenceWords|finalSentence|gestureDisplay|detected|entry|text)\\b/.test(source),
+    label + " must not log recognized words, gesture labels, or conversation entries.");
+}
 const saved = readFileSync("saved-conversations.js", "utf8");
 const personal = readFileSync("personal-signs.js", "utf8");
 const libraryBrowser = readFileSync("sign-library-browser.js", "utf8");
