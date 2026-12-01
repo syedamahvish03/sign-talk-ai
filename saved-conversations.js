@@ -17,8 +17,8 @@
   }
 
   function providerReady() {
-    return window.SIGNTALK_CONFIG?.authProvider === "pocketbase" &&
-      Boolean(window.SignTalkPocketBase) && Boolean(window.SIGNTALK_CONFIG?.pocketbaseUrl);
+    return ["pocketbase", "firebase"].includes(window.SIGNTALK_CONFIG?.authProvider) &&
+      Boolean(window.SignTalkBackend) && Boolean(window.SIGNTALK_CONFIG?.pocketbaseUrl);
   }
 
   async function refreshSavedConversations() {
@@ -28,11 +28,11 @@
     detail.replaceChildren();
 
     if (!providerReady()) {
-      showMessage(list, "Saved conversations will appear after the PocketBase backend is enabled.");
+      showMessage(list, "Saved conversations will appear after the cloud backend is enabled.");
       return;
     }
 
-    const user = window.SignTalkPocketBase.getCurrentUser();
+    const user = window.SignTalkBackend.getCurrentUser();
     if (!user) {
       showMessage(list, "Sign in to view your saved conversations.");
       return;
@@ -41,8 +41,8 @@
     refreshButton.disabled = true;
     showMessage(list, "Loading saved conversations…");
     try {
-      const conversations = await window.SignTalkPocketBase.listConversations();
-      if (version !== refreshVersion || window.SignTalkPocketBase.getCurrentUser()?.id !== user.id) return;
+      const conversations = await window.SignTalkBackend.listConversations();
+      if (version !== refreshVersion || window.SignTalkBackend.getCurrentUser()?.id !== user.id) return;
       list.replaceChildren();
       if (!conversations.length) {
         showMessage(list, "No saved conversations yet.");
@@ -71,7 +71,7 @@
           if (nextTitle === null || !nextTitle.trim()) return;
           rename.disabled = true;
           try {
-            await window.SignTalkPocketBase.updateConversation(conversation.id, { title: nextTitle.trim() });
+            await window.SignTalkBackend.updateConversation(conversation.id, { title: nextTitle.trim() });
             await refreshSavedConversations();
           } catch (error) {
             rename.disabled = false;
@@ -88,7 +88,7 @@
           if (!window.confirm("Delete this saved conversation and all its messages? This cannot be undone.")) return;
           remove.disabled = true;
           try {
-            await window.SignTalkPocketBase.deleteConversation(conversation.id);
+            await window.SignTalkBackend.deleteConversation(conversation.id);
             if (detail.dataset.conversationId === conversation.id) {
               detail.replaceChildren();
               delete detail.dataset.conversationId;
@@ -104,7 +104,7 @@
         list.appendChild(item);
       }
     } catch (error) {
-      if (version === refreshVersion && window.SignTalkPocketBase.getCurrentUser()?.id === user.id) {
+      if (version === refreshVersion && window.SignTalkBackend.getCurrentUser()?.id === user.id) {
         showMessage(list, error.message || "Could not load saved conversations.");
       }
     } finally {
@@ -115,7 +115,7 @@
   async function openConversation(conversationId) {
     const version = ++detailVersion;
     detail.replaceChildren();
-    if (!providerReady() || !window.SignTalkPocketBase.getCurrentUser()) {
+    if (!providerReady() || !window.SignTalkBackend.getCurrentUser()) {
       showMessage(detail, "Sign in to open saved conversations.");
       return;
     }
@@ -126,8 +126,8 @@
 
     try {
       detail.dataset.conversationId = conversationId;
-      const messages = await window.SignTalkPocketBase.listMessages(conversationId);
-      if (version !== detailVersion || !window.SignTalkPocketBase.getCurrentUser()) return;
+      const messages = await window.SignTalkBackend.listMessages(conversationId);
+      if (version !== detailVersion || !window.SignTalkBackend.getCurrentUser()) return;
       detail.replaceChildren();
       if (!messages.length) {
         showMessage(detail, "This conversation has no messages.");
