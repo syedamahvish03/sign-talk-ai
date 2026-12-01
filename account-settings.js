@@ -105,35 +105,46 @@
       return;
     }
 
+    const settingsSnapshot = {
+      displayName: displayName?.value ?? "",
+      signLanguage: signLanguage.value,
+      preferredLanguage: speechLanguage?.value || "en-IN",
+      speechEnabled: Boolean(speechOutputEnabled?.checked),
+      speechRate: Number(speechOutputRate?.value || 0.9),
+    };
+    const isOriginalAccountActive = () =>
+      window.SignTalkBackend.getCurrentUser()?.id === user.id;
+
     saveButton.disabled = true;
     setStatus("Saving preferences…");
     try {
-      if (speechLanguage) {
+      if (speechLanguage || speechOutputEnabled || speechOutputRate) {
         await window.SignTalkBackend.savePreferences({
-          preferredLanguage: speechLanguage.value,
-          speechEnabled: Boolean(speechOutputEnabled?.checked),
-          speechRate: Number(speechOutputRate?.value || 0.9),
-        });
-      } else if (speechOutputEnabled || speechOutputRate) {
-        await window.SignTalkBackend.savePreferences({
-          speechEnabled: Boolean(speechOutputEnabled?.checked),
-          speechRate: Number(speechOutputRate?.value || 0.9),
+          ...(speechLanguage ? { preferredLanguage: settingsSnapshot.preferredLanguage } : {}),
+          ...(speechOutputEnabled ? { speechEnabled: settingsSnapshot.speechEnabled } : {}),
+          ...(speechOutputRate ? { speechRate: settingsSnapshot.speechRate } : {}),
         });
       }
+      if (!isOriginalAccountActive()) return;
+
       const updatedUser = await window.SignTalkBackend.updateProfile({
-        displayName: displayName?.value,
-        signLanguage: signLanguage.value,
+        displayName: settingsSnapshot.displayName,
+        signLanguage: settingsSnapshot.signLanguage,
       });
+      if (!isOriginalAccountActive()) return;
+
       if (updatedUser) window.currentUser = updatedUser;
       window.signTalkSpeechPreferences = {
-        enabled: Boolean(speechOutputEnabled?.checked),
-        rate: Number(speechOutputRate?.value || 0.9),
-        language: speechLanguage?.value || "en-IN",
+        enabled: settingsSnapshot.speechEnabled,
+        rate: settingsSnapshot.speechRate,
+        language: settingsSnapshot.preferredLanguage,
       };
       window.setSpeechOutputSettings?.(window.signTalkSpeechPreferences);
       setStatus("Account preferences saved.");
     } catch (error) {
-      setStatus(error.message || "Could not save preferences.", true);
+      if (isOriginalAccountActive()) {
+        setStatus(error.message || "Could not save preferences.", true);
+      }
     } finally {
       saveButton.disabled = false;
     }
