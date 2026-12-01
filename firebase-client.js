@@ -143,11 +143,17 @@
   }
   async function saveMessage({conversationId,content,sender,language="ISL",sequence=0}) {
     const user=requireUser(), text=String(content||"").trim();
+    const cleanLanguage=String(language||"").trim();
+    const cleanSequence=Number(sequence);
     if(!text||text.length>12000) throw new Error("Message must contain 1–12,000 characters.");
     if(!["signer","speaker","system"].includes(sender)) throw new Error("Invalid conversation message sender.");
+    if(cleanLanguage.length<2||cleanLanguage.length>12) throw new Error("Message language must be a valid 2–12 character language code.");
+    if(!Number.isSafeInteger(cleanSequence)||cleanSequence<0||cleanSequence>1000000)
+      throw new Error("Message sequence must be a whole number between 0 and 1,000,000.");
+    if(typeof conversationId!=="string"||!conversationId.trim()) throw new Error("A conversation is required.");
     const conv=userRef(user.uid).collection("conversations").doc(conversationId);
     const ref=conv.collection("messages").doc(), now=window.firebase.firestore.FieldValue.serverTimestamp();
-    await ref.set({owner_id:user.uid,content:text,sender,language,sequence:Number(sequence)||0,created_at:now});
+    await ref.set({owner_id:user.uid,content:text,sender,language:cleanLanguage,sequence:cleanSequence,created_at:now});
     await conv.update({updated_at:now}); return {id:ref.id};
   }
   async function listMessages(conversationId) {
@@ -157,9 +163,25 @@
   }
   async function updateConversation(id,{title,endedAt,metadata}={}) {
     const user=requireUser(), patch={updated_at:window.firebase.firestore.FieldValue.serverTimestamp()};
-    if(title!==undefined) patch.title=String(title).trim().slice(0,160);
-    if(endedAt!==undefined) patch.ended_at=endedAt?new Date(endedAt):null;
-    if(metadata!==undefined) patch.metadata=metadata;
+    if(typeof id!=="string"||!id.trim()) throw new Error("A conversation is required.");
+    if(title!==undefined) {
+      const cleanTitle=String(title).trim();
+      if(!cleanTitle||cleanTitle.length>160) throw new Error("Conversation title must contain 1–160 characters.");
+      patch.title=cleanTitle;
+    }
+    if(endedAt!==undefined) {
+      const date=endedAt?new Date(endedAt):null;
+      if(date && Number.isNaN(date.getTime())) throw new Error("Invalid conversation end time.");
+      patch.ended_at=date;
+    }
+    if(metadata!==undefined) {
+      if(!metadata||typeof metadata!=="object"||Array.isArray(metadata)||
+        Object.keys(metadata).some(key=>key!=="source")||
+        (metadata.source!==undefined&&(typeof metadata.source!=="string"||metadata.source.length>50)))
+        throw new Error("Conversation metadata contains unsupported fields.");
+      patch.metadata=metadata;
+    }
+    if(Object.keys(patch).length===1) throw new Error("No conversation changes supplied.");
     await userRef(user.uid).collection("conversations").doc(id).update(patch);
   }
   async function finishConversation(id){return updateConversation(id,{endedAt:new Date().toISOString()});}
