@@ -195,7 +195,7 @@
       throw new Error("A personal sign must contain exactly 21 hand landmarks.");
     }
     for (const point of landmarks) {
-      if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) {
+      if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < -1 || point.x > 1 || point.y < -1 || point.y > 1) {
         throw new Error("Every landmark must contain finite x and y coordinates.");
       }
     }
@@ -204,7 +204,7 @@
     if (landmarkFrames !== undefined) {
       if (!Array.isArray(landmarkFrames) || landmarkFrames.length < 2 || landmarkFrames.length > 60 ||
           landmarkFrames.some((frame) => !Array.isArray(frame) || frame.length !== 21 ||
-            frame.some((point) => !point || !Number.isFinite(point.x) || !Number.isFinite(point.y)))) {
+            frame.some((point) => !point || !Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < -1 || point.x > 1 || point.y < -1 || point.y > 1)))) {
         throw new Error("A movement sign must contain 2–60 valid frames of 21 landmarks.");
       }
       cleanFrames = landmarkFrames;
