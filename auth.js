@@ -317,8 +317,9 @@ async function handleAuthEmailToken() {
   const params = new URLSearchParams(window.location.search);
   const token = params.get("token");
   const type = (params.get("type") || "").toLowerCase();
-  if (!token) return;
 
+  // Firebase action links use oobCode/mode rather than the legacy token/type pair.
+  // Handle them before the legacy token guard so verification and password reset work.
   if (usesFirebaseAuth() && params.get("oobCode")) {
     const code=params.get("oobCode"), mode=params.get("mode");
     try {
@@ -328,6 +329,9 @@ async function handleAuthEmailToken() {
     } catch(error){showLoginView();showAuthMessage(error.message||"Account link is invalid or expired.",true);}
     return;
   }
+
+  if (!token) return;
+
   if (["verify", "verification", "email-verification"].includes(type)) {
     if (!usesPocketBaseAuth()) {
       showLoginView();
