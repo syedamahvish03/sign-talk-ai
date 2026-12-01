@@ -115,7 +115,8 @@
   async function openConversation(conversationId) {
     const version = ++detailVersion;
     detail.replaceChildren();
-    if (!providerReady() || !window.SignTalkBackend.getCurrentUser()) {
+    const user = providerReady() ? window.SignTalkBackend.getCurrentUser() : null;
+    if (!user) {
       showMessage(detail, "Sign in to open saved conversations.");
       return;
     }
@@ -127,7 +128,7 @@
     try {
       detail.dataset.conversationId = conversationId;
       const messages = await window.SignTalkBackend.listMessages(conversationId);
-      if (version !== detailVersion || !window.SignTalkBackend.getCurrentUser()) return;
+      if (version !== detailVersion || window.SignTalkBackend.getCurrentUser()?.id !== user.id) return;
       detail.replaceChildren();
       if (!messages.length) {
         showMessage(detail, "This conversation has no messages.");
