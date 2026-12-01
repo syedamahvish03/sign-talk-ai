@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function owns(uid) { return signedIn() && request.auth.uid == uid; }
+    match /users/{uid} {
+      allow read, create, update, delete: if owns(uid);
+      match /conversations/{cid} {
+        allow read, delete: if owns(uid) && resource.data.owner_id == uid;
+        allow create: if owns(uid) && request.resource.data.owner_id == uid;
+        allow update: if owns(uid) && resource.data.owner_id == uid && request.resource.data.owner_id == uid;
+        match /messages/{mid} {
+          function parentOwned() { return owns(uid) && get(/databases/$(database)/documents/users/$(uid)/conversations/$(cid)).data.owner_id == uid; }
+          allow read, delete: if parentOwned() && resource.data.owner_id == uid;
+          allow create: if parentOwned() && request.resource.data.owner_id == uid;
+          allow update: if parentOwned() && resource.data.owner_id == uid && request.resource.data.owner_id == uid;
+        }
+      }
+      match /personal_signs/{sid} {
+        allow read, delete: if owns(uid) && resource.data.owner_id == uid;
+        allow create: if owns(uid) && request.resource.data.owner_id == uid;
+        allow update: if owns(uid) && resource.data.owner_id == uid && request.resource.data.owner_id == uid;
+      }
+    }
+    match /sign_library/{sid} { allow read: if resource.data.is_published == true; allow create, update, delete: if false; }
+  }
+}
