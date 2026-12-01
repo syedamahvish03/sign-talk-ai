@@ -120,10 +120,11 @@
           speechRate: Number(speechOutputRate?.value || 0.9),
         });
       }
-      await window.SignTalkBackend.updateProfile({
+      const updatedUser = await window.SignTalkBackend.updateProfile({
         displayName: displayName?.value,
         signLanguage: signLanguage.value,
       });
+      if (updatedUser) window.currentUser = updatedUser;
       window.signTalkSpeechPreferences = {
         enabled: Boolean(speechOutputEnabled?.checked),
         rate: Number(speechOutputRate?.value || 0.9),
