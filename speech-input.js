@@ -159,7 +159,7 @@
     } catch (error) {
       if (conversationId) {
         try { await window.SignTalkBackend.deleteConversation(conversationId); }
-        catch (cleanupError) { console.error("Could not clean up incomplete speech conversation:", cleanupError); }
+        catch (cleanupError) { console.error("Could not clean up incomplete speech conversation."); }
       }
       saveButton.disabled = false;
       setStatus(error.message || "Could not save the transcript.", true);
