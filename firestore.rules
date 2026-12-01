@@ -4,39 +4,21 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function owns(uid) { return signedIn() && request.auth.uid == uid; }
     function verifiedOwner(uid) { return owns(uid) && request.auth.token.email_verified == true; }
+
     match /users/{uid} {
       function validPreferences(value) {
         return value is map
           && value.keys().hasOnly(['preferred_language', 'speech_enabled', 'speech_rate'])
           && (!('preferred_language' in value) ||
             (value.preferred_language is string
-              && value.preferred_language.matches('^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})?
-      match /conversations/{cid} {
-        allow read, delete: if verifiedOwner(uid) && resource.data.owner_id == uid;
-        allow create: if verifiedOwner(uid) && request.resource.data.owner_id == uid;
-        allow update: if verifiedOwner(uid) && resource.data.owner_id == uid && request.resource.data.owner_id == uid;
-        match /messages/{mid} {
-          function parentOwned() { return verifiedOwner(uid) && get(/databases/$(database)/documents/users/$(uid)/conversations/$(cid)).data.owner_id == uid; }
-          allow read, delete: if parentOwned() && resource.data.owner_id == uid;
-          allow create: if parentOwned() && request.resource.data.owner_id == uid;
-          allow update: if parentOwned() && resource.data.owner_id == uid && request.resource.data.owner_id == uid;
-        }
-      }
-      match /personal_signs/{sid} {
-        allow read, delete: if verifiedOwner(uid) && resource.data.owner_id == uid;
-        allow create: if verifiedOwner(uid) && request.resource.data.owner_id == uid;
-        allow update: if verifiedOwner(uid) && resource.data.owner_id == uid && request.resource.data.owner_id == uid;
-      }
-    }
-    match /sign_library/{sid} { allow read: if resource.data.is_published == true; allow create, update, delete: if false; }
-  }
-}
-)))
+              && value.preferred_language.size() >= 2
+              && value.preferred_language.size() <= 12))
           && (!('speech_enabled' in value) || value.speech_enabled is bool)
           && (!('speech_rate' in value) ||
             (value.speech_rate is number && value.speech_rate >= 0.5 && value.speech_rate <= 2));
       }
-      // Allow a new, unverified account to create only its basic profile so signup can send a verification email.
+
+      // Unverified accounts may create only a minimal profile so signup can send verification email.
       allow create: if owns(uid)
         && request.resource.data.keys().hasOnly(['display_name', 'sign_language', 'created_at'])
         && request.resource.data.keys().hasAll(['display_name', 'sign_language', 'created_at'])
@@ -45,7 +27,9 @@ service cloud.firestore {
         && request.resource.data.display_name.size() <= 100
         && request.resource.data.sign_language in ['ISL', 'ASL', 'BSL']
         && request.resource.data.created_at is timestamp;
+
       allow read, delete: if verifiedOwner(uid);
+
       allow update: if verifiedOwner(uid)
         && request.resource.data.keys().hasOnly(['display_name', 'sign_language', 'created_at', 'preferences'])
         && request.resource.data.created_at == resource.data.created_at
@@ -57,23 +41,33 @@ service cloud.firestore {
         && (!('sign_language' in request.resource.data) ||
           request.resource.data.sign_language in ['ISL', 'ASL', 'BSL'])
         && (!('preferences' in request.resource.data) || validPreferences(request.resource.data.preferences));
+
       match /conversations/{cid} {
         allow read, delete: if verifiedOwner(uid) && resource.data.owner_id == uid;
         allow create: if verifiedOwner(uid) && request.resource.data.owner_id == uid;
         allow update: if verifiedOwner(uid) && resource.data.owner_id == uid && request.resource.data.owner_id == uid;
+
         match /messages/{mid} {
-          function parentOwned() { return verifiedOwner(uid) && get(/databases/$(database)/documents/users/$(uid)/conversations/$(cid)).data.owner_id == uid; }
+          function parentOwned() {
+            return verifiedOwner(uid)
+              && get(/databases/$(database)/documents/users/$(uid)/conversations/$(cid)).data.owner_id == uid;
+          }
           allow read, delete: if parentOwned() && resource.data.owner_id == uid;
           allow create: if parentOwned() && request.resource.data.owner_id == uid;
           allow update: if parentOwned() && resource.data.owner_id == uid && request.resource.data.owner_id == uid;
         }
       }
+
       match /personal_signs/{sid} {
         allow read, delete: if verifiedOwner(uid) && resource.data.owner_id == uid;
         allow create: if verifiedOwner(uid) && request.resource.data.owner_id == uid;
         allow update: if verifiedOwner(uid) && resource.data.owner_id == uid && request.resource.data.owner_id == uid;
       }
     }
-    match /sign_library/{sid} { allow read: if resource.data.is_published == true; allow create, update, delete: if false; }
+
+    match /sign_library/{sid} {
+      allow read: if resource.data.is_published == true;
+      allow create, update, delete: if false;
+    }
   }
 }
