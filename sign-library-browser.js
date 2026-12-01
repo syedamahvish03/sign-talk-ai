@@ -58,8 +58,8 @@
 
   async function loadLibrary() {
     const version = ++loadVersion;
-    if (window.SIGNTALK_CONFIG?.authProvider !== "pocketbase" ||
-        !window.SIGNTALK_CONFIG?.pocketbaseUrl || !window.SignTalkPocketBase) {
+    if (!["pocketbase", "firebase"].includes(window.SIGNTALK_CONFIG?.authProvider) ||
+        !window.SIGNTALK_CONFIG?.pocketbaseUrl || !window.SignTalkBackend) {
       entries = [];
       showMessage("The published sign library will be available when PocketBase is enabled.");
       setStatus("Library connection is not configured.");
@@ -69,13 +69,13 @@
     }
 
     activeLanguage = languageSelect?.value ||
-      window.SignTalkPocketBase.getCurrentUser()?.sign_language || "ISL";
+      window.SignTalkBackend.getCurrentUser()?.sign_language || "ISL";
     refreshButton.disabled = true;
     setStatus(`Loading ${activeLanguage} sign library…`);
     try {
       const language = activeLanguage;
-      const records = await window.SignTalkPocketBase.listPublishedSigns(language);
-      if (version !== loadVersion || language !== (languageSelect?.value || window.SignTalkPocketBase.getCurrentUser()?.sign_language || "ISL")) return;
+      const records = await window.SignTalkBackend.listPublishedSigns(language);
+      if (version !== loadVersion || language !== (languageSelect?.value || window.SignTalkBackend.getCurrentUser()?.sign_language || "ISL")) return;
       entries = records;
       render();
     } catch (error) {
