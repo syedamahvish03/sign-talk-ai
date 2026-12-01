@@ -38,7 +38,6 @@
   }
 
   async function getSigns(languageCode) {
-    if (cachedSigns && cachedLanguage === languageCode) return cachedSigns;
     if (!["pocketbase", "firebase"].includes(window.SIGNTALK_CONFIG?.authProvider) || !window.SignTalkBackend) {
       return [];
     }
@@ -249,6 +248,8 @@
   window.addEventListener("sign-talk-auth-change", () => {
     renderVersion++;
     cachedSigns = null;
+    cachedLanguage = "";
+    cachedOwnerId = null;
     const transcript = window.getSignTalkSpeechTranscript?.() || "";
     if (transcript) renderCues(transcript);
   });
