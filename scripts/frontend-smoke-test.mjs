@@ -294,4 +294,24 @@ assert.ok(firebaseAdapter.includes('collection("sign_library")') &&
   firestoreRules.includes("match /sign_library/{sid}") &&
   firebaseAdapter.includes('.where("is_published","==",true)'),
   "Firebase public sign-library reads must target only published root-level records.");
+const legacyGestureWriter = readFileSync("netlify/functions/update-gesture.mjs", "utf8");
+const legacyGestureAudit = readFileSync("docs/LEGACY_GESTURE_ENDPOINT_AUDIT.md", "utf8");
+assert.ok(legacyGestureWriter.includes("MAX_BODY_BYTES = 16 * 1024") &&
+  legacyGestureWriter.includes("new TextEncoder().encode(rawBody).byteLength") &&
+  legacyGestureWriter.includes("MAX_GESTURE_NAME_LENGTH = 100") &&
+  legacyGestureWriter.includes("MAX_GESTURES = 1000"),
+  "Legacy gesture writes must enforce request-size, name-length, and shared-library limits.");
+assert.ok(legacyGestureWriter.includes("points.length !== 21") &&
+  legacyGestureWriter.includes("Number.isFinite(point.x)") &&
+  legacyGestureWriter.includes("Number.isFinite(point.y)") &&
+  legacyGestureWriter.includes("Invalid JSON body"),
+  "Legacy gesture writes must retain strict JSON and 21-point finite-coordinate validation.");
+assert.ok(!legacyGestureWriter.includes("details: error.message") &&
+  legacyGestureAudit.includes("still not authenticated") &&
+  legacyGestureAudit.includes("Remaining release blocker"),
+  "Legacy gesture endpoint must not leak internal errors and its unauthenticated write risk must remain documented.");
+assert.ok(gestures.includes('fetch("/.netlify/functions/update-gesture"') &&
+  gestures.includes('fetch("/.netlify/functions/get-gestures")'),
+  "Legacy gesture training and read routes must remain compatible during the security audit.");
+
 console.log("Frontend and Firebase integration smoke checks passed.");
