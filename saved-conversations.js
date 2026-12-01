@@ -69,13 +69,16 @@
         rename.addEventListener("click", async () => {
           const nextTitle = window.prompt("Rename this conversation", conversation.title || "Conversation");
           if (nextTitle === null || !nextTitle.trim()) return;
+          if (window.SignTalkBackend.getCurrentUser()?.id !== user.id) return;
           rename.disabled = true;
           try {
             await window.SignTalkBackend.updateConversation(conversation.id, { title: nextTitle.trim() });
-            await refreshSavedConversations();
+            if (window.SignTalkBackend.getCurrentUser()?.id === user.id) await refreshSavedConversations();
           } catch (error) {
-            rename.disabled = false;
-            showMessage(list, error.message || "Could not rename this conversation.");
+            if (window.SignTalkBackend.getCurrentUser()?.id === user.id) {
+              rename.disabled = false;
+              showMessage(list, error.message || "Could not rename this conversation.");
+            }
           }
         });
 
@@ -86,17 +89,21 @@
         remove.setAttribute("aria-label", `Delete ${conversation.title || "conversation"}`);
         remove.addEventListener("click", async () => {
           if (!window.confirm("Delete this saved conversation and all its messages? This cannot be undone.")) return;
+          if (window.SignTalkBackend.getCurrentUser()?.id !== user.id) return;
           remove.disabled = true;
           try {
             await window.SignTalkBackend.deleteConversation(conversation.id);
+            if (window.SignTalkBackend.getCurrentUser()?.id !== user.id) return;
             if (detail.dataset.conversationId === conversation.id) {
               detail.replaceChildren();
               delete detail.dataset.conversationId;
             }
             await refreshSavedConversations();
           } catch (error) {
-            remove.disabled = false;
-            showMessage(list, error.message || "Could not delete this conversation.");
+            if (window.SignTalkBackend.getCurrentUser()?.id === user.id) {
+              remove.disabled = false;
+              showMessage(list, error.message || "Could not delete this conversation.");
+            }
           }
         });
         row.append(button, rename, remove);
