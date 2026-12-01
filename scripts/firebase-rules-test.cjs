@@ -15,6 +15,8 @@ const { doc, setDoc, getDoc, updateDoc, deleteDoc, collection, query, where, get
     const stranger = testEnv.authenticatedContext("stranger-uid", { email_verified: true }).firestore();
     const unverified = testEnv.authenticatedContext("unverified-uid", { email_verified: false }).firestore();
     const unverifiedExtra = testEnv.authenticatedContext("unverified-extra-uid", { email_verified: false }).firestore();
+    const unverifiedMissingDate = testEnv.authenticatedContext("unverified-missing-date-uid", { email_verified: false }).firestore();
+    const unverifiedStringDate = testEnv.authenticatedContext("unverified-string-date-uid", { email_verified: false }).firestore();
     const anonymous = testEnv.unauthenticatedContext().firestore();
 
     await assertSucceeds(setDoc(doc(unverified, "users/unverified-uid"), {
@@ -26,6 +28,12 @@ const { doc, setDoc, getDoc, updateDoc, deleteDoc, collection, query, where, get
     await assertFails(setDoc(doc(unverifiedExtra, "users/unverified-extra-uid"), {
       display_name: "Unverified account", sign_language: "ISL", created_at: new Date(),
       preferences: { speech_enabled: true },
+    }));
+    await assertFails(setDoc(doc(unverifiedMissingDate, "users/unverified-missing-date-uid"), {
+      display_name: "Missing timestamp", sign_language: "ISL",
+    }));
+    await assertFails(setDoc(doc(unverifiedStringDate, "users/unverified-string-date-uid"), {
+      display_name: "String timestamp", sign_language: "ISL", created_at: "not-a-timestamp",
     }));
     await assertFails(setDoc(doc(unverified, "users/unverified-uid/conversations/not-yet-verified"), {
       owner_id: "unverified-uid", title: "Blocked until verified",
