@@ -7,7 +7,7 @@ Sign Talk AI is an accessibility-focused, browser-based communication prototype 
 - **Signer to text:** camera input is processed locally by MediaPipe Hands; 21 hand landmarks are compared with trained gesture samples; recognized words are assembled into a readable sentence.
 - **Text to speech:** the existing SpeechSynthesis output reads recognized text aloud when audio is enabled.
 - **Speaker to text:** the browser Speech Recognition API can turn speech into a live transcript for the signer. The user starts and stops microphone use explicitly.
-- **Custom signs:** signed-in users can train personal gesture samples. PocketBase mode stores those samples in the authenticated user's private collection.
+- **Custom signs:** signed-in users can train personal gesture samples. With the selected Firebase backend enabled, those samples are stored in the authenticated user's private Firestore collection. The legacy provider remains a compatibility path until Firebase setup and migration are complete.
 - **Conversation history:** the user can explicitly save text transcripts and session history to their account and reopen saved conversations.
 
 The reverse-direction feature provides speech-to-text and matching static or animated hand-pose references from published or personal sign records; it is not yet a complete continuous sign-language avatar translator. Sign languages have their own grammar and regional variation; the app does not treat ISL, ASL, BSL, or other sign languages as interchangeable.
@@ -20,7 +20,7 @@ The reverse-direction feature provides speech-to-text and matching static or ani
 - **Camera / hand landmarks:** MediaPipe Hands loaded in the browser.
 - **Speech recognition:** browser-provided Web Speech API where supported.
 - **Speech output:** browser SpeechSynthesis.
-- **Selected free backend:** Firebase Authentication + Cloud Firestore on the Spark plan, with Netlify continuing to host the frontend.
+- **Selected free backend:** Firebase Authentication + Cloud Firestore on the Spark plan, with Netlify continuing to host the frontend. Firebase is prepared in code but is not connected yet; the app intentionally remains on its existing provider until the owner's Firebase Web App configuration is supplied and tested.
 - **Database:** Firestore user-owned paths, owner-scoped security rules, and query indexes in `firestore.rules` and `firestore.indexes.json`.
 - **Authentication:** Firebase email/password accounts, email verification, and password recovery.
 - **Automation:** GitHub Actions syntax checks, frontend integration smoke checks, PocketBase compatibility checks, and Firebase Firestore emulator security tests.
