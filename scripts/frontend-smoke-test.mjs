@@ -221,8 +221,10 @@ assert.ok(firestoreRules.includes("request.auth.uid == uid") && firestoreRules.i
   firestoreRules.includes("request.resource.data.owner_id == uid") &&
   firestoreRules.includes("resource.data.owner_id == uid") &&
   firestoreRules.includes("resource.data.is_published == true") &&
+  firestoreRules.includes("request.resource.data.keys().hasAll(['display_name', 'sign_language', 'created_at'])") &&
+  firestoreRules.includes("request.resource.data.created_at is timestamp") &&
   firestoreRules.includes("allow create, update, delete: if false"),
-  "Firestore rules must enforce per-user ownership and published-only public signs.");
+  "Firestore rules must enforce per-user ownership, complete typed signup profiles, and published-only public signs.");
 assert.ok(backendBridge.includes("provider === \"firebase\"") &&
   backendBridge.includes("firebaseConfig?.apiKey") &&
   backendBridge.includes("provider === \"pocketbase\""),
