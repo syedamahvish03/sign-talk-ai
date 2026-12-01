@@ -35,10 +35,17 @@
   }
   async function signUp({name,email,password,signLanguage="ISL"}) {
     const {auth}=getServices();
-    const credential=await auth.createUserWithEmailAndPassword(String(email).trim().toLowerCase(),password);
+    const cleanName=String(name||"").trim();
+    const cleanEmail=String(email||"").trim().toLowerCase();
+    const cleanPassword=String(password||"");
+    const language=String(signLanguage||"ISL").toUpperCase();
+    if(!cleanName||cleanName.length>100||!cleanEmail) throw new Error("Enter a valid name and email address.");
+    if(cleanPassword.length<8) throw new Error("Password must contain at least 8 characters.");
+    if(!["ISL","ASL","BSL"].includes(language)) throw new Error("Choose ISL, ASL, or BSL.");
+    const credential=await auth.createUserWithEmailAndPassword(cleanEmail,cleanPassword);
     const user=credential.user;
-    await user.updateProfile({displayName:name});
-    const profile={display_name:String(name||"").trim().slice(0,100),sign_language:String(signLanguage).toUpperCase(),
+    await user.updateProfile({displayName:cleanName});
+    const profile={display_name:cleanName,sign_language:language,
       created_at:window.firebase.firestore.FieldValue.serverTimestamp()};
     await userRef(user.uid).set(profile,{merge:true});
     profileCache[user.uid]=profile; currentUser=null;
@@ -100,10 +107,12 @@
     return snap.docs.map(doc=>{const v=docData(doc);return {...v,started_at:iso(v.started_at),updated_at:iso(v.updated_at),ended_at:iso(v.ended_at)};});
   }
   async function saveMessage({conversationId,content,sender,language="ISL",sequence=0}) {
-    const user=requireUser(), conv=userRef(user.uid).collection("conversations").doc(conversationId);
+    const user=requireUser(), text=String(content||"").trim();
+    if(!text||text.length>12000) throw new Error("Message must contain 1–12,000 characters.");
+    if(!["signer","speaker","system"].includes(sender)) throw new Error("Invalid conversation message sender.");
+    const conv=userRef(user.uid).collection("conversations").doc(conversationId);
     const ref=conv.collection("messages").doc(), now=window.firebase.firestore.FieldValue.serverTimestamp();
-    await ref.set({owner_id:user.uid,content:String(content||"").slice(0,12000),sender:["speaker","system"].includes(sender)?sender:"signer",
-      language,sequence:Number(sequence)||0,created_at:now});
+    await ref.set({owner_id:user.uid,content:text,sender,language,sequence:Number(sequence)||0,created_at:now});
     await conv.update({updated_at:now}); return {id:ref.id};
   }
   async function listMessages(conversationId) {
@@ -131,9 +140,18 @@
     await ref.delete();
   }
   async function savePersonalSign({name,languageCode="ISL",description="",landmarks,landmarkFrames,durationMs,frameRate,trainingVersion=1}) {
-    const user=requireUser(), data={landmarks:landmarks||[],landmark_frames:landmarkFrames||[]};checkSize(data,"Training sample");
+    const user=requireUser();
+    const cleanName=String(name||"").trim(), cleanLanguage=String(languageCode||"ISL").toUpperCase();
+    if(!cleanName||cleanName.length>100) throw new Error("Sign name must be 1–100 characters.");
+    if(!["ISL","ASL","BSL"].includes(cleanLanguage)) throw new Error("Choose ISL, ASL, or BSL.");
+    if(!Array.isArray(landmarks)||landmarks.length!==21||landmarks.some(p=>!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)))
+      throw new Error("A personal sign must contain exactly 21 valid hand landmarks.");
+    if(landmarkFrames!==undefined&&(!Array.isArray(landmarkFrames)||landmarkFrames.length<2||landmarkFrames.length>60||
+      landmarkFrames.some(frame=>!Array.isArray(frame)||frame.length!==21||frame.some(p=>!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)))))
+      throw new Error("Movement samples must contain 2–60 frames of 21 valid landmarks.");
+    const data={landmarks,landmark_frames:landmarkFrames||[]};checkSize(data,"Training sample");
     const ref=userRef(user.uid).collection("personal_signs").doc();
-    await ref.set({owner_id:user.uid,name:String(name||"").trim().slice(0,100),language_code:String(languageCode).toUpperCase(),
+    await ref.set({owner_id:user.uid,name:cleanName,language_code:cleanLanguage,
       description:String(description||"").slice(0,500),...data,duration_ms:Number(durationMs)||0,frame_rate:Number(frameRate)||0,
       training_version:Number(trainingVersion)||1,is_active:true,created_at:window.firebase.firestore.FieldValue.serverTimestamp(),
       updated_at:window.firebase.firestore.FieldValue.serverTimestamp()});
@@ -148,7 +166,11 @@
     if(name!==undefined)p.name=String(name).trim().slice(0,100);
     if(languageCode!==undefined)p.language_code=String(languageCode).toUpperCase();
     if(description!==undefined)p.description=String(description).slice(0,500);
-    if(landmarks!==undefined)p.landmarks=landmarks;
+    if(landmarks!==undefined){
+      if(!Array.isArray(landmarks)||landmarks.length!==21||landmarks.some(point=>!point||!Number.isFinite(point.x)||!Number.isFinite(point.y)))
+        throw new Error("A personal sign must contain exactly 21 valid hand landmarks.");
+      p.landmarks=landmarks;
+    }
     if(isActive!==undefined)p.is_active=Boolean(isActive);
     await userRef(user.uid).collection("personal_signs").doc(id).update(p);
   }
@@ -170,9 +192,17 @@
   async function getPreferences(){const user=requireUser(),snap=await userRef(user.uid).get();return snap.exists?(snap.data().preferences||{}):{};}
   async function savePreferences({preferredLanguage,speechEnabled,speechRate}={}) {
     const user=requireUser(),p={};
-    if(preferredLanguage!==undefined)p.preferred_language=preferredLanguage;
+    if(preferredLanguage!==undefined){
+      const value=String(preferredLanguage).trim();
+      if(!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})?$/i.test(value)) throw new Error("Invalid preferred language code.");
+      p.preferred_language=value;
+    }
     if(speechEnabled!==undefined)p.speech_enabled=Boolean(speechEnabled);
-    if(speechRate!==undefined)p.speech_rate=Number(speechRate);
+    if(speechRate!==undefined){
+      const rate=Number(speechRate);
+      if(!Number.isFinite(rate)||rate<0.5||rate>2) throw new Error("Speech rate must be between 0.5 and 2.");
+      p.speech_rate=rate;
+    }
     await userRef(user.uid).set({preferences:p},{merge:true});
   }
   window.SignTalkFirebase=Object.freeze({signUp,signIn,signOut,requestPasswordReset,confirmPasswordReset,confirmEmailVerification,
