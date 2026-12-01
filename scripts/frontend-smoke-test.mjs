@@ -231,7 +231,7 @@ assert.ok(firebaseAdapter.includes("Number.isSafeInteger(cleanSequence)") &&
   firebaseAdapter.includes("Conversation metadata contains unsupported fields."),
   "Firebase conversation and message writes must reject invalid sequence numbers, language codes, titles, and metadata before Firestore writes.");
 const backendBridge = readFileSync("backend-bridge.js", "utf8");
-const firestoreRules = readFileSync("firestore.rules", "utf8");
+
 const firebaseRulesTest = readFileSync("scripts/firebase-rules-test.cjs", "utf8");
 const firebaseConfig = readFileSync("sign-talk-config.js", "utf8");
 const releaseReadiness = readFileSync("docs/RELEASE_READINESS.md", "utf8");
