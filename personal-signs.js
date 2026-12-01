@@ -82,15 +82,19 @@
         toggle.className = "personal-sign-action";
         toggle.textContent = active ? "Deactivate" : "Activate";
         toggle.addEventListener("click", async () => {
+          if (window.SignTalkBackend.getCurrentUser()?.id !== user.id) return;
           toggle.disabled = true;
           try {
             await Promise.all(group.samples.map((sign) =>
               window.SignTalkBackend.updatePersonalSign(sign.id, { isActive: !active })));
+            if (window.SignTalkBackend.getCurrentUser()?.id !== user.id) return;
             setStatus("Personal sign updated.");
             window.dispatchEvent(new Event("sign-talk-personal-signs-updated"));
           } catch (error) {
-            setStatus(error.message || "Could not update this sign.", true);
-            toggle.disabled = false;
+            if (window.SignTalkBackend.getCurrentUser()?.id === user.id) {
+              setStatus(error.message || "Could not update this sign.", true);
+              toggle.disabled = false;
+            }
           }
         });
 
@@ -100,15 +104,19 @@
         remove.textContent = "Delete";
         remove.addEventListener("click", async () => {
           if (!window.confirm(`Delete "${group.name}" and its ${group.samples.length} training sample(s)? This cannot be undone.`)) return;
+          if (window.SignTalkBackend.getCurrentUser()?.id !== user.id) return;
           remove.disabled = true;
           try {
             await Promise.all(group.samples.map((sign) =>
               window.SignTalkBackend.deletePersonalSign(sign.id)));
+            if (window.SignTalkBackend.getCurrentUser()?.id !== user.id) return;
             setStatus("Personal sign deleted.");
             window.dispatchEvent(new Event("sign-talk-personal-signs-updated"));
           } catch (error) {
-            setStatus(error.message || "Could not delete this sign.", true);
-            remove.disabled = false;
+            if (window.SignTalkBackend.getCurrentUser()?.id === user.id) {
+              setStatus(error.message || "Could not delete this sign.", true);
+              remove.disabled = false;
+            }
           }
         });
 
