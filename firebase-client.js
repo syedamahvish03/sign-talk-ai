@@ -50,7 +50,7 @@
   async function signIn(email,password) {
     const {auth}=getServices();
     const credential=await auth.signInWithEmailAndPassword(String(email).trim().toLowerCase(),password);
-    if (!credential.user.emailVerified) { await auth.signOut(); throw new Error("Please verify your email address before signing in."); }
+    if (!credential.user.emailVerified) { throw new Error("Please verify your email address before signing in. You can resend the verification link below."); }
     const snap=await userRef(credential.user.uid).get();
     profileCache[credential.user.uid]=snap.exists?snap.data():{};
     currentUser=toUser(credential.user);
