@@ -225,8 +225,16 @@ assert.ok(gestures.includes("cameraStartPromise") && gestures.includes("finally"
   "Camera startup must be serialized across rapid sign-in/sign-out changes.");
 assert.ok(gestures.includes("gestureLibraryLoadVersion") && gestures.includes("isCurrentLoad()"),
   "Gesture library loads must ignore stale results after sign-out or account switching.");
-assert.ok(gestures.includes("captureTemporalLandmarks") && gestures.includes("landmarkFrames") && gestures.includes("Training was cancelled because the account signed out"),
+assert.ok(gestures.includes("captureTemporalLandmarks") && gestures.includes("landmarkFrames") && gestures.includes("Training was cancelled because the account changed or signed out"),
   "Personal sign training does not capture temporal landmark sequences.");
+assert.ok(gestures.includes("const trainingUserId =") &&
+  gestures.includes("const ensureTrainingAccount = () =>") &&
+  gestures.includes("ensureTrainingAccount();") &&
+  gestures.includes("sessionData?.session?.user?.id !== trainingUserId"),
+  "Personal-sign training must stop when the original account changes and must not save samples into a different account.");
+assert.ok(gestures.includes("stableFrames = 0;") && gestures.includes("lastDetected = null;") &&
+  /currentLandmarks = null;\s*stableFrames = 0;\s*lastDetected = null;/.test(gestures),
+  "Gesture stability must reset when hand tracking is lost to prevent stale detections.");
 assert.ok(readFileSync("pocketbase-client.js", "utf8").includes("landmark_frames"),
   "PocketBase personal sign adapter does not persist temporal frames.");
 
