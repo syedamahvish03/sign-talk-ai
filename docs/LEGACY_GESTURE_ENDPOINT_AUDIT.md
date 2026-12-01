@@ -2,26 +2,39 @@
 
 ## Scope
 
-This review covers the existing `/.netlify/functions/get-gestures` and `/.netlify/functions/update-gesture` endpoints and their use by the current browser training flow.
+This review covers the existing `/.netlify/functions/get-gestures` and `/.netlify/functions/update-gesture` endpoints and their browser training flow.
 
-## Findings
+## Security changes on the feature branch
 
-- The gesture library is intentionally readable without authentication so the existing recognizer can load shared samples.
-- **High priority: shared writes are currently unauthenticated.** Anyone who can reach the public `update-gesture` endpoint can add or replace shared gesture samples. Client-side login checks are not an authorization boundary because the endpoint does not validate a signed-in user's token.
-- The write endpoint previously accepted unbounded request bodies and names, had no library-size ceiling, and returned internal storage error details to callers.
-- The shared library contains normalized hand-landmark coordinates, not camera frames or microphone recordings. Treat these coordinates as user-contributed data, not trusted sign-language content.
+- The write endpoint now requires a bearer token and verifies it server-side against the existing Supabase Auth `/auth/v1/user` endpoint. It does not trust a client-supplied user ID.
+- Trained samples are stored under a user-specific Netlify Blobs key (`users/{verified-user-id}/gestures`), not in the shared library. Each account can save up to 200 samples.
+- Authenticated reads combine the public legacy seed library with only the signed-in user's private samples. Unauthenticated reads continue to return the legacy public seed library for backward-compatible recognition.
+- The write endpoint retains a 16 KiB request limit, 1–100 character names, exactly 21 finite-number points, strict JSON parsing, and generic error responses.
+- Both endpoints are method-restricted and avoid exposing internal storage or authentication error details.
+- The browser now obtains the active Supabase session token for private reads and writes. It never sends a client-supplied owner ID.
 
-## Changes made on the feature branch
+## Required Netlify function environment
 
-- Added a 16 KiB request-body ceiling, including a post-read byte-length check.
-- Added strict JSON parsing and a 1–100 character gesture-name limit.
-- Preserved the exact 21 finite-number landmark validation.
-- Added a 1,000-entry ceiling while still allowing an existing name to be replaced.
-- Removed internal storage error details from API responses and logs.
-- Kept the existing route and payload shape so the current training client remains compatible.
+Before deploying this feature branch, configure these environment variables for Netlify Functions:
 
-## Remaining release blocker
+- `SUPABASE_URL`: the existing Supabase project URL.
+- `SUPABASE_PUBLISHABLE_KEY`: the existing Supabase publishable key.
 
-The endpoint is **still not authenticated** after these input-hardening changes. Do not treat the validation limits as access control. Before deploying a build that exposes this endpoint, replace shared writes with an authenticated server-side flow that verifies the user's identity and enforces per-user or reviewed-admin permissions. The current browser code's signed-in state alone is not sufficient.
+These values are already used by the browser's Supabase client; the server function needs them to validate access tokens. They must be configured in the Netlify environment before this code is deployed. Do not place a service-role key in browser code or use it for this flow.
 
-Keep the legacy read path and stored Blob data intact until a verified replacement library and migration are ready. Do not disable or delete the endpoint as part of this audit because that would break the current legacy training path. No production Netlify function was changed by this feature-branch commit.
+## Data compatibility and migration
+
+- Existing shared samples under the `gestures` Blob key remain untouched and readable.
+- New training samples are private to the authenticated account and are not added to the shared seed library.
+- The current browser recognizer receives both the shared legacy samples and the signed-in user's private samples.
+- Existing shared samples should be reviewed before any future public sign-library import; normalized coordinates are user-contributed data, not automatically verified sign-language content.
+
+## Remaining release checks
+
+- Test valid and invalid bearer tokens against a configured Supabase project.
+- Verify two test accounts cannot read or overwrite each other's private sample keys.
+- Verify sign-out removes access to private samples while public legacy samples remain readable.
+- Configure the two Netlify environment variables before deployment.
+- Keep the existing Netlify Blobs store and shared seed data until migration and rollback are verified.
+
+No production function, Netlify setting, live deployment, or production branch was changed during this feature-branch work. Deployment and production cutover still require explicit approval.
