@@ -4,6 +4,23 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function owns(uid) { return signedIn() && request.auth.uid == uid; }
     function verifiedOwner(uid) { return owns(uid) && request.auth.token.email_verified == true; }
+    function validSignLanguage(value) { return value in ['ISL', 'ASL', 'BSL']; }
+    function validPoint(point) {
+      return point is map
+        && point.keys().hasOnly(['x', 'y'])
+        && point.keys().hasAll(['x', 'y'])
+        && point.x is number && point.y is number
+        && point.x >= 0 && point.x <= 1
+        && point.y >= 0 && point.y <= 1;
+    }
+    function validLandmarks(value) {
+      return value is list && value.size() == 21 && value.all(point, validPoint(point));
+    }
+    function validFrames(value) {
+      return value is list
+        && (value.size() == 0 || (value.size() >= 2 && value.size() <= 60))
+        && value.all(frame, validLandmarks(frame));
+    }
 
     match /users/{uid} {
       function validPreferences(value) {
@@ -25,7 +42,7 @@ service cloud.firestore {
         && request.resource.data.display_name is string
         && request.resource.data.display_name.size() > 0
         && request.resource.data.display_name.size() <= 100
-        && request.resource.data.sign_language in ['ISL', 'ASL', 'BSL']
+        && validSignLanguage(request.resource.data.sign_language)
         && request.resource.data.created_at is timestamp;
 
       allow read, delete: if verifiedOwner(uid);
@@ -39,29 +56,109 @@ service cloud.firestore {
             && request.resource.data.display_name.size() > 0
             && request.resource.data.display_name.size() <= 100))
         && (!('sign_language' in request.resource.data) ||
-          request.resource.data.sign_language in ['ISL', 'ASL', 'BSL'])
+          validSignLanguage(request.resource.data.sign_language))
         && (!('preferences' in request.resource.data) || validPreferences(request.resource.data.preferences));
 
       match /conversations/{cid} {
+        function validConversation(data) {
+          return data.keys().hasOnly([
+              'owner_id', 'title', 'sign_language', 'direction',
+              'started_at', 'updated_at', 'ended_at', 'metadata'
+            ])
+            && data.keys().hasAll([
+              'owner_id', 'title', 'sign_language', 'direction',
+              'started_at', 'updated_at', 'ended_at', 'metadata'
+            ])
+            && data.owner_id == uid
+            && data.title is string && data.title.size() > 0 && data.title.size() <= 160
+            && validSignLanguage(data.sign_language)
+            && data.direction in ['mixed', 'speech_to_text', 'sign_to_text']
+            && data.started_at is timestamp
+            && data.updated_at is timestamp
+            && (data.ended_at == null || data.ended_at is timestamp)
+            && data.metadata is map
+            && data.metadata.keys().hasOnly(['source'])
+            && (!('source' in data.metadata) ||
+              (data.metadata.source is string && data.metadata.source.size() <= 50));
+        }
+
         allow read, delete: if verifiedOwner(uid) && resource.data.owner_id == uid;
-        allow create: if verifiedOwner(uid) && request.resource.data.owner_id == uid;
-        allow update: if verifiedOwner(uid) && resource.data.owner_id == uid && request.resource.data.owner_id == uid;
+        allow create: if verifiedOwner(uid) && validConversation(request.resource.data);
+        allow update: if verifiedOwner(uid)
+          && resource.data.owner_id == uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['title', 'updated_at', 'ended_at', 'metadata'])
+          && validConversation(request.resource.data);
 
         match /messages/{mid} {
           function parentOwned() {
             return verifiedOwner(uid)
               && get(/databases/$(database)/documents/users/$(uid)/conversations/$(cid)).data.owner_id == uid;
           }
+          function validMessage(data) {
+            return data.keys().hasOnly([
+                'owner_id', 'content', 'sender', 'language', 'sequence', 'created_at'
+              ])
+              && data.keys().hasAll([
+                'owner_id', 'content', 'sender', 'language', 'sequence', 'created_at'
+              ])
+              && data.owner_id == uid
+              && data.content is string && data.content.size() > 0 && data.content.size() <= 12000
+              && data.sender in ['signer', 'speaker', 'system']
+              && data.language is string && data.language.size() >= 2 && data.language.size() <= 12
+              && data.sequence is number && data.sequence >= 0 && data.sequence <= 1000000
+              && data.created_at is timestamp;
+          }
           allow read, delete: if parentOwned() && resource.data.owner_id == uid;
-          allow create: if parentOwned() && request.resource.data.owner_id == uid;
-          allow update: if parentOwned() && resource.data.owner_id == uid && request.resource.data.owner_id == uid;
+          allow create: if parentOwned() && validMessage(request.resource.data);
+          allow update: if false;
         }
       }
 
       match /personal_signs/{sid} {
+        function validPersonalSign(data) {
+          return data.keys().hasOnly([
+              'owner_id', 'name', 'language_code', 'description', 'landmarks',
+              'landmark_frames', 'duration_ms', 'frame_rate', 'training_version',
+              'is_active', 'created_at', 'updated_at'
+            ])
+            && data.keys().hasAll([
+              'owner_id', 'name', 'language_code', 'description', 'landmarks',
+              'landmark_frames', 'duration_ms', 'frame_rate', 'training_version',
+              'is_active', 'created_at', 'updated_at'
+            ])
+            && data.owner_id == uid
+            && data.name is string && data.name.size() > 0 && data.name.size() <= 100
+            && validSignLanguage(data.language_code)
+            && data.description is string && data.description.size() <= 500
+            && validLandmarks(data.landmarks)
+            && validFrames(data.landmark_frames)
+            && data.duration_ms is number && data.duration_ms >= 0 && data.duration_ms <= 120000
+            && data.frame_rate is number && data.frame_rate >= 0 && data.frame_rate <= 120
+            && data.training_version is number && data.training_version >= 1 && data.training_version <= 100
+            && data.is_active is bool
+            && data.created_at is timestamp
+            && data.updated_at is timestamp;
+        }
+
         allow read, delete: if verifiedOwner(uid) && resource.data.owner_id == uid;
-        allow create: if verifiedOwner(uid) && request.resource.data.owner_id == uid;
-        allow update: if verifiedOwner(uid) && resource.data.owner_id == uid && request.resource.data.owner_id == uid;
+        allow create: if verifiedOwner(uid) && validPersonalSign(request.resource.data);
+        allow update: if verifiedOwner(uid)
+          && resource.data.owner_id == uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['name', 'language_code', 'description', 'landmarks', 'is_active', 'updated_at'])
+          && request.resource.data.owner_id == uid
+          && (!('name' in request.resource.data) ||
+            (request.resource.data.name is string
+              && request.resource.data.name.size() > 0
+              && request.resource.data.name.size() <= 100))
+          && (!('language_code' in request.resource.data) ||
+            validSignLanguage(request.resource.data.language_code))
+          && (!('description' in request.resource.data) ||
+            (request.resource.data.description is string && request.resource.data.description.size() <= 500))
+          && (!('landmarks' in request.resource.data) || validLandmarks(request.resource.data.landmarks))
+          && (!('is_active' in request.resource.data) || request.resource.data.is_active is bool)
+          && request.resource.data.updated_at is timestamp;
       }
     }
 
