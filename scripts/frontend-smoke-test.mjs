@@ -232,7 +232,7 @@ assert.ok(readFileSync("pocketbase-client.js", "utf8").includes("landmark_frames
 
 const firebaseAdapter = readFileSync("firebase-client.js", "utf8");
 assert.ok(firebaseAdapter.includes("function validLandmarkPoint(point)") &&
-  firebaseAdapter.includes("point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1") &&
+  firebaseAdapter.includes("point.x >= -1 && point.x <= 1 && point.y >= -1 && point.y <= 1") &&
   firebaseAdapter.includes("function validLandmarkFrame(frame)") &&
   firebaseAdapter.includes("landmarkFrames.some(frame=>!validLandmarkFrame(frame))"),
   "Firebase personal-sign writes must reject malformed, out-of-range, or incorrectly sized landmark samples before reaching Firestore.");
