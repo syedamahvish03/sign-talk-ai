@@ -99,6 +99,7 @@ if (saveSessionButton) {
                 }
                 await window.SignTalkBackend.finishConversation(conversation.id);
             }
+            if (window.SignTalkBackend.getCurrentUser()?.id !== user.id) return;
             saveSessionButton.dataset.savedCount = String(entries.length);
             if (historySaveStatus) historySaveStatus.textContent = "Conversation saved to your account.";
             window.dispatchEvent(new Event("sign-talk-conversations-updated"));
@@ -107,8 +108,10 @@ if (saveSessionButton) {
                 try { await window.SignTalkBackend.deleteConversation(conversationId); }
                 catch (cleanupError) { console.error("Could not clean up incomplete conversation."); }
             }
-            saveSessionButton.disabled = false;
-            if (historySaveStatus) historySaveStatus.textContent = error.message || "Could not save conversation.";
+            if (window.SignTalkBackend.getCurrentUser()?.id === user.id) {
+                saveSessionButton.disabled = false;
+                if (historySaveStatus) historySaveStatus.textContent = error.message || "Could not save conversation.";
+            }
         }
     });
 }
