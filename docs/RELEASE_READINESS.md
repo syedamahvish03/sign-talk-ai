@@ -6,7 +6,7 @@ The selected backend is **Firebase Authentication + Cloud Firestore on the free 
 
 - Firebase adapter, provider bridge, Firestore rules/indexes, and setup guide are prepared on the feature branch.
 - The frontend still defaults to Supabase; Firebase remains deliberately disabled until the Firebase project is created and its web app configuration is supplied.
-- GitHub Actions currently runs frontend/static Firebase integration smoke checks only. It does not start the Firebase Emulator or execute Firestore security-rule tests. Two-account isolation, message ownership, personal-sign privacy, published-only sign-library access, email delivery, and browser end-to-end behavior remain unverified until Emulator tests and/or a configured Firebase project are used.
+- GitHub Actions runs the frontend smoke suite and starts the Firestore Emulator through `pocketbase-backend-checks.yml` on feature-branch pushes and pull requests targeting `production-deploy`. `scripts/firebase-rules-test.cjs` verifies owner/stranger/anonymous access, private conversation/message/personal-sign reads, owner-ID tampering denial, orphan-message denial, and published-only read-only sign-library access. The latest expanded test changes still need a confirmed successful workflow run. Real Firebase email delivery, browser end-to-end behavior, and live-project configuration remain unverified.
 - No Firebase project has been connected, no user data has been migrated, and no production cutover or deployment has occurred.
 - Keep Firebase on Spark. Do not add a billing account or upgrade to Blaze.
 - Before deployment, complete Firebase project setup, publish the rules/indexes, test signup/email verification/password recovery, validate the camera/speech flows, and verify legacy gesture migration. Ask the owner before any deployment or live-site change.
@@ -17,7 +17,7 @@ The checklist below documents the earlier PocketBase path only. Its paid Render 
 
 This checklist is intentionally separate from the implementation work. The PocketBase migration is prepared on `feature/pocketbase-migration-audit`; production remains on `production-deploy`.
 
-## Verified in the feature branch
+## Historical PocketBase implementation checks (not the selected Firebase backend)
 
 - PocketBase Docker image builds from the pinned v0.40.6 binary and verifies its SHA-256 before extraction.
 - All six collections and their access rules are created by the migration.
@@ -26,7 +26,7 @@ This checklist is intentionally separate from the implementation work. The Pocke
 - Frontend smoke checks validate script order, unique element IDs, local script assets, labelled form controls, explicit button types, keyboard-accessible modal behavior, privacy-safe logging, account settings, speech controls, saved conversations, personal signs, and sign-library UI.
 - Camera frames, microphone recordings, and raw audio are not stored. When a user explicitly trains a personal sign, normalized hand-landmark coordinates and short movement samples are saved to that user's private collection; the UI discloses this and distinguishes the shared legacy mode.
 
-## Required before deployment
+## Historical PocketBase deployment checklist (not applicable to the selected Firebase Spark route)
 
 1. **Deployment approval and cost:** the Render Blueprint uses a paid Starter web service and a 1 GB persistent disk. Do not create the service or incur charges until the user explicitly approves deployment.
 2. **PocketBase setup:** create the separate PocketBase service from this Blueprint. Do not repurpose the existing Node.js `sign-talk-ai` Render service.
@@ -42,7 +42,7 @@ This checklist is intentionally separate from the implementation work. The Pocke
 ## Current release state
 
 - Feature branch implementation: active.
-- CI: frontend/static integration smoke checks are configured to run on each feature-branch update; the latest successful run has not been verified.
+- CI: frontend smoke checks plus Firestore Emulator rules tests are configured for feature-branch pushes and pull requests targeting `production-deploy`; the latest successful run has not been verified.
 - Render Blueprint: created with auto-sync disabled; no PocketBase service/resources have been deployed.
 - Existing Render Node.js service: unchanged.
 - Netlify production site and production branch: unchanged.
