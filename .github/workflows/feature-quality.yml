@@ -32,3 +32,8 @@ jobs:
         run: npm ci
       - name: Run frontend smoke checks
         run: npm test
+      - name: Report dependency security advisories
+        shell: bash
+        run: |
+          npm audit --json > npm-audit.json || true
+          node -e 'const r=require("./npm-audit.json"); console.log("Dependency audit summary:", JSON.stringify(r.metadata?.vulnerabilities || r.error || {})); for (const [name,v] of Object.entries(r.vulnerabilities || {})) console.log(name + " | " + v.severity + " | " + v.range + " | fix=" + JSON.stringify(v.fixAvailable) + " | " + v.via.map(x => typeof x === "string" ? x : x.title).join("; "));'
