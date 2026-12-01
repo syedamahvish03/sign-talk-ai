@@ -173,6 +173,7 @@ assert.ok(readFileSync("pocketbase-client.js", "utf8").includes("landmark_frames
 const firebaseAdapter = readFileSync("firebase-client.js", "utf8");
 const backendBridge = readFileSync("backend-bridge.js", "utf8");
 const firestoreRules = readFileSync("firestore.rules", "utf8");
+const firebaseRulesTest = readFileSync("scripts/firebase-rules-test.cjs", "utf8");
 const firebaseConfig = readFileSync("sign-talk-config.js", "utf8");
 const firestoreIndexes = JSON.parse(readFileSync("firestore.indexes.json", "utf8"));
 assert.ok(html.includes('src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"') &&
@@ -196,6 +197,11 @@ assert.ok(firebaseAdapter.includes("listConversations") && firebaseAdapter.inclu
 assert.ok(firebaseAdapter.includes("!credential.user.emailVerified") &&
   firebaseAdapter.includes("Please verify your email address before signing in."),
   "Unverified Firebase accounts must not be allowed into the application.");
+assert.ok(firebaseRulesTest.includes("assertFails(deleteDoc(doc(stranger") &&
+  firebaseRulesTest.includes("missing-parent/messages/orphan") &&
+  firebaseRulesTest.includes("owner-forbidden") &&
+  firebaseRulesTest.includes("anonymous-forbidden"),
+  "Firestore Emulator tests must cover cross-account deletes, orphan-message denial, and public-library write denial.");
 assert.ok(firestoreRules.includes("request.auth.uid == uid") &&
   firestoreRules.includes("request.resource.data.owner_id == uid") &&
   firestoreRules.includes("resource.data.owner_id == uid") &&
