@@ -259,16 +259,14 @@ hands.onResults((results) => {
         lastDetected = detected;
         stableFrames = 0;
       }
+    } else {
+      stableFrames = 0;
+      lastDetected = null;
     }
   } else {
     canvasElement.classList.remove("active");
     gestureDisplay.innerText = "Show Hand";
     currentLandmarks = null;
-    stableFrames = 0;
-    lastDetected = null;
-  }
-
-  if (detected === "Show Hand" || isTraining) {
     stableFrames = 0;
     lastDetected = null;
   }
