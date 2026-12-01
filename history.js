@@ -38,13 +38,13 @@ window.addEventListener("sign-talk-auth-change", (event) => {
 if (saveSessionButton) {
     saveSessionButton.addEventListener("click", async () => {
         if (!window.sentenceLog.length) return;
-        if (window.SIGNTALK_CONFIG?.authProvider !== "pocketbase" || !window.SignTalkPocketBase || !window.SIGNTALK_CONFIG?.pocketbaseUrl) {
+        if (!["pocketbase", "firebase"].includes(window.SIGNTALK_CONFIG?.authProvider) || !window.SignTalkBackend || !window.SIGNTALK_CONFIG?.pocketbaseUrl) {
             if (historySaveStatus) historySaveStatus.textContent =
-                "Cloud conversation saving will be available after the PocketBase backend is enabled.";
+                "Cloud conversation saving will be available after the cloud backend is enabled.";
             return;
         }
 
-        const user = window.SignTalkPocketBase.getCurrentUser();
+        const user = window.SignTalkBackend.getCurrentUser();
         if (!user) {
             if (historySaveStatus) historySaveStatus.textContent = "Please sign in before saving a conversation.";
             return;
@@ -58,7 +58,7 @@ if (saveSessionButton) {
             const senders = new Set(entries.map((entry) => entry.sender));
             const direction = senders.size > 1 ? "mixed"
                 : senders.has("speaker") ? "speech_to_text" : "sign_to_text";
-            const conversation = await window.SignTalkPocketBase.createConversation({
+            const conversation = await window.SignTalkBackend.createConversation({
                 title: `Conversation · ${new Date().toLocaleString()}`,
                 signLanguage: user.sign_language || "ISL",
                 direction,
@@ -67,7 +67,7 @@ if (saveSessionButton) {
 
             for (let index = 0; index < entries.length; index++) {
                 const entry = entries[index];
-                await window.SignTalkPocketBase.saveMessage({
+                await window.SignTalkBackend.saveMessage({
                     conversationId: conversation.id,
                     content: entry.text,
                     sender: entry.sender,
@@ -76,13 +76,13 @@ if (saveSessionButton) {
                 });
             }
 
-            await window.SignTalkPocketBase.finishConversation(conversation.id);
+            await window.SignTalkBackend.finishConversation(conversation.id);
             saveSessionButton.dataset.savedCount = String(entries.length);
             if (historySaveStatus) historySaveStatus.textContent = "Conversation saved to your account.";
             window.dispatchEvent(new Event("sign-talk-conversations-updated"));
         } catch (error) {
             if (conversationId) {
-                try { await window.SignTalkPocketBase.deleteConversation(conversationId); }
+                try { await window.SignTalkBackend.deleteConversation(conversationId); }
                 catch (cleanupError) { console.error("Could not clean up incomplete conversation:", cleanupError); }
             }
             saveSessionButton.disabled = false;
