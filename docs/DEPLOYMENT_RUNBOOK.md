@@ -45,7 +45,7 @@ Use a local development server or a private Netlify Deploy Preview only after ex
 - Microphone permission, speech recognition, transcript editing/clearing, and explicit transcript saving.
 - Desktop and mobile browser behavior over HTTPS.
 
-The GitHub Actions workflow runs frontend and static Firebase integration smoke checks. It does not execute Firestore Emulator tests or replace live Firebase email and browser end-to-end testing.
+GitHub Actions runs frontend smoke checks and starts the Firestore Emulator to execute `scripts/firebase-rules-test.cjs` through `.github/workflows/pocketbase-backend-checks.yml`. The emulator suite checks account ownership, cross-account reads/deletes, owner-ID tampering, orphan-message denial, and published-only read-only sign-library access. Confirm the latest workflow run is successful; emulator tests do not replace live Firebase email delivery or browser end-to-end testing.
 
 ## 4. Preserve and migrate existing data
 
