@@ -15,7 +15,7 @@
 
   function providerReady() {
     return ["pocketbase", "firebase"].includes(window.SIGNTALK_CONFIG?.authProvider) &&
-      Boolean(window.SignTalkBackend) && Boolean(window.SIGNTALK_CONFIG?.pocketbaseUrl);
+      Boolean(window.SignTalkBackend);
   }
 
   function setStatus(message, isError = false) {
