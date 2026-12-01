@@ -50,7 +50,7 @@ const gestures = readFileSync("script.js", "utf8");
 const history = readFileSync("history.js", "utf8");
 const speech = readFileSync("speech-input.js", "utf8");
 for (const [label, source] of [["history", history], ["gesture recognition", gestures], ["speech formatter", formatter]]) {
-  assert.ok(!/console\\.(?:log|info|debug)\\([^\\n]*(?:sentenceWords|finalSentence|gestureDisplay|detected|entry|text)\\b/.test(source),
+  assert.ok(!/console\.(?:log|info|debug)\([^\n]*(?:sentenceWords|finalSentence|gestureDisplay|detected|entry|text)\b/.test(source),
     label + " must not log recognized words, gesture labels, or conversation entries.");
 }
 const saved = readFileSync("saved-conversations.js", "utf8");
@@ -125,7 +125,7 @@ assert.ok(gestures.includes("saveToHistoryFile") && !gestures.includes("innerHTM
   "Recognized sign text must be saved safely without HTML injection.");
 assert.ok(history.includes("sign-talk-auth-change") && history.includes("window.sentenceLog = []"),
   "In-memory conversation history must be cleared on sign out.");
-assert.ok(!/console\\.(?:log|info|debug)\\([^\\n]*entry/.test(history),
+assert.ok(!/console\.(?:log|info|debug)\([^\n]*entry/.test(history),
   "Conversation text and transcript entries must never be written to browser diagnostic logs.");
 assert.ok(speech.includes("sign-talk-auth-change") && speech.includes("recognition.stop()") && speech.includes("Sign in before using the microphone"),
   "Microphone recognition must stop and clear when the account signs out.");
