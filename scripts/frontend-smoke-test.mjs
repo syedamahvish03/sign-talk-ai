@@ -181,8 +181,8 @@ assert.ok(personal.includes(".replace(/_v\\d+$/i"),
   "Personal sign sample versions must be grouped by their base gesture name.");
 assert.ok(history.includes("deleteConversation(conversationId)") && speech.includes("deleteConversation(conversationId)"),
   "Failed multi-record conversation saves must clean up the incomplete parent record.");
-assert.ok(speech.includes("if (accountSignedOut || !window.currentUser) return;"),
-  "Late microphone results must be ignored after sign-out.");
+assert.ok(speech.includes("accountSignedOut || !window.currentUser") && speech.includes("version !== recognitionVersion"),
+  "Late microphone results must be ignored after sign-out and account changes.");
 assert.ok(personal.includes("listPersonalSigns") && personal.includes("deletePersonalSign") && personal.includes("updatePersonalSign"),
   "Personal sign manager is missing list, deactivate, or delete operations.");
 assert.ok(libraryBrowser.includes("loadVersion") && libraryBrowser.includes("language !=="),
