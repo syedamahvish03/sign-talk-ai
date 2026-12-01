@@ -140,7 +140,10 @@
         if(version!==authStateVersion)return;
       } catch(error) {
         if(version!==authStateVersion)return;
+        currentUser=null;
         console.error("Could not load account profile.");
+        callback(null);
+        return;
       }
       if(version!==authStateVersion || auth.currentUser?.uid!==user.uid)return;
       currentUser=toUser(user);callback(currentUser);
