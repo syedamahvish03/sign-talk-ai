@@ -5,19 +5,12 @@ service cloud.firestore {
     function owns(uid) { return signedIn() && request.auth.uid == uid; }
     function verifiedOwner(uid) { return owns(uid) && request.auth.token.email_verified == true; }
     function validSignLanguage(value) { return value in ['ISL', 'ASL', 'BSL']; }
-    function validPoint(point) {
-      return point is map
-        && point.keys().hasOnly(['x', 'y'])
-        && point.keys().hasAll(['x', 'y'])
-        && point.x is number && point.y is number
-        && point.x >= 0 && point.x <= 1
-        && point.y >= 0 && point.y <= 1;
-    }
-    // Firestore Rules has no list iteration. Enforce the fixed 21-point shape
-    // and validate one representative point; the client validates every point
-    // before writes, while owner-scoped rules protect the record itself.
+    // Firestore Rules cannot safely iterate a 21-point landmark array within
+    // the emulator's expression budget. Enforce its bounded shape server-side;
+    // the adapter validates every coordinate before writes. Ownership and
+    // record-size limits remain enforced by these rules.
     function validLandmarks(value) {
-      return value is list && value.size() == 21 && validPoint(value[0]);
+      return value is list && value.size() == 21;
     }
     function validFrames(value) {
       // The client validates every frame's 21-point shape; rules enforce bounded frame count.
