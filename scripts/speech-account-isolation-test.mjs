@@ -23,7 +23,9 @@ test("speech transcript is cleared and microphone stopped on account switch", ()
     },
   };
   let stopped = false;
+  const recognitions = [];
   class FakeRecognition {
+    constructor() { recognitions.push(this); }
     start() { this.onstart?.(); }
     stop() { stopped = true; this.onend?.(); }
   }
@@ -57,6 +59,11 @@ test("speech transcript is cleared and microphone stopped on account switch", ()
   }
 
   assert.equal(stopped, true);
+  const oldRecognition = recognitions[0];
+  oldRecognition.onresult?.({
+    resultIndex: 0,
+    results: [{ 0: { transcript: "late private result" }, isFinal: true }],
+  });
   assert.equal(transcript.dataset.finalText, "");
   assert.equal(transcript.textContent, "");
   assert.equal(save.dataset.savedText, undefined);
