@@ -47,65 +47,75 @@
     return;
   }
 
-  recognition = new Recognition();
+  let recognitionVersion = 0;
+  function createRecognition() {
+    const instance = new Recognition();
+    const version = ++recognitionVersion;
+    instance.continuous = true;
+    instance.interimResults = true;
+    instance.maxAlternatives = 1;
+
+    instance.onstart = () => {
+      if (version !== recognitionVersion) return;
+      setListening(true);
+      setStatus("Listening. Speak clearly; your transcript will appear below.");
+    };
+
+    instance.onresult = (event) => {
+      if (version !== recognitionVersion || accountSignedOut || !window.currentUser) return;
+      let interim = "";
+      const completed = [];
+      for (let index = event.resultIndex; index < event.results.length; index++) {
+        const result = event.results[index];
+        const text = result[0]?.transcript?.trim();
+        if (!text) continue;
+        if (result.isFinal) completed.push(text);
+        else interim += (interim ? " " : "") + text;
+      }
+
+      if (completed.length) {
+        const finalText = completed.join(" ").trim();
+        const previous = transcript.dataset.finalText || "";
+        const combined = [previous, finalText].filter(Boolean).join(" ").trim();
+        transcript.dataset.finalText = combined;
+        transcript.textContent = combined + (interim ? ` ${interim}` : "");
+        if (saveButton) saveButton.disabled = !combined || saveButton.dataset.savedText === combined;
+        if (typeof window.saveToHistoryFile === "function") window.saveToHistoryFile(finalText, "speaker", instance.lang);
+        window.dispatchEvent(new CustomEvent("sign-talk-speech-result", {
+          detail: { text: finalText, language: instance.lang },
+        }));
+      } else {
+        transcript.textContent = (transcript.dataset.finalText || "") + (interim ? ` ${interim}` : "");
+      }
+    };
+
+    instance.onerror = (event) => {
+      if (version !== recognitionVersion) return;
+      const messages = {
+        "not-allowed": "Microphone permission was denied. Allow microphone access and try again.",
+        "no-speech": "No speech was detected. Try speaking a little louder.",
+        "audio-capture": "No microphone was found on this device.",
+        "network": "The browser speech service is unavailable. Check your connection.",
+      };
+      setStatus(messages[event.error] || `Speech recognition error: ${event.error}`, true);
+      setListening(false);
+    };
+
+    instance.onend = () => {
+      if (version !== recognitionVersion) return;
+      setListening(false);
+      if (accountSignedOut) {
+        setStatus("Microphone is off. Sign in to start a new conversation.");
+      } else if (status.dataset.state !== "error") {
+        setStatus("Stopped listening. Your transcript remains on this screen.");
+      }
+    };
+    return instance;
+  }
+
+  recognition = createRecognition();
   startButton.disabled = !window.currentUser;
   if (clearButton) clearButton.disabled = !window.currentUser;
-  recognition.continuous = true;
-  recognition.interimResults = true;
-  recognition.maxAlternatives = 1;
-
-  recognition.onstart = () => {
-    setListening(true);
-    setStatus("Listening. Speak clearly; your transcript will appear below.");
-  };
-
-  recognition.onresult = (event) => {
-    if (accountSignedOut || !window.currentUser) return;
-    let interim = "";
-    const completed = [];
-    for (let index = event.resultIndex; index < event.results.length; index++) {
-      const result = event.results[index];
-      const text = result[0]?.transcript?.trim();
-      if (!text) continue;
-      if (result.isFinal) completed.push(text);
-      else interim += (interim ? " " : "") + text;
-    }
-
-    if (completed.length) {
-      const finalText = completed.join(" ").trim();
-      const previous = transcript.dataset.finalText || "";
-      const combined = [previous, finalText].filter(Boolean).join(" ").trim();
-      transcript.dataset.finalText = combined;
-      transcript.textContent = combined + (interim ? ` ${interim}` : "");
-      if (saveButton) saveButton.disabled = !combined || saveButton.dataset.savedText === combined;
-      if (typeof window.saveToHistoryFile === "function") window.saveToHistoryFile(finalText, "speaker", recognition.lang);
-      window.dispatchEvent(new CustomEvent("sign-talk-speech-result", {
-        detail: { text: finalText, language: recognition.lang },
-      }));
-    } else {
-      transcript.textContent = (transcript.dataset.finalText || "") + (interim ? ` ${interim}` : "");
-    }
-  };
-
-  recognition.onerror = (event) => {
-    const messages = {
-      "not-allowed": "Microphone permission was denied. Allow microphone access and try again.",
-      "no-speech": "No speech was detected. Try speaking a little louder.",
-      "audio-capture": "No microphone was found on this device.",
-      "network": "The browser speech service is unavailable. Check your connection.",
-    };
-    setStatus(messages[event.error] || `Speech recognition error: ${event.error}`, true);
-    setListening(false);
-  };
-
-  recognition.onend = () => {
-    setListening(false);
-    if (accountSignedOut) {
-      setStatus("Microphone is off. Sign in to start a new conversation.");
-    } else if (status.dataset.state !== "error") {
-      setStatus("Stopped listening. Your transcript remains on this screen.");
-    }
-  };
 
   startButton.addEventListener("click", () => {
     if (!window.currentUser) {
@@ -202,6 +212,8 @@
       if (accountChanged) {
         accountSignedOut = true;
         if (listening) recognition.stop();
+        setListening(false);
+        recognition = createRecognition();
         clearTranscript();
       } else {
         accountSignedOut = false;
@@ -220,6 +232,8 @@
     stopButton.disabled = true;
     if (clearButton) clearButton.disabled = true;
     if (listening) recognition.stop();
+    setListening(false);
+    recognition = createRecognition();
     clearTranscript();
     setStatus("Microphone is off. Sign in to start a new conversation.");
   });
