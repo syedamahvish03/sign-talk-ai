@@ -87,7 +87,13 @@ if (saveSessionButton) {
             } else {
                 const conversation = await window.SignTalkBackend.createConversation(saveInput);
                 conversationId = conversation.id;
+                if (window.SignTalkBackend.getCurrentUser()?.id !== user.id) {
+                    throw new Error("The account changed while saving. Sign in again to continue.");
+                }
                 for (let index = 0; index < entries.length; index++) {
+                    if (window.SignTalkBackend.getCurrentUser()?.id !== user.id) {
+                        throw new Error("The account changed while saving. Sign in again to continue.");
+                    }
                     const entry = entries[index];
                     await window.SignTalkBackend.saveMessage({
                         conversationId: conversation.id,
@@ -104,7 +110,7 @@ if (saveSessionButton) {
             if (historySaveStatus) historySaveStatus.textContent = "Conversation saved to your account.";
             window.dispatchEvent(new Event("sign-talk-conversations-updated"));
         } catch (error) {
-            if (conversationId) {
+            if (conversationId && window.SignTalkBackend.getCurrentUser()?.id === user.id) {
                 try { await window.SignTalkBackend.deleteConversation(conversationId); }
                 catch (cleanupError) { console.error("Could not clean up incomplete conversation."); }
             }
