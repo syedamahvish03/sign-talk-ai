@@ -181,3 +181,26 @@ test("Firebase does not expose an authenticated session when the verified profil
   assert.deepEqual(emittedUsers, [null]);
   assert.equal(harness.api.getCurrentUser(), null);
 });
+
+
+test("Firebase rejects conversations whose serialized batch payload exceeds the safe request budget", async () => {
+  const harness = createFirebaseHarness();
+  await harness.api.signUp({
+    name: "Test Person",
+    email: "person@example.com",
+    password: "safe-password-123",
+    signLanguage: "ISL",
+  });
+  await harness.api.signIn("person@example.com", "safe-password-123");
+  await assert.rejects(
+    harness.api.saveConversation({
+      messages: Array.from({ length: 499 }, () => ({
+        content: "😀".repeat(6000),
+        sender: "signer",
+        language: "ISL",
+      })),
+    }),
+    /too large for one safe database write/
+  );
+  assert.equal(harness.getBatchCommitCount(), 0);
+});
