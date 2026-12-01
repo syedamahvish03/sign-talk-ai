@@ -13,11 +13,15 @@ Do not add a billing account or upgrade Firebase to Blaze. No paid Render servic
 
 - Firebase client adapter, provider bridge, Firestore rules/indexes, and setup documentation are present on `feature/pocketbase-migration-audit`.
 - The configuration intentionally remains on the existing Supabase provider with `firebaseConfig: null`. This prevents an incomplete Firebase setup from being activated.
-- The feature-branch frontend suite now includes an executable Firebase auth-adapter recovery test. It verifies that account creation still sends the verification email when a Firestore profile write fails, and that a verified sign-in repairs the missing profile. The latest frontend and dependency workflows passed on commit `ff9c6db4215d072767437e86a467aa17e486cc05`.
-- Firebase signup uses Email/Password authentication plus a verification link. It does **not** implement numeric email OTP. A verification link is not equivalent to a numeric OTP. If numeric OTP remains a non-negotiable master-plan requirement, do not switch the active provider to Firebase until the authentication architecture is explicitly resolved; keep the existing Supabase OTP path intact in the meantime.
-- Firestore rules bound personal-sign landmark arrays to 21 points and movement frames to 2–60. The client adapter validates every point's finite normalized x/y coordinates; Firestore Rules do not independently inspect each coordinate.
-- Firestore Emulator authorization and backend compatibility workflows are running against the latest feature-branch commit. Treat them as unverified until their exact runs finish successfully.
-- Repository tests do **not** prove that a real Firebase project, email delivery, or browser end-to-end flows are configured.
+- The frontend quality workflow and dependency-security workflow passed on source revision `a0654630bcefc6956372fbb9f71d7c24cd966960` (GitHub Actions runs `46700700234` and `46700700724`). The feature suite includes smoke checks plus executable auth, Firebase adapter, transcript isolation, speech-recognition isolation, and account-settings race tests.
+- The backend compatibility workflow passed on the same revision (run `46700700323`): PocketBase migration JavaScript syntax, pinned container build, migrated collection verification, and Firestore Emulator authorization tests all passed.
+- The dedicated Firestore Emulator authorization workflow also passed (run `46700700571`). Its batch test verified creation of one conversation and 25 child messages atomically, including ownership checks for messages whose parent is created in the same batch.
+- Conversation persistence uses a single Firestore batch for the parent and up to 499 messages, with an 8 MiB serialized-payload guard. This avoids partial multi-message conversation saves on Firebase.
+- Account-switch protections now cover account settings writes, saved-conversation actions, personal-sign actions, transcript display, microphone recognition callbacks, and personal-sign training. Old recognition callbacks are invalidated; training cancels if the original account changes.
+- Personal-sign capture stores wrist-relative landmark coordinates. Firebase and PocketBase client validation accept finite x/y values in the normalized range -1 to 1; Firestore Rules enforce the landmark/frame array shapes but do not independently inspect each coordinate.
+- Gesture recognition stability resets when hand tracking is lost, preventing a stale detection from being accepted immediately when a hand reappears.
+- Firebase signup currently uses Email/Password authentication plus a verification link. It does **not** implement numeric email OTP. A verification link is not equivalent to a numeric OTP. If numeric OTP remains a non-negotiable master-plan requirement, do not switch the active provider to Firebase until the authentication architecture is explicitly resolved; keep the existing Supabase OTP path intact in the meantime.
+- Repository tests and emulator checks do **not** prove that a real Firebase project, email delivery, browser end-to-end flows, camera, or microphone are configured and working.
 - No Firebase project has been connected, no legacy user data has been migrated, and no production cutover or deployment has occurred.
 - The live Netlify site and `production-deploy` branch remain outside this feature-branch work.
 
@@ -33,7 +37,7 @@ Do not add a billing account or upgrade Firebase to Blaze. No paid Render servic
 
 ## Legacy gesture endpoint security
 
-- The legacy Netlify gesture writer now verifies Supabase access tokens server-side and stores new samples under the verified user's private Blob key. It is a compatibility path for the Supabase provider, not the selected Firebase data path.
+- The legacy Netlify gesture writer verifies Supabase access tokens server-side and stores new samples under the verified user's private Blob key. It is a compatibility path for the Supabase provider, not the selected Firebase data path.
 - The Firebase provider stores personal signs in owner-scoped Firestore collections; it does not call the legacy write endpoint.
 - If the Supabase compatibility path is retained in a deployment, configure Netlify Function variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Do not use a service-role key.
 - The legacy shared read endpoint remains available for existing seed samples. Review the audit and test account isolation before retaining the compatibility path: `docs/LEGACY_GESTURE_ENDPOINT_AUDIT.md`.
@@ -47,7 +51,7 @@ Do not add a billing account or upgrade Firebase to Blaze. No paid Render servic
 
 ## Final verification before release
 
-- Test authentication and account isolation with at least two test accounts.
+- Test authentication and account isolation with at least two real test accounts.
 - Test camera permission, MediaPipe recognition, gesture training, microphone permission, speech recognition, speech output, and the complete conversation flow on desktop and mobile over HTTPS.
 - Verify that saved conversations and personal signs can be listed, edited, and deleted by their owner only.
 - Confirm no camera or microphone recordings are uploaded or retained.
