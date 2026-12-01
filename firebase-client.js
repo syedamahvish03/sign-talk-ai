@@ -120,8 +120,15 @@
       await user.reload();
       // Refresh the ID token so Firestore sees the updated email_verified claim.
       await user.getIdToken(true);
+      if (user.emailVerified) {
+        await ensureProfile(user);
+        currentUser = toUser(user);
+      } else {
+        currentUser = null;
+      }
+    } else {
+      currentUser = null;
     }
-    currentUser = toUser(auth.currentUser);
   }
   async function resendVerification(email) {
     const user=requireUser();
@@ -151,8 +158,8 @@
   }
   function getCurrentUser(){
     const user=getServices().auth.currentUser;
-    if(!user?.emailVerified)return null;
-    return currentUser?.uid===user.uid?currentUser:toUser(user);
+    if(!user?.emailVerified || currentUser?.uid!==user.uid)return null;
+    return currentUser;
   }
   async function requestEmailOTP(){throw new Error("Email OTP is not enabled. Use email and password.");}
   async function signInWithEmailOTP(){throw new Error("Email OTP is not enabled. Use email and password.");}
