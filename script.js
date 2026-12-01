@@ -21,7 +21,7 @@ function updateTrainingPrivacyNotice() {
   if (notice) {
     notice.textContent = usesPrivateCloudAccount
       ? "Training saves normalized hand-landmark coordinates and short movement samples to your private account. Camera video is processed in your browser and is not uploaded."
-      : "Legacy training saves normalized hand-landmark samples to a shared library that may be visible to other users. Camera video is processed in your browser and is not uploaded. Private sign storage is used after PocketBase is enabled.";
+      : "Legacy training saves normalized hand-landmark samples to a shared library that may be visible to other users. Camera video is processed in your browser and is not uploaded. Private sign storage is used when a cloud account backend is enabled.";
   }
   if (cameraNotice) {
     cameraNotice.textContent = usesPrivateCloudAccount
@@ -505,7 +505,7 @@ async function startCustomTraining() {
       }
       const rel = frames[0];
 
-      if (usePocketBase) {
+      if (useCloudAccount) {
         const user = window.SignTalkBackend.getCurrentUser();
         await window.SignTalkBackend.savePersonalSign({
           name: `${name}_v${i}`,
