@@ -229,8 +229,9 @@ assert.ok(firebaseActionHandler >= 0 && firebaseTokenGuard > firebaseActionHandl
   auth.includes("confirmEmailActionButton.addEventListener") &&
   auth.includes("confirmEmailVerification(pendingFirebaseVerificationCode)"),
   "Firebase email action links must be handled before the legacy token guard and verification must require an explicit user click.");
-assert.ok(firebaseAdapter.includes("function toUser(user, profile = user ?"),
-  "Firebase email verification must safely handle action links opened without an active session.");
+assert.ok(firebaseAdapter.includes("function toUser(user, profile = user ?") &&
+  firebaseAdapter.includes("await user.getIdToken(true)"),
+  "Firebase email verification must safely handle action links without a session and refresh verified-email claims before Firestore access.");
 assert.ok(firebaseAdapter.includes("authStateVersion") &&
   firebaseAdapter.includes("version!==authStateVersion") &&
   firebaseAdapter.includes("auth.currentUser?.uid!==user.uid") &&
