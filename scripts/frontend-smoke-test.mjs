@@ -219,6 +219,10 @@ assert.ok(visualizer.includes("renderVersion") && visualizer.includes("!window.S
   "Speech sign cues must ignore stale personal sign results after sign-out.");
 assert.ok(visualizer.includes("drawHand") && visualizer.includes("listPublishedSigns") && visualizer.includes("animateHand"),
   "Speech-to-sign visual cues are not connected to the sign library or temporal animation.");
+assert.ok(visualizer.includes("cachedOwnerId") && visualizer.includes("currentOwnerId() !== ownerId") &&
+  visualizer.includes("currentOwnerId() !== ownerId || !ownerId") &&
+  visualizer.includes("point.x >= -1 && point.x <= 1 && point.y >= -1 && point.y <= 1"),
+  "Speech-to-sign personal sign caching must be account-scoped and reject invalid wrist-relative landmarks.");
 assert.ok(gestures.includes("event.key === \"Escape\"") && gestures.includes("custom-name") && gestures.includes("aria-hidden"),
   "Sign training modal must manage focus and support Escape dismissal.");
 assert.ok(gestures.includes("cameraStartPromise") && gestures.includes("finally"),
