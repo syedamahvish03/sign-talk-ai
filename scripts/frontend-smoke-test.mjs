@@ -314,4 +314,9 @@ assert.ok(gestures.includes('fetch("/.netlify/functions/update-gesture"') &&
   gestures.includes('fetch("/.netlify/functions/get-gestures")'),
   "Legacy gesture training and read routes must remain compatible during the security audit.");
 
+const legacyGestureReader = readFileSync("netlify/functions/get-gestures.mjs", "utf8");
+assert.ok(legacyGestureReader.includes('req.method !== "GET"') &&
+  legacyGestureReader.includes("Method not allowed") &&
+  !legacyGestureReader.includes("details: error.message"),
+  "Legacy gesture library reads must be GET-only and must not expose internal storage errors.");
 console.log("Frontend and Firebase integration smoke checks passed.");
