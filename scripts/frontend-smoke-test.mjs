@@ -202,6 +202,11 @@ assert.ok(account.includes("updateProfile") && account.includes("displayName") &
   "Account preference controls are not connected to the data adapter.");
 assert.ok(account.indexOf("savePreferences") < account.indexOf("updateProfile"),
   "Account preferences must save before the profile auth refresh to avoid overwriting pending changes.");
+assert.ok(account.includes("const settingsSnapshot = {") &&
+  account.includes("const isOriginalAccountActive = () =>") &&
+  account.includes("if (!isOriginalAccountActive()) return;") &&
+  account.includes("saveButton.disabled = !providerReady() || !window.SignTalkBackend.getCurrentUser();"),
+  "An in-flight settings save must use the original account's captured values, stop before a second write after an account switch, and preserve the disabled state after sign-out.");
 assert.ok(account.includes("enabled: false, rate: 0.9") && account.includes('displayName.value = ""'),
   "Account-specific settings must be cleared when a user signs out.");
 assert.ok(visualizer.includes("renderVersion") && visualizer.includes("!window.SignTalkBackend.getCurrentUser()"),
