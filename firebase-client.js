@@ -121,9 +121,14 @@
   async function finishConversation(id){return updateConversation(id,{endedAt:new Date().toISOString()});}
   async function deleteConversation(id) {
     const user=requireUser(), ref=userRef(user.uid).collection("conversations").doc(id);
-    const snap=await ref.collection("messages").get(); let batch=getServices().db.batch(), n=0;
-    for(const doc of snap.docs){batch.delete(doc.ref);if(++n===400){await batch.commit();batch=getServices().db.batch();n=0;}}
-    if(n) await batch.commit(); await ref.delete();
+    while (true) {
+      const snap = await ref.collection("messages").limit(400).get();
+      if (!snap.size) break;
+      const batch = getServices().db.batch();
+      snap.docs.forEach((doc) => batch.delete(doc.ref));
+      await batch.commit();
+    }
+    await ref.delete();
   }
   async function savePersonalSign({name,languageCode="ISL",description="",landmarks,landmarkFrames,durationMs,frameRate,trainingVersion=1}) {
     const user=requireUser(), data={landmarks:landmarks||[],landmark_frames:landmarkFrames||[]};checkSize(data,"Training sample");
@@ -149,8 +154,11 @@
   }
   async function deletePersonalSign(id){const user=requireUser();await userRef(user.uid).collection("personal_signs").doc(id).delete();}
   async function listPublishedSigns(languageCode="ISL") {
-    const snap=await getServices().db.collection("sign_library").where("is_published","==",true).limit(300).get();
-    return snap.docs.map(docData).filter(v=>String(v.language_code||"").toUpperCase()===String(languageCode||"ISL").toUpperCase());
+    const snap=await getServices().db.collection("sign_library")
+      .where("is_published","==",true)
+      .where("language_code","==",String(languageCode||"ISL").toUpperCase())
+      .limit(300).get();
+    return snap.docs.map(docData);
   }
   async function updateProfile({displayName,signLanguage}={}) {
     const user=requireUser(),p={};
