@@ -85,7 +85,11 @@ function createFirebaseHarness() {
   const context = vm.createContext({ window, console: { warn() {}, error() {} }, TextEncoder });
   vm.runInContext(readFileSync("firebase-client.js", "utf8"), context);
   return { api: window.SignTalkFirebase, profiles, getVerificationEmails: () => verificationEmails, user,
-    batchWrites, getBatchCommitCount: () => batchCommitCount };
+    batchWrites, getBatchCommitCount: () => batchCommitCount,
+    failNextProfileSave() { failNextProfileWrite = true; },
+    removeProfile(uid) { profiles.delete(uid); },
+    async triggerAuthChange() { if (auth.listener) await auth.listener(user); },
+  };
 }
 
 test("Firebase signup sends verification despite profile-write failure and repairs profile after verified sign-in", async () => {
@@ -155,4 +159,24 @@ test("Firebase rejects oversized atomic conversations before writing", async () 
     /1–499 messages/
   );
   assert.equal(harness.getBatchCommitCount(), 0);
+});
+
+
+test("Firebase does not expose an authenticated session when the verified profile cannot be loaded", async () => {
+  const harness = createFirebaseHarness();
+  await harness.api.signUp({
+    name: "Test Person",
+    email: "person@example.com",
+    password: "safe-password-123",
+    signLanguage: "ISL",
+  });
+  await harness.api.signIn("person@example.com", "safe-password-123");
+  harness.removeProfile("user-123");
+  harness.failNextProfileSave();
+
+  const emittedUsers = [];
+  harness.api.onAuthChange((user) => emittedUsers.push(user));
+  await harness.triggerAuthChange();
+
+  assert.deepEqual(emittedUsers, [null]);
 });
