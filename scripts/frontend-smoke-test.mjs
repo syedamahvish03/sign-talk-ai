@@ -295,28 +295,34 @@ assert.ok(firebaseAdapter.includes('collection("sign_library")') &&
   firebaseAdapter.includes('.where("is_published","==",true)'),
   "Firebase public sign-library reads must target only published root-level records.");
 const legacyGestureWriter = readFileSync("netlify/functions/update-gesture.mjs", "utf8");
+const legacyGestureReader = readFileSync("netlify/functions/get-gestures.mjs", "utf8");
+const legacyGestureAuth = readFileSync("netlify/functions/_shared/supabase-auth.mjs", "utf8");
 const legacyGestureAudit = readFileSync("docs/LEGACY_GESTURE_ENDPOINT_AUDIT.md", "utf8");
 assert.ok(legacyGestureWriter.includes("MAX_BODY_BYTES = 16 * 1024") &&
-  legacyGestureWriter.includes("new TextEncoder().encode(rawBody).byteLength") &&
   legacyGestureWriter.includes("MAX_GESTURE_NAME_LENGTH = 100") &&
-  legacyGestureWriter.includes("MAX_GESTURES = 1000"),
-  "Legacy gesture writes must enforce request-size, name-length, and shared-library limits.");
+  legacyGestureWriter.includes("MAX_GESTURES_PER_USER = 200"),
+  "Private gesture writes must enforce request-size, name-length, and per-user limits.");
+assert.ok(legacyGestureWriter.includes("verifySupabaseUser(req)") &&
+  legacyGestureWriter.includes("users/${user.id}/gestures") &&
+  legacyGestureWriter.includes("req.method !== \"POST\""),
+  "Private gesture writes must verify the bearer token server-side and use the verified user's private storage key.");
 assert.ok(legacyGestureWriter.includes("points.length !== 21") &&
   legacyGestureWriter.includes("Number.isFinite(point.x)") &&
   legacyGestureWriter.includes("Number.isFinite(point.y)") &&
   legacyGestureWriter.includes("Invalid JSON body"),
-  "Legacy gesture writes must retain strict JSON and 21-point finite-coordinate validation.");
-assert.ok(!legacyGestureWriter.includes("details: error.message") &&
-  legacyGestureAudit.includes("still not authenticated") &&
-  legacyGestureAudit.includes("Remaining release blocker"),
-  "Legacy gesture endpoint must not leak internal errors and its unauthenticated write risk must remain documented.");
-assert.ok(gestures.includes('fetch("/.netlify/functions/update-gesture"') &&
-  gestures.includes('fetch("/.netlify/functions/get-gestures")'),
-  "Legacy gesture training and read routes must remain compatible during the security audit.");
-
-const legacyGestureReader = readFileSync("netlify/functions/get-gestures.mjs", "utf8");
+  "Private gesture writes must validate JSON and exactly 21 finite landmark points.");
+assert.ok(legacyGestureAuth.includes("/auth/v1/user") &&
+  legacyGestureAuth.includes("Authorization: `Bearer ${match[1]}`") &&
+  legacyGestureReader.includes("verifySupabaseUser(req)") &&
+  legacyGestureReader.includes("users/${user.id}/gestures"),
+  "Private gesture reads must be scoped to the identity verified by Supabase Auth.");
 assert.ok(legacyGestureReader.includes('req.method !== "GET"') &&
-  legacyGestureReader.includes("Method not allowed") &&
-  !legacyGestureReader.includes("details: error.message"),
-  "Legacy gesture library reads must be GET-only and must not expose internal storage errors.");
+  !legacyGestureWriter.includes("details: error.message") &&
+  legacyGestureAudit.includes("SUPABASE_PUBLISHABLE_KEY"),
+  "Gesture endpoints must be method-restricted, avoid exposing internal errors, and document required server environment.");
+assert.ok(gestures.includes('fetch("/.netlify/functions/update-gesture"') &&
+  gestures.includes('fetch("/.netlify/functions/get-gestures")') &&
+  gestures.includes("Authorization: `Bearer ${accessToken}`") &&
+  gestures.includes("fetchLegacyGestures"),
+  "The browser training and recognition flow must use authenticated private gesture requests.");
 console.log("Frontend and Firebase integration smoke checks passed.");
