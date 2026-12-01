@@ -53,6 +53,23 @@ const { doc, setDoc, getDoc, updateDoc, deleteDoc, collection, query, where, get
     await assertSucceeds(setDoc(doc(owner, "users/owner-uid"), {
       preferences: { speech_enabled: true, speech_rate: 0.9 },
     }, { merge: true }));
+    await assertSucceeds(updateDoc(doc(owner, "users/owner-uid"), {
+      display_name: "Updated Owner", sign_language: "ASL",
+      preferences: { preferred_language: "en-US", speech_enabled: false, speech_rate: 1.25 },
+    }));
+    await assertFails(updateDoc(doc(owner, "users/owner-uid"), { sign_language: "UNIVERSAL" }));
+    await assertFails(updateDoc(doc(owner, "users/owner-uid"), { display_name: "" }));
+    await assertFails(updateDoc(doc(owner, "users/owner-uid"), { created_at: new Date("2000-01-01T00:00:00Z") }));
+    await assertFails(updateDoc(doc(owner, "users/owner-uid"), { role: "admin" }));
+    await assertFails(updateDoc(doc(owner, "users/owner-uid"), {
+      preferences: { speech_rate: 9 },
+    }));
+    await assertFails(updateDoc(doc(owner, "users/owner-uid"), {
+      preferences: { speech_enabled: "yes" },
+    }));
+    await assertFails(updateDoc(doc(owner, "users/owner-uid"), {
+      preferences: { is_admin: true },
+    }));
 
     await assertSucceeds(getDoc(doc(owner, "users/owner-uid")));
     await assertSucceeds(getDoc(doc(owner, "users/owner-uid/conversations/conversation-1")));
