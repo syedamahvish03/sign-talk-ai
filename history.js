@@ -23,8 +23,7 @@ window.saveToHistoryFile = function(text, sender = "signer", language = "") {
 const saveSessionButton = document.getElementById("save-session-button");
 const historySaveStatus = document.getElementById("history-save-status");
 
-window.addEventListener("sign-talk-auth-change", (event) => {
-    if (event.detail?.user) return;
+function clearAccountHistory() {
     window.sentenceLog = [];
     const historyList = document.getElementById("conversation-history");
     if (historyList) historyList.replaceChildren();
@@ -33,6 +32,21 @@ window.addEventListener("sign-talk-auth-change", (event) => {
         saveSessionButton.dataset.savedCount = "0";
     }
     if (historySaveStatus) historySaveStatus.textContent = "";
+}
+
+function getHistoryUserId(user) {
+    return user?.id || user?.uid || null;
+}
+
+let historyOwnerId = getHistoryUserId(window.currentUser);
+
+window.addEventListener("sign-talk-auth-change", (event) => {
+    const nextOwnerId = getHistoryUserId(event.detail?.user);
+    if (!nextOwnerId || (historyOwnerId && historyOwnerId !== nextOwnerId) ||
+        (!historyOwnerId && window.sentenceLog.length)) {
+        clearAccountHistory();
+    }
+    historyOwnerId = nextOwnerId;
 });
 
 if (saveSessionButton) {
@@ -58,25 +72,33 @@ if (saveSessionButton) {
             const senders = new Set(entries.map((entry) => entry.sender));
             const direction = senders.size > 1 ? "mixed"
                 : senders.has("speaker") ? "speech_to_text" : "sign_to_text";
-            const conversation = await window.SignTalkBackend.createConversation({
+            const saveInput = {
                 title: `Conversation · ${new Date().toLocaleString()}`,
                 signLanguage: user.sign_language || "ISL",
                 direction,
-            });
-            conversationId = conversation.id;
-
-            for (let index = 0; index < entries.length; index++) {
-                const entry = entries[index];
-                await window.SignTalkBackend.saveMessage({
-                    conversationId: conversation.id,
+                messages: entries.map((entry) => ({
                     content: entry.text,
                     sender: entry.sender,
                     language: entry.language || user.sign_language || "ISL",
-                    sequence: index + 1,
-                });
+                })),
+            };
+            if (typeof window.SignTalkBackend.saveConversation === "function") {
+                await window.SignTalkBackend.saveConversation(saveInput);
+            } else {
+                const conversation = await window.SignTalkBackend.createConversation(saveInput);
+                conversationId = conversation.id;
+                for (let index = 0; index < entries.length; index++) {
+                    const entry = entries[index];
+                    await window.SignTalkBackend.saveMessage({
+                        conversationId: conversation.id,
+                        content: entry.text,
+                        sender: entry.sender,
+                        language: entry.language || user.sign_language || "ISL",
+                        sequence: index + 1,
+                    });
+                }
+                await window.SignTalkBackend.finishConversation(conversation.id);
             }
-
-            await window.SignTalkBackend.finishConversation(conversation.id);
             saveSessionButton.dataset.savedCount = String(entries.length);
             if (historySaveStatus) historySaveStatus.textContent = "Conversation saved to your account.";
             window.dispatchEvent(new Event("sign-talk-conversations-updated"));
