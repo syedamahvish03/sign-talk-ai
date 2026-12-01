@@ -16,6 +16,8 @@ This project is prepared for Firebase's no-cost Spark plan. Do not upgrade to Bl
 3. In Authentication settings, add the Netlify production domain and any preview domain you use under **Authorized domains**.
 4. Keep email verification enabled in the app. Unverified accounts cannot sign in to the application; the resend-verification action is available on the login screen.
 
+5. Configure the app as the custom email action handler for both **Email address verification** and **Password reset** templates. In each template's action URL settings, use the app's HTTPS origin (for example, `https://YOUR-NETLIFY-SITE.netlify.app/`). The app reads Firebase's `mode` and `oobCode` query parameters to complete these actions. Add the same origin under Authorized domains. Do not change the existing production template URL until the Firebase project and private test flow have been verified and the production cutover is explicitly approved.
+
 ## Create Firestore
 
 1. Open **Build → Firestore Database → Create database**.
