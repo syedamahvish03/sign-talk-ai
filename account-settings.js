@@ -14,8 +14,8 @@
   let loadVersion = 0;
 
   function providerReady() {
-    return window.SIGNTALK_CONFIG?.authProvider === "pocketbase" &&
-      Boolean(window.SignTalkPocketBase) && Boolean(window.SIGNTALK_CONFIG?.pocketbaseUrl);
+    return ["pocketbase", "firebase"].includes(window.SIGNTALK_CONFIG?.authProvider) &&
+      Boolean(window.SignTalkBackend) && Boolean(window.SIGNTALK_CONFIG?.pocketbaseUrl);
   }
 
   function setStatus(message, isError = false) {
@@ -26,17 +26,17 @@
   async function loadAccountSettings() {
     const version = ++loadVersion;
     if (!providerReady()) {
-      userLabel.textContent = "Account preference sync is staged for the PocketBase backend.";
+      userLabel.textContent = "Account preference sync is staged for the cloud backend.";
       signLanguage.disabled = true;
       if (displayName) displayName.disabled = true;
       saveButton.disabled = true;
       if (speechOutputEnabled) speechOutputEnabled.disabled = true;
       if (speechOutputRate) speechOutputRate.disabled = true;
-      setStatus("Settings will be available after the backend migration is enabled.");
+      setStatus("Settings will be available after the cloud backend is configured.");
       return;
     }
 
-    const user = window.SignTalkPocketBase.getCurrentUser();
+    const user = window.SignTalkBackend.getCurrentUser();
     if (!user) {
       userLabel.textContent = "Sign in to manage your preferences.";
       signLanguage.disabled = true;
@@ -72,8 +72,8 @@
     signLanguage.dispatchEvent(new Event("change"));
 
     try {
-      const preferences = await window.SignTalkPocketBase.getPreferences();
-      if (version !== loadVersion || window.SignTalkPocketBase.getCurrentUser()?.id !== user.id) return;
+      const preferences = await window.SignTalkBackend.getPreferences();
+      if (version !== loadVersion || window.SignTalkBackend.getCurrentUser()?.id !== user.id) return;
       if (preferences?.preferred_language && speechLanguage) {
         speechLanguage.value = preferences.preferred_language;
       }
@@ -87,7 +87,7 @@
       window.setSpeechOutputSettings?.(window.signTalkSpeechPreferences);
       setStatus("Your preferences are ready.");
     } catch (error) {
-      if (version === loadVersion && window.SignTalkPocketBase.getCurrentUser()?.id === user.id) {
+      if (version === loadVersion && window.SignTalkBackend.getCurrentUser()?.id === user.id) {
         setStatus(error.message || "Could not load preferences.", true);
       }
     }
@@ -95,11 +95,11 @@
 
   saveButton.addEventListener("click", async () => {
     if (!providerReady()) {
-      setStatus("PocketBase is not enabled yet.", true);
+      setStatus("Cloud backend is not enabled yet.", true);
       return;
     }
 
-    const user = window.SignTalkPocketBase.getCurrentUser();
+    const user = window.SignTalkBackend.getCurrentUser();
     if (!user) {
       setStatus("Please sign in first.", true);
       return;
@@ -109,18 +109,18 @@
     setStatus("Saving preferences…");
     try {
       if (speechLanguage) {
-        await window.SignTalkPocketBase.savePreferences({
+        await window.SignTalkBackend.savePreferences({
           preferredLanguage: speechLanguage.value,
           speechEnabled: Boolean(speechOutputEnabled?.checked),
           speechRate: Number(speechOutputRate?.value || 0.9),
         });
       } else if (speechOutputEnabled || speechOutputRate) {
-        await window.SignTalkPocketBase.savePreferences({
+        await window.SignTalkBackend.savePreferences({
           speechEnabled: Boolean(speechOutputEnabled?.checked),
           speechRate: Number(speechOutputRate?.value || 0.9),
         });
       }
-      await window.SignTalkPocketBase.updateProfile({
+      await window.SignTalkBackend.updateProfile({
         displayName: displayName?.value,
         signLanguage: signLanguage.value,
       });
