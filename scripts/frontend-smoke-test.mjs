@@ -161,6 +161,8 @@ assert.ok(speech.includes("sign-talk-auth-change") && speech.includes("recogniti
   "Microphone recognition must stop and clear when the account signs out.");
 assert.ok(speech.includes("speechOwnerId !== nextUserId") && speech.includes("clearTranscript();") && speech.includes("Account changed. Start the microphone again"),
   "Microphone transcripts must be cleared and recognition stopped when the signed-in account changes.");
+assert.ok(speech.includes("let recognitionVersion = 0") && speech.includes("version !== recognitionVersion") && speech.includes("recognition = createRecognition();"),
+  "Late microphone events from a previous account's recognition session must be ignored.");
 assert.ok(history.includes("saveConversation") || history.includes("save-session-button"),
   "Conversation history save action is missing.");
 assert.ok(gestures.includes("utterance.lang = speechOutputLanguage") && gestures.includes("speechLanguageControl"),
