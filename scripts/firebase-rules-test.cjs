@@ -42,7 +42,9 @@ const { doc, setDoc, getDoc, updateDoc, deleteDoc, collection, query, where, get
       display_name: "Owner", sign_language: "ISL", created_at: new Date(),
     }));
     await assertSucceeds(setDoc(doc(owner, "users/owner-uid/conversations/conversation-1"), {
-      owner_id: "owner-uid", title: "Private conversation", updated_at: new Date(),
+      owner_id: "owner-uid", title: "Private conversation", sign_language: "ISL",
+      direction: "mixed", started_at: new Date(), updated_at: new Date(),
+      ended_at: null, metadata: {},
     }));
     await assertSucceeds(setDoc(doc(owner, "users/owner-uid/conversations/conversation-1/messages/message-1"), {
       owner_id: "owner-uid", content: "Private message", sender: "signer",
