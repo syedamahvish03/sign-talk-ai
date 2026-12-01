@@ -182,6 +182,11 @@ assert.ok(firebaseAdapter.includes("function validLandmarkPoint(point)") &&
   firebaseAdapter.includes("function validLandmarkFrame(frame)") &&
   firebaseAdapter.includes("landmarkFrames.some(frame=>!validLandmarkFrame(frame))"),
   "Firebase personal-sign writes must reject malformed, out-of-range, or incorrectly sized landmark samples before reaching Firestore.");
+assert.ok(firebaseAdapter.includes("Number.isSafeInteger(cleanSequence)") &&
+  firebaseAdapter.includes("Message language must be a valid 2–12 character language code.") &&
+  firebaseAdapter.includes("Conversation title must contain 1–160 characters.") &&
+  firebaseAdapter.includes("Conversation metadata contains unsupported fields."),
+  "Firebase conversation and message writes must reject invalid sequence numbers, language codes, titles, and metadata before Firestore writes.");
 const backendBridge = readFileSync("backend-bridge.js", "utf8");
 const firestoreRules = readFileSync("firestore.rules", "utf8");
 const firebaseRulesTest = readFileSync("scripts/firebase-rules-test.cjs", "utf8");
