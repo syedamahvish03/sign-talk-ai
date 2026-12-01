@@ -180,10 +180,16 @@ assert.ok(saved.includes("refreshVersion") && saved.includes("detailVersion"),
   "Saved conversation lists and details must ignore stale responses after account changes.");
 assert.ok(saved.includes("getCurrentUser()?.id !== user.id"),
   "Saved conversation details must not display a previous account's response after an account switch.");
+assert.ok(saved.includes("if (window.SignTalkBackend.getCurrentUser()?.id !== user.id) return;") &&
+  saved.includes("if (window.SignTalkBackend.getCurrentUser()?.id === user.id) await refreshSavedConversations();"),
+  "Saved conversation rename and delete actions must remain bound to the account that rendered them.");
 assert.ok(saved.includes("listConversations") && saved.includes("listMessages") && saved.includes("deleteConversation") && saved.includes("updateConversation"),
   "Saved conversation browser is not connected to the data adapter.");
 assert.ok(personal.includes("refreshVersion") && personal.includes("getCurrentUser()?.id !== user.id"),
   "Personal signs must ignore stale responses after account switches.");
+assert.ok(personal.includes("if (window.SignTalkBackend.getCurrentUser()?.id !== user.id) return;") &&
+  personal.includes("if (window.SignTalkBackend.getCurrentUser()?.id === user.id) {"),
+  "Personal-sign activate and delete actions must remain bound to the account that rendered them.");
 assert.ok(personal.includes(".replace(/_v\\d+$/i"),
   "Personal sign sample versions must be grouped by their base gesture name.");
 assert.ok(history.includes("deleteConversation(conversationId)") && speech.includes("deleteConversation(conversationId)"),
