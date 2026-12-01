@@ -39,6 +39,13 @@
       throw new Error("Choose ISL, ASL, or BSL.");
     return language;
   }
+  function validLandmarkPoint(point) {
+    return Boolean(point && Number.isFinite(point.x) && Number.isFinite(point.y)
+      && point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1);
+  }
+  function validLandmarkFrame(frame) {
+    return Array.isArray(frame) && frame.length === 21 && frame.every(validLandmarkPoint);
+  }
   async function signUp({name,email,password,signLanguage="ISL"}) {
     const {auth}=getServices();
     const cleanName=String(name||"").trim();
@@ -171,10 +178,10 @@
     const user=requireUser();
     const cleanName=String(name||"").trim(), cleanLanguage=normalizeSignLanguage(languageCode);
     if(!cleanName||cleanName.length>100) throw new Error("Sign name must be 1–100 characters.");
-    if(!Array.isArray(landmarks)||landmarks.length!==21||landmarks.some(p=>!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)))
-      throw new Error("A personal sign must contain exactly 21 valid hand landmarks.");
+    if(!validLandmarkFrame(landmarks))
+      throw new Error("A personal sign must contain exactly 21 normalized hand landmarks (x/y from 0 to 1).");
     if(landmarkFrames!==undefined&&(!Array.isArray(landmarkFrames)||landmarkFrames.length<2||landmarkFrames.length>60||
-      landmarkFrames.some(frame=>!Array.isArray(frame)||frame.length!==21||frame.some(p=>!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)))))
+      landmarkFrames.some(frame=>!validLandmarkFrame(frame))))
       throw new Error("Movement samples must contain 2–60 frames of 21 valid landmarks.");
     const data={landmarks,landmark_frames:landmarkFrames||[]};checkSize(data,"Training sample");
     const ref=userRef(user.uid).collection("personal_signs").doc();
@@ -198,8 +205,8 @@
     if(languageCode!==undefined)p.language_code=normalizeSignLanguage(languageCode);
     if(description!==undefined)p.description=String(description).slice(0,500);
     if(landmarks!==undefined){
-      if(!Array.isArray(landmarks)||landmarks.length!==21||landmarks.some(point=>!point||!Number.isFinite(point.x)||!Number.isFinite(point.y)))
-        throw new Error("A personal sign must contain exactly 21 valid hand landmarks.");
+      if(!validLandmarkFrame(landmarks))
+        throw new Error("A personal sign must contain exactly 21 normalized hand landmarks (x/y from 0 to 1).");
       checkSize({landmarks},"Training sample");
       p.landmarks=landmarks;
     }
