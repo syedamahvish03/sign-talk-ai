@@ -41,7 +41,7 @@
   }
   function validLandmarkPoint(point) {
     return Boolean(point && Number.isFinite(point.x) && Number.isFinite(point.y)
-      && point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1);
+      && point.x >= -1 && point.x <= 1 && point.y >= -1 && point.y <= 1);
   }
   function validLandmarkFrame(frame) {
     return Array.isArray(frame) && frame.length === 21 && frame.every(validLandmarkPoint);
@@ -268,10 +268,10 @@
     const cleanName=String(name||"").trim(), cleanLanguage=normalizeSignLanguage(languageCode);
     if(!cleanName||cleanName.length>100) throw new Error("Sign name must be 1–100 characters.");
     if(!validLandmarkFrame(landmarks))
-      throw new Error("A personal sign must contain exactly 21 normalized hand landmarks (x/y from 0 to 1).");
+      throw new Error("A personal sign must contain 21 wrist-relative landmarks with x/y coordinates from -1 to 1.");
     if(landmarkFrames!==undefined&&(!Array.isArray(landmarkFrames)||landmarkFrames.length<2||landmarkFrames.length>60||
       landmarkFrames.some(frame=>!validLandmarkFrame(frame))))
-      throw new Error("Movement samples must contain 2–60 frames of 21 valid landmarks.");
+      throw new Error("Movement samples must contain 2–60 frames of 21 wrist-relative landmarks (x/y from -1 to 1).");
     const data={landmarks,landmark_frames:landmarkFrames||[]};checkSize(data,"Training sample");
     const ref=userRef(user.uid).collection("personal_signs").doc();
     await ref.set({owner_id:user.uid,name:cleanName,language_code:cleanLanguage,
