@@ -33,14 +33,14 @@
 
   async function getSigns(languageCode) {
     if (cachedSigns && cachedLanguage === languageCode) return cachedSigns;
-    if (window.SIGNTALK_CONFIG?.authProvider !== "pocketbase" || !window.SignTalkPocketBase || !window.SIGNTALK_CONFIG?.pocketbaseUrl) {
+    if (!["pocketbase", "firebase"].includes(window.SIGNTALK_CONFIG?.authProvider) || !window.SignTalkBackend) {
       return [];
     }
 
-    const user = window.SignTalkPocketBase.getCurrentUser();
-    const published = await window.SignTalkPocketBase.listPublishedSigns(languageCode).catch(() => []);
+    const user = window.SignTalkBackend.getCurrentUser();
+    const published = await window.SignTalkBackend.listPublishedSigns(languageCode).catch(() => []);
     const personal = user
-      ? await window.SignTalkPocketBase.listPersonalSigns().catch(() => [])
+      ? await window.SignTalkBackend.listPersonalSigns().catch(() => [])
       : [];
     const signs = [
       ...(Array.isArray(personal) ? personal.filter((sign) =>
@@ -158,18 +158,18 @@
       showMessage("Speak a phrase to see matching sign references.");
       return;
     }
-    if (window.SIGNTALK_CONFIG?.authProvider !== "pocketbase" || !window.SignTalkPocketBase) {
-      showMessage("Sign references will be available after the PocketBase library is enabled.");
+    if (!["pocketbase", "firebase"].includes(window.SIGNTALK_CONFIG?.authProvider) || !window.SignTalkBackend) {
+      showMessage("Sign references will be available after the cloud sign library is enabled.");
       return;
     }
 
-    const user = window.SignTalkPocketBase.getCurrentUser();
+    const user = window.SignTalkBackend.getCurrentUser();
     const languageCode = user?.sign_language || "ISL";
     showMessage("Looking for matching sign references…");
 
     try {
       const signs = await getSigns(languageCode);
-      if (version !== renderVersion || !window.SignTalkPocketBase.getCurrentUser()) return;
+      if (version !== renderVersion || !window.SignTalkBackend.getCurrentUser()) return;
       const words = text.trim().split(/\s+/).filter(Boolean).slice(0, 36);
       const { matches, missing } = matchWords(words, signs);
       container.replaceChildren();
