@@ -323,6 +323,7 @@ assert.ok(legacyGestureReader.includes('req.method !== "GET"') &&
 assert.ok(gestures.includes('fetch("/.netlify/functions/update-gesture"') &&
   gestures.includes('fetch("/.netlify/functions/get-gestures"') &&
   gestures.includes("Authorization: `Bearer ${accessToken}`") &&
-  gestures.includes("fetchLegacyGestures"),
+  gestures.includes("fetchLegacyGestures") &&
+  gestures.includes('authProvider === "supabase"'),
   "The browser training and recognition flow must use authenticated private gesture requests.");
 console.log("Frontend and Firebase integration smoke checks passed.");
