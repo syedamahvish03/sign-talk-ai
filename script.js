@@ -337,7 +337,6 @@ async function loadGesturesFromDB() {
 
     const data = await fetchLegacyGestures();
     if (!isCurrentLoad()) return;
-    if (!isCurrentLoad()) return;
     if (Array.isArray(data)) {
       gestureLibrary = data;
       console.log("Gesture library loaded:", gestureLibrary.length);
