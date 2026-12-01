@@ -75,8 +75,13 @@ for (const id of [
 
 const scriptOrder = [
   'src="https://cdn.jsdelivr.net/npm/pocketbase@0.29.0/dist/pocketbase.umd.js"',
+  'src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"',
+  'src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"',
+  'src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"',
   'src="sign-talk-config.js"',
   'src="pocketbase-client.js"',
+  'src="firebase-client.js"',
+  'src="backend-bridge.js"',
   'src="auth.js"',
   'src="speech-input.js"',
   'src="saved-conversations.js"',
