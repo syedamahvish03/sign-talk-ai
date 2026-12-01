@@ -20,7 +20,7 @@
   }
   function toUser(user, profile = profileCache[user.uid] || {}) {
     return user ? { id:user.uid, uid:user.uid, email:user.email || "", name:profile.display_name || user.displayName || "",
-      display_name:profile.display_name || user.displayName || "", sign_language:profile.sign_language || "ISL",
+      display_name:profile.display_name || user.displayName || "", user_metadata:{display_name:profile.display_name || user.displayName || ""}, sign_language:profile.sign_language || "ISL",
       email_verified:Boolean(user.emailVerified) } : null;
   }
   function iso(value) {
