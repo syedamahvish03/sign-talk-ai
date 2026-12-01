@@ -6,7 +6,7 @@ The selected backend is **Firebase Authentication + Cloud Firestore on the free 
 
 - Firebase adapter, provider bridge, Firestore rules/indexes, and setup guide are prepared on the feature branch.
 - The frontend still defaults to Supabase; Firebase remains deliberately disabled until the Firebase project is created and its web app configuration is supplied.
-- The Firestore rules are covered by an emulator test for two-account isolation, private messages/signs, and published-only public sign-library reads.
+- The frontend smoke test statically checks the Firestore ownership and published-only rule clauses; live two-account isolation still requires Firebase Emulator or a configured Firebase test project.
 - No Firebase project has been connected, no user data has been migrated, and no production cutover or deployment has occurred.
 - Keep Firebase on Spark. Do not add a billing account or upgrade to Blaze.
 - Before deployment, complete Firebase project setup, publish the rules/indexes, test signup/email verification/password recovery, validate the camera/speech flows, and verify legacy gesture migration. Ask the owner before any deployment or live-site change.
