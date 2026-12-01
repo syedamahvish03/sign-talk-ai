@@ -21,20 +21,20 @@
   }
 
   function ready() {
-    return window.SIGNTALK_CONFIG?.authProvider === "pocketbase" &&
+    return ["pocketbase", "firebase"].includes(window.SIGNTALK_CONFIG?.authProvider) &&
       Boolean(window.SIGNTALK_CONFIG?.pocketbaseUrl) &&
-      Boolean(window.SignTalkPocketBase);
+      Boolean(window.SignTalkBackend);
   }
 
   async function refresh() {
     const version = ++refreshVersion;
     list.replaceChildren();
     if (!ready()) {
-      addMessage("Your trained signs will appear after PocketBase is enabled.");
+      addMessage("Your trained signs will appear after the cloud backend is enabled.");
       refreshButton.disabled = true;
       return;
     }
-    const user = window.SignTalkPocketBase.getCurrentUser();
+    const user = window.SignTalkBackend.getCurrentUser();
     if (!user) {
       addMessage("Sign in to manage your personal signs.");
       refreshButton.disabled = true;
@@ -44,8 +44,8 @@
     refreshButton.disabled = true;
     addMessage("Loading your trained signs…");
     try {
-      const signs = await window.SignTalkPocketBase.listPersonalSigns();
-      if (version !== refreshVersion || window.SignTalkPocketBase.getCurrentUser()?.id !== user.id) return;
+      const signs = await window.SignTalkBackend.listPersonalSigns();
+      if (version !== refreshVersion || window.SignTalkBackend.getCurrentUser()?.id !== user.id) return;
       list.replaceChildren();
       if (!signs.length) {
         addMessage("No personal signs yet. Use Train New Word to add your first sign.");
@@ -85,7 +85,7 @@
           toggle.disabled = true;
           try {
             await Promise.all(group.samples.map((sign) =>
-              window.SignTalkPocketBase.updatePersonalSign(sign.id, { isActive: !active })));
+              window.SignTalkBackend.updatePersonalSign(sign.id, { isActive: !active })));
             setStatus("Personal sign updated.");
             window.dispatchEvent(new Event("sign-talk-personal-signs-updated"));
           } catch (error) {
@@ -103,7 +103,7 @@
           remove.disabled = true;
           try {
             await Promise.all(group.samples.map((sign) =>
-              window.SignTalkPocketBase.deletePersonalSign(sign.id)));
+              window.SignTalkBackend.deletePersonalSign(sign.id)));
             setStatus("Personal sign deleted.");
             window.dispatchEvent(new Event("sign-talk-personal-signs-updated"));
           } catch (error) {
@@ -118,7 +118,7 @@
       }
       setStatus(`${grouped.size} personal sign(s) · ${signs.length} training sample(s).`);
     } catch (error) {
-      if (version === refreshVersion && window.SignTalkPocketBase.getCurrentUser()?.id === user.id) {
+      if (version === refreshVersion && window.SignTalkBackend.getCurrentUser()?.id === user.id) {
         addMessage(error.message || "Could not load personal signs.");
         setStatus("Personal sign library could not be loaded.", true);
       }
