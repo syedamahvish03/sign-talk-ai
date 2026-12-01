@@ -174,6 +174,7 @@ const firebaseAdapter = readFileSync("firebase-client.js", "utf8");
 const backendBridge = readFileSync("backend-bridge.js", "utf8");
 const firestoreRules = readFileSync("firestore.rules", "utf8");
 const firebaseConfig = readFileSync("sign-talk-config.js", "utf8");
+const firestoreIndexes = JSON.parse(readFileSync("firestore.indexes.json", "utf8"));
 assert.ok(html.includes('src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"') &&
   html.includes('src="firebase-client.js"') && html.includes('src="backend-bridge.js"'),
   "Firebase SDK and adapter must load before the authentication and application scripts.");
@@ -182,6 +183,12 @@ assert.ok(firebaseAdapter.includes("createUserWithEmailAndPassword") &&
   firebaseAdapter.includes("sendPasswordResetEmail") &&
   firebaseAdapter.includes("sendEmailVerification"),
   "Firebase authentication must support signup, sign-in, password recovery, and email verification.");
+assert.ok(firebaseAdapter.includes('.where("owner_id","==",user.uid)') &&
+  firebaseAdapter.includes('.where("owner_id", "==", user.uid)'),
+  "Private Firestore collection queries and bulk deletes must constrain owner_id to the signed-in user.");
+assert.ok(["conversations","personal_signs","messages","sign_library"].every((name) =>
+  firestoreIndexes.indexes.some((index) => index.collectionGroup === name)),
+  "Firestore composite indexes must cover the app's private collections and public sign library.");
 assert.ok(firebaseAdapter.includes("listConversations") && firebaseAdapter.includes("saveMessage") &&
   firebaseAdapter.includes("savePersonalSign") && firebaseAdapter.includes("listPublishedSigns") &&
   firebaseAdapter.includes("savePreferences"),
