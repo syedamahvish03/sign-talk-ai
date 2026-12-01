@@ -6,7 +6,7 @@ The selected backend is **Firebase Authentication + Cloud Firestore on the free 
 
 - Firebase adapter, provider bridge, Firestore rules/indexes, and setup guide are prepared on the feature branch.
 - The frontend still defaults to Supabase; Firebase remains deliberately disabled until the Firebase project is created and its web app configuration is supplied.
-- GitHub Actions runs the frontend smoke suite and starts the Firestore Emulator through `pocketbase-backend-checks.yml` on feature-branch pushes and pull requests targeting `production-deploy`. `scripts/firebase-rules-test.cjs` verifies owner/stranger/anonymous access, private conversation/message/personal-sign reads, owner-ID tampering denial, orphan-message denial, and published-only read-only sign-library access. The latest Firestore Emulator suite, frontend smoke checks, PocketBase migration validation, and read-only dependency audit all completed successfully on feature commit `ff271ae2` (December 1, 2026). These are automated checks only; real Firebase email delivery, browser end-to-end behavior, and live-project configuration remain unverified.
+- GitHub Actions runs the frontend smoke suite and starts the Firestore Emulator through `pocketbase-backend-checks.yml` on feature-branch pushes and pull requests targeting `production-deploy`. `scripts/firebase-rules-test.cjs` verifies owner/stranger/anonymous access, private conversation/message/personal-sign reads, owner-ID tampering denial, orphan-message denial, and published-only read-only sign-library access. The latest Firestore Emulator suite, frontend smoke checks, PocketBase migration validation, and read-only dependency audit all completed successfully on feature commit `693942a1` (December 1, 2026). These are automated checks only; real Firebase email delivery, browser end-to-end behavior, and live-project configuration remain unverified.
 - No Firebase project has been connected, no user data has been migrated, and no production cutover or deployment has occurred.
 - Keep Firebase on Spark. Do not add a billing account or upgrade to Blaze.
 - Before deployment, complete Firebase project setup, publish the rules/indexes, test signup/email verification/password recovery, validate the camera/speech flows, and verify legacy gesture migration. Ask the owner before any deployment or live-site change.
@@ -43,10 +43,10 @@ This checklist is intentionally separate from the implementation work. The Pocke
 
 - Feature branch implementation: active.
 - CI: frontend smoke checks, Firestore Emulator security-rule tests (including profile/preference validation and account isolation), PocketBase migration validation, and the read-only dependency audit all passed on feature commit `cea8c9e5` (December 1, 2026).
-- Render Blueprint: created with auto-sync disabled; no PocketBase service/resources have been deployed.
-- Existing Render Node.js service: unchanged.
+- No Firebase or PocketBase backend service has been deployed; the selected Firebase Spark architecture does not require a paid Render service.
 - Netlify production site and production branch: unchanged.
-- PocketBase frontend provider: deliberately remains disabled until deployment and verification.
+- Firebase frontend provider: deliberately remains disabled until the Firebase Spark project and Web App configuration are supplied and verified.
+- PocketBase: retained only as a compatibility/migration test path; it is not the selected backend and no paid Render service is part of the chosen architecture.
 - Supabase conversation export and legacy gesture import: not yet run.
 - SMTP and sign-language dataset curation: not yet configured.
 
