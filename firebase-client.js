@@ -33,6 +33,12 @@
     if (new TextEncoder().encode(JSON.stringify(value)).length > 700000)
       throw new Error(label + " is too large. Reduce the number of training frames.");
   }
+  function normalizeSignLanguage(value) {
+    const language = String(value || "ISL").trim().toUpperCase();
+    if (!["ISL", "ASL", "BSL"].includes(language))
+      throw new Error("Choose ISL, ASL, or BSL.");
+    return language;
+  }
   async function signUp({name,email,password,signLanguage="ISL"}) {
     const {auth}=getServices();
     const cleanName=String(name||"").trim();
@@ -115,10 +121,14 @@
   async function signInWithEmailOTP(){throw new Error("Email OTP is not enabled. Use email and password.");}
   async function createConversation({title="New conversation",signLanguage="ISL",direction="mixed"}={}) {
     const user=requireUser(), ref=userRef(user.uid).collection("conversations").doc();
+    const cleanTitle=String(title||"").trim().slice(0,160)||"New conversation";
+    const language=normalizeSignLanguage(signLanguage);
+    if(!["mixed","speech_to_text","sign_to_text"].includes(direction))
+      throw new Error("Invalid conversation direction.");
     const now=window.firebase.firestore.FieldValue.serverTimestamp();
-    await ref.set({owner_id:user.uid,title:String(title).trim().slice(0,160)||"New conversation",sign_language:signLanguage,
+    await ref.set({owner_id:user.uid,title:cleanTitle,sign_language:language,
       direction,started_at:now,updated_at:now,ended_at:null,metadata:{}});
-    return {id:ref.id,title,sign_language:signLanguage,direction,started_at:new Date().toISOString()};
+    return {id:ref.id,title:cleanTitle,sign_language:language,direction,started_at:new Date().toISOString()};
   }
   async function listConversations() {
     const user=requireUser(), snap=await userRef(user.uid).collection("conversations").where("owner_id","==",user.uid).orderBy("updated_at","desc").limit(100).get();
@@ -159,9 +169,8 @@
   }
   async function savePersonalSign({name,languageCode="ISL",description="",landmarks,landmarkFrames,durationMs,frameRate,trainingVersion=1}) {
     const user=requireUser();
-    const cleanName=String(name||"").trim(), cleanLanguage=String(languageCode||"ISL").toUpperCase();
+    const cleanName=String(name||"").trim(), cleanLanguage=normalizeSignLanguage(languageCode);
     if(!cleanName||cleanName.length>100) throw new Error("Sign name must be 1–100 characters.");
-    if(!["ISL","ASL","BSL"].includes(cleanLanguage)) throw new Error("Choose ISL, ASL, or BSL.");
     if(!Array.isArray(landmarks)||landmarks.length!==21||landmarks.some(p=>!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)))
       throw new Error("A personal sign must contain exactly 21 valid hand landmarks.");
     if(landmarkFrames!==undefined&&(!Array.isArray(landmarkFrames)||landmarkFrames.length<2||landmarkFrames.length>60||
@@ -181,15 +190,21 @@
   }
   async function updatePersonalSign(id,{name,languageCode,description,landmarks,isActive}={}) {
     const user=requireUser(),p={updated_at:window.firebase.firestore.FieldValue.serverTimestamp()};
-    if(name!==undefined)p.name=String(name).trim().slice(0,100);
-    if(languageCode!==undefined)p.language_code=String(languageCode).toUpperCase();
+    if(name!==undefined){
+      const cleanName=String(name).trim();
+      if(!cleanName||cleanName.length>100)throw new Error("Sign name must be 1–100 characters.");
+      p.name=cleanName;
+    }
+    if(languageCode!==undefined)p.language_code=normalizeSignLanguage(languageCode);
     if(description!==undefined)p.description=String(description).slice(0,500);
     if(landmarks!==undefined){
       if(!Array.isArray(landmarks)||landmarks.length!==21||landmarks.some(point=>!point||!Number.isFinite(point.x)||!Number.isFinite(point.y)))
         throw new Error("A personal sign must contain exactly 21 valid hand landmarks.");
+      checkSize({landmarks},"Training sample");
       p.landmarks=landmarks;
     }
     if(isActive!==undefined)p.is_active=Boolean(isActive);
+    if(Object.keys(p).length===1)throw new Error("No personal-sign changes supplied.");
     await userRef(user.uid).collection("personal_signs").doc(id).update(p);
   }
   async function deletePersonalSign(id){const user=requireUser();await userRef(user.uid).collection("personal_signs").doc(id).delete();}
@@ -202,8 +217,12 @@
   }
   async function updateProfile({displayName,signLanguage}={}) {
     const user=requireUser(),p={};
-    if(displayName!==undefined){p.display_name=String(displayName).trim().slice(0,100);await user.updateProfile({displayName:p.display_name});}
-    if(signLanguage!==undefined)p.sign_language=String(signLanguage).toUpperCase();
+    if(displayName!==undefined){
+      p.display_name=String(displayName).trim();
+      if(!p.display_name||p.display_name.length>100)throw new Error("Display name must be 1–100 characters.");
+      await user.updateProfile({displayName:p.display_name});
+    }
+    if(signLanguage!==undefined)p.sign_language=normalizeSignLanguage(signLanguage);
     if(Object.keys(p).length)await userRef(user.uid).set(p,{merge:true});
     profileCache[user.uid]={...(profileCache[user.uid]||{}),...p};currentUser=toUser(user);return currentUser;
   }
