@@ -153,6 +153,33 @@
   }
   async function requestEmailOTP(){throw new Error("Email OTP is not enabled. Use email and password.");}
   async function signInWithEmailOTP(){throw new Error("Email OTP is not enabled. Use email and password.");}
+  async function saveConversation({title="New conversation",signLanguage="ISL",direction="mixed",messages=[]}={}) {
+    const user=requireUser();
+    const cleanTitle=String(title||"").trim().slice(0,160)||"New conversation";
+    const language=normalizeSignLanguage(signLanguage);
+    if(!["mixed","speech_to_text","sign_to_text"].includes(direction))
+      throw new Error("Invalid conversation direction.");
+    if(!Array.isArray(messages)||messages.length<1||messages.length>499)
+      throw new Error("A conversation must contain 1–499 messages to save atomically.");
+    const prepared=messages.map((message,index)=>{
+      const content=String(message?.content||"").trim();
+      const sender=message?.sender;
+      const messageLanguage=String(message?.language||language).trim();
+      if(!content||content.length>12000) throw new Error("Each message must contain 1–12,000 characters.");
+      if(!["signer","speaker","system"].includes(sender)) throw new Error("Invalid conversation message sender.");
+      if(messageLanguage.length<2||messageLanguage.length>12) throw new Error("Message language must be a valid 2–12 character language code.");
+      return {owner_id:user.uid,content,sender,language:messageLanguage,sequence:index+1,
+        created_at:window.firebase.firestore.FieldValue.serverTimestamp()};
+    });
+    const ref=userRef(user.uid).collection("conversations").doc();
+    const now=window.firebase.firestore.FieldValue.serverTimestamp();
+    const batch=getServices().db.batch();
+    batch.set(ref,{owner_id:user.uid,title:cleanTitle,sign_language:language,direction,
+      started_at:now,updated_at:now,ended_at:now,metadata:{}});
+    prepared.forEach(message=>batch.set(ref.collection("messages").doc(),message));
+    await batch.commit();
+    return {id:ref.id,title:cleanTitle,sign_language:language,direction,started_at:new Date().toISOString()};
+  }
   async function createConversation({title="New conversation",signLanguage="ISL",direction="mixed"}={}) {
     const user=requireUser(), ref=userRef(user.uid).collection("conversations").doc();
     const cleanTitle=String(title||"").trim().slice(0,160)||"New conversation";
@@ -299,7 +326,7 @@
     await userRef(user.uid).set({preferences:p},{merge:true});
   }
   window.SignTalkFirebase=Object.freeze({signUp,signIn,signOut,requestPasswordReset,confirmPasswordReset,confirmEmailVerification,
-    resendVerification,onAuthChange,getCurrentUser,requestEmailOTP,signInWithEmailOTP,createConversation,listConversations,
+    resendVerification,onAuthChange,getCurrentUser,requestEmailOTP,signInWithEmailOTP,createConversation,saveConversation,listConversations,
     saveMessage,listMessages,updateConversation,finishConversation,deleteConversation,savePersonalSign,listPersonalSigns,
     listPublishedSigns,updatePersonalSign,deletePersonalSign,updateProfile,getPreferences,savePreferences});
 })();
