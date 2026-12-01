@@ -114,6 +114,32 @@ test("Firebase signup sends verification despite profile-write failure and repai
 });
 
 
+test("Firebase accepts wrist-relative landmark coordinates produced by gesture training", async () => {
+  const harness = createFirebaseHarness();
+  await harness.api.signUp({
+    name: "Test Person",
+    email: "person@example.com",
+    password: "safe-password-123",
+    signLanguage: "ISL",
+  });
+  await harness.api.signIn("person@example.com", "safe-password-123");
+
+  const relativeLandmarks = Array.from({ length: 21 }, (_, index) => ({
+    x: index === 0 ? 0 : -0.35,
+    y: index === 0 ? 0 : 0.42,
+  }));
+  await assert.doesNotReject(harness.api.savePersonalSign({
+    name: "Relative movement",
+    languageCode: "ISL",
+    landmarks: relativeLandmarks,
+  }));
+  await assert.rejects(harness.api.savePersonalSign({
+    name: "Invalid movement",
+    languageCode: "ISL",
+    landmarks: relativeLandmarks.map((point, index) => index === 1 ? { x: -1.01, y: 0.2 } : point),
+  }), /wrist-relative landmarks/);
+});
+
 test("Firebase saves conversation and all messages in one owner-scoped batch", async () => {
   const harness = createFirebaseHarness();
   await harness.api.signUp({
