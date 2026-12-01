@@ -1,0 +1,34 @@
+name: Feature branch quality checks
+
+on:
+  push:
+    branches:
+      - feature/pocketbase-migration-audit
+  pull_request:
+    branches:
+      - feature/pocketbase-migration-audit
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sign-talk-ai-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend-smoke:
+    name: Frontend and Firebase integration smoke checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run frontend smoke checks
+        run: npm test
