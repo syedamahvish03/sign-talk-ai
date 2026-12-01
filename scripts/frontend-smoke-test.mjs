@@ -214,7 +214,7 @@ assert.ok(auth.includes("usesFirebaseAuth") && auth.includes("SignTalkFirebase")
 const firebaseActionHandler = auth.indexOf('if (usesFirebaseAuth() && params.get("oobCode"))');
 const firebaseTokenGuard = auth.indexOf("if (!token) return;", firebaseActionHandler);
 assert.ok(firebaseActionHandler >= 0 && firebaseTokenGuard > firebaseActionHandler &&
-  auth.includes('(params.get("mode")||"").toLowerCase()'),
+  auth.includes('(params.get("mode")||"").toLowerCase()') && auth.includes("confirmEmailVerification(code);clearAuthActionQuery();"),
   "Firebase email action links must be handled before the legacy token guard with normalized action-mode casing.");
 assert.ok(firebaseAdapter.includes("function toUser(user, profile = user ?"),
   "Firebase email verification must safely handle action links opened without an active session.");
