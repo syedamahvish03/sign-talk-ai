@@ -100,7 +100,9 @@ const { doc, setDoc, getDoc, updateDoc, deleteDoc, collection, query, where, get
     const ownConversations = await assertSucceeds(getDocs(query(
       collection(owner, "users/owner-uid/conversations"), where("owner_id", "==", "owner-uid"),
     )));
-    assert.equal(ownConversations.size, 1, "Owner conversation query should return the owner's record.");
+    assert.equal(ownConversations.size, 2, "Owner conversation query should return both the standalone and atomic owner conversations.");
+    assert.ok(ownConversations.docs.some((snapshot) => snapshot.id === "conversation-1"));
+    assert.ok(ownConversations.docs.some((snapshot) => snapshot.id === "conversation-atomic"));
     const ownMessages = await assertSucceeds(getDocs(query(
       collection(owner, "users/owner-uid/conversations/conversation-1/messages"), where("owner_id", "==", "owner-uid"),
     )));
