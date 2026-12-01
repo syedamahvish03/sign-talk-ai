@@ -150,6 +150,9 @@
       } else {
         const conversation = await window.SignTalkBackend.createConversation(saveInput);
         conversationId = conversation.id;
+        if (window.SignTalkBackend.getCurrentUser()?.id !== user.id) {
+          throw new Error("The account changed while saving. Sign in again to continue.");
+        }
         await window.SignTalkBackend.saveMessage({
           conversationId: conversation.id,
           content: text,
