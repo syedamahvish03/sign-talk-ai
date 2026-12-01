@@ -218,6 +218,11 @@ assert.ok(firebaseActionHandler >= 0 && firebaseTokenGuard > firebaseActionHandl
   "Firebase email action links must be handled before the legacy token guard with normalized action-mode casing.");
 assert.ok(firebaseAdapter.includes("function toUser(user, profile = user ?"),
   "Firebase email verification must safely handle action links opened without an active session.");
+assert.ok(firebaseAdapter.includes("authStateVersion") &&
+  firebaseAdapter.includes("version!==authStateVersion") &&
+  firebaseAdapter.includes("auth.currentUser?.uid!==user.uid") &&
+  firebaseAdapter.includes("currentUser?.uid===user.uid"),
+  "Firebase auth callbacks must ignore stale profile reads after account switches and never expose a cached user from a different session.");
 assert.ok(visualizer.includes("window.SignTalkBackend.listPublishedSigns") &&
   visualizer.includes("window.SignTalkBackend.listPersonalSigns"),
   "Speech-to-sign visual cues must use the provider-neutral backend adapter.");
