@@ -56,7 +56,7 @@ function usesFirebaseAuth() { return window.SIGNTALK_CONFIG?.authProvider === "f
 function activeAuthBackend() { return usesFirebaseAuth() ? window.SignTalkFirebase : window.SignTalkPocketBase; }
 
 if (showResetButton) showResetButton.hidden = !(usesPocketBaseAuth() || usesFirebaseAuth());
-if (showResendVerificationButton) showResendVerificationButton.hidden = !usesPocketBaseAuth();
+if (showResendVerificationButton) showResendVerificationButton.hidden = !(usesPocketBaseAuth() || usesFirebaseAuth());
 
 async function signUpUser(name, email, password) {
   if (usesFirebaseAuth()) return window.SignTalkFirebase.signUp({name,email,password,signLanguage:document.getElementById("sign-language-select")?.value||"ISL"});
