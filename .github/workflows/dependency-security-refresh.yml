@@ -1,50 +1,35 @@
-name: Dependency security refresh
+name: Dependency security checks
 
 on:
   push:
     branches:
       - feature/pocketbase-migration-audit
+  pull_request:
+    branches:
+      - feature/pocketbase-migration-audit
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: sign-talk-ai-dependency-refresh-${{ github.ref }}
+  group: sign-talk-ai-dependency-checks-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  refresh:
-    if: github.actor != 'github-actions[bot]'
+  audit:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Check out feature branch
-        uses: actions/checkout@v5
-        with:
-          ref: feature/pocketbase-migration-audit
+        uses: actions/checkout@v4
       - name: Set up Node.js
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Refresh dependency lockfile
-        run: npm install --package-lock-only --ignore-scripts
-      - name: Apply semver-compatible security updates
-        run: npm audit fix || true
-      - name: Install the refreshed dependency tree
+          cache: npm
+      - name: Install locked dependencies
         run: npm ci
       - name: Run frontend smoke tests
         run: npm test
-      - name: Require no moderate, high, or critical advisories
+      - name: Audit dependencies without modifying the lockfile
         run: npm audit --audit-level=moderate
-      - name: Commit the verified lockfile
-        shell: bash
-        run: |
-          if ! git diff --quiet -- package.json package-lock.json; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add package.json package-lock.json
-            git commit -m "security: refresh patched npm dependency lockfile"
-            git push
-          else
-            echo "Dependency lockfile is already current."
-          fi
