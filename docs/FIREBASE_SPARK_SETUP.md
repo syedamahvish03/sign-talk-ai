@@ -1,0 +1,58 @@
+# Firebase Spark setup for Sign Talk AI
+
+This project is prepared for Firebase's no-cost Spark plan. Do not upgrade to Blaze or add a billing account for this setup.
+
+## Create the Firebase project
+
+1. Open https://console.firebase.google.com/ and create a project named **Sign Talk AI** (or another project name you prefer).
+2. Google Analytics is optional; you can disable it.
+3. In Project settings, add a **Web app**. Register it as Sign Talk AI.
+4. Copy the Firebase web app configuration object. It contains public client configuration only; do not copy a service-account JSON or private key.
+
+## Enable authentication
+
+1. Open **Build → Authentication → Get started**.
+2. Open **Sign-in method** and enable **Email/Password**.
+3. In Authentication settings, add the Netlify production domain and any preview domain you use under **Authorized domains**.
+4. Keep email verification enabled in the app. Unverified accounts cannot sign in to the application; the resend-verification action is available on the login screen.
+
+## Create Firestore
+
+1. Open **Build → Firestore Database → Create database**.
+2. Select production mode.
+3. Choose a region close to your users (for example, Mumbai/India if available). Firestore location cannot be changed after creation.
+4. From the repository root, deploy the included rules and indexes with Firebase CLI:
+   `firebase deploy --only firestore:rules,firestore:indexes`
+5. Confirm the project selected in Firebase CLI is the same project created above.
+
+The rules keep each user's profile, conversations, messages, and personal signs inside that user's own account path. The public sign library is read-only and only published records are readable by visitors.
+
+## Add the web configuration
+
+Edit `sign-talk-config.js` on the feature branch. Replace `firebaseConfig: null` with the web app config copied from Firebase Project settings, and set `authProvider: "firebase"`.
+
+Example shape (use your own values; these are placeholders):
+
+```js
+firebaseConfig: {
+  apiKey: "YOUR_WEB_APP_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_WEB_APP_ID"
+}
+```
+
+The web config is designed to be public. Never put a Firebase Admin SDK private key, service-account JSON, or other server secret in this file.
+
+## Free-plan boundaries
+
+- Keep the project on **Spark**.
+- Do not enable billing or upgrade to Blaze.
+- Firestore and Authentication have free quotas and rate limits. This app stores text and hand-landmark coordinates only; it does not upload camera frames or microphone recordings.
+- If a free quota is exceeded, the affected Firebase service can be throttled or paused until the quota resets. It must not trigger paid usage because billing remains disabled.
+
+## Current state and safe cutover
+
+The repository continues to default to the existing Supabase provider until the Firebase project is created, the web config is added, Firestore rules are deployed, and tests are completed. The live Netlify site and production branch are not changed by this preparation. Deployment/cutover must be approved separately.
