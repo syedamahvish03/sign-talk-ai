@@ -72,9 +72,15 @@
     return getServices().auth.confirmPasswordReset(code,password);
   }
   async function confirmEmailVerification(code) {
-    await getServices().auth.applyActionCode(code);
-    await getServices().auth.currentUser?.reload();
-    currentUser=toUser(getServices().auth.currentUser);
+    const auth = getServices().auth;
+    await auth.applyActionCode(code);
+    const user = auth.currentUser;
+    if (user) {
+      await user.reload();
+      // Refresh the ID token so Firestore sees the updated email_verified claim.
+      await user.getIdToken(true);
+    }
+    currentUser = toUser(auth.currentUser);
   }
   async function resendVerification(email) {
     const user=requireUser();
