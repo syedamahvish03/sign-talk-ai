@@ -321,7 +321,7 @@ async function handleAuthEmailToken() {
   // Firebase action links use oobCode/mode rather than the legacy token/type pair.
   // Handle them before the legacy token guard so verification and password reset work.
   if (usesFirebaseAuth() && params.get("oobCode")) {
-    const code=params.get("oobCode"), mode=params.get("mode");
+    const code=params.get("oobCode"), mode=(params.get("mode")||"").toLowerCase();
     try {
       if(mode==="verifyemail"){await window.SignTalkFirebase.confirmEmailVerification(code);showLoginView();showAuthMessage("Email verified. You can now sign in.");}
       else if(mode==="resetpassword"){showPasswordResetView();document.getElementById("reset-token").value=code;resetConfirmForm.style.display="flex";showAuthMessage("Enter your new password to complete the reset.");}
