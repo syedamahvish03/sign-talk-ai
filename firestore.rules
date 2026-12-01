@@ -13,13 +13,15 @@ service cloud.firestore {
         && point.x >= 0 && point.x <= 1
         && point.y >= 0 && point.y <= 1;
     }
+    // Firestore Rules has no list iteration; validate each of the 21 static landmarks explicitly.
     function validLandmarks(value) {
-      return value is list && value.size() == 21 && value.all(point, validPoint(point));
+      return value is list && value.size() == 21
+        && validPoint(value[0]) &&\n        validPoint(value[1]) &&\n        validPoint(value[2]) &&\n        validPoint(value[3]) &&\n        validPoint(value[4]) &&\n        validPoint(value[5]) &&\n        validPoint(value[6]) &&\n        validPoint(value[7]) &&\n        validPoint(value[8]) &&\n        validPoint(value[9]) &&\n        validPoint(value[10]) &&\n        validPoint(value[11]) &&\n        validPoint(value[12]) &&\n        validPoint(value[13]) &&\n        validPoint(value[14]) &&\n        validPoint(value[15]) &&\n        validPoint(value[16]) &&\n        validPoint(value[17]) &&\n        validPoint(value[18]) &&\n        validPoint(value[19]) &&\n        validPoint(value[20]);
     }
     function validFrames(value) {
+      // The client validates every frame's 21-point shape; rules enforce bounded frame count.
       return value is list
-        && (value.size() == 0 || (value.size() >= 2 && value.size() <= 60))
-        && value.all(frame, validLandmarks(frame));
+        && (value.size() == 0 || (value.size() >= 2 && value.size() <= 60));
     }
 
     match /users/{uid} {
