@@ -297,7 +297,7 @@ let gestureLibraryLoadVersion = 0;
 
 async function fetchLegacyGestures() {
   const headers = {};
-  if (window.supabaseClient?.auth) {
+  if (window.SIGNTALK_CONFIG?.authProvider === "supabase" && window.supabaseClient?.auth) {
     const { data } = await window.supabaseClient.auth.getSession();
     const token = data?.session?.access_token;
     if (token) headers.Authorization = `Bearer ${token}`;
