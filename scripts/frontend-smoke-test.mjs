@@ -211,6 +211,12 @@ assert.ok(firebaseConfig.includes('authProvider: "supabase"') && firebaseConfig.
 assert.ok(auth.includes("usesFirebaseAuth") && auth.includes("SignTalkFirebase") &&
   auth.includes("activeAuthBackend().resendVerification"),
   "Auth forms must route Firebase authentication and verification through the Firebase adapter.");
+const firebaseActionHandler = auth.indexOf('if (usesFirebaseAuth() && params.get("oobCode"))');
+const firebaseTokenGuard = auth.indexOf("if (!token) return;", firebaseActionHandler);
+assert.ok(firebaseActionHandler >= 0 && firebaseTokenGuard > firebaseActionHandler,
+  "Firebase email action links must be handled before the legacy token guard.");
+assert.ok(firebaseAdapter.includes("function toUser(user, profile = user ?"),
+  "Firebase email verification must safely handle action links opened without an active session.");
 assert.ok(visualizer.includes("window.SignTalkBackend.listPublishedSigns") &&
   visualizer.includes("window.SignTalkBackend.listPersonalSigns"),
   "Speech-to-sign visual cues must use the provider-neutral backend adapter.");
