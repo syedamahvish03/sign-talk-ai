@@ -38,7 +38,7 @@ window.addEventListener("sign-talk-auth-change", (event) => {
 if (saveSessionButton) {
     saveSessionButton.addEventListener("click", async () => {
         if (!window.sentenceLog.length) return;
-        if (!["pocketbase", "firebase"].includes(window.SIGNTALK_CONFIG?.authProvider) || !window.SignTalkBackend || !window.SIGNTALK_CONFIG?.pocketbaseUrl) {
+        if (!["pocketbase", "firebase"].includes(window.SIGNTALK_CONFIG?.authProvider) || !window.SignTalkBackend) {
             if (historySaveStatus) historySaveStatus.textContent =
                 "Cloud conversation saving will be available after the cloud backend is enabled.";
             return;
