@@ -323,7 +323,7 @@ async function handleAuthEmailToken() {
   if (usesFirebaseAuth() && params.get("oobCode")) {
     const code=params.get("oobCode"), mode=(params.get("mode")||"").toLowerCase();
     try {
-      if(mode==="verifyemail"){await window.SignTalkFirebase.confirmEmailVerification(code);showLoginView();showAuthMessage("Email verified. You can now sign in.");}
+      if(mode==="verifyemail"){await window.SignTalkFirebase.confirmEmailVerification(code);clearAuthActionQuery();showLoginView();showAuthMessage("Email verified. You can now sign in.");}
       else if(mode==="resetpassword"){showPasswordResetView();document.getElementById("reset-token").value=code;resetConfirmForm.style.display="flex";showAuthMessage("Enter your new password to complete the reset.");}
       else {showLoginView();showAuthMessage("Unsupported account action.",true);}
     } catch(error){showLoginView();showAuthMessage(error.message||"Account link is invalid or expired.",true);}
