@@ -155,6 +155,8 @@ assert.ok(history.includes("conversationId && window.SignTalkBackend.getCurrentU
   "Incomplete fallback conversations may only be cleaned up while their original account is active.");
 assert.ok(firebase.includes("messages.length>499"),
   "Atomic conversation writes must stay within Firestore's 500-write batch limit.");
+assert.ok(firebase.includes("payloadBytes>8*1024*1024"),
+  "Atomic conversation writes must stay within a safe Firestore request payload budget.");
 assert.ok(!/console\.(?:log|info|debug)\([^\n]*entry/.test(history),
   "Conversation text and transcript entries must never be written to browser diagnostic logs.");
 assert.ok(speech.includes("sign-talk-auth-change") && speech.includes("recognition.stop()") && speech.includes("Sign in before using the microphone"),
