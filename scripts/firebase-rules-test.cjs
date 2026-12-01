@@ -45,11 +45,16 @@ const { doc, setDoc, getDoc, updateDoc, deleteDoc, collection, query, where, get
       owner_id: "owner-uid", title: "Private conversation", updated_at: new Date(),
     }));
     await assertSucceeds(setDoc(doc(owner, "users/owner-uid/conversations/conversation-1/messages/message-1"), {
-      owner_id: "owner-uid", content: "Private message", sequence: 1,
+      owner_id: "owner-uid", content: "Private message", sender: "signer",
+      language: "ISL", sequence: 1, created_at: new Date(),
     }));
-    await assertSucceeds(setDoc(doc(owner, "users/owner-uid/personal_signs/sign-1"), {
-      owner_id: "owner-uid", name: "My sign", is_active: true,
-    }));
+    const validLandmarks = Array.from({ length: 21 }, () => ({ x: 0.5, y: 0.5 }));
+    const validPersonalSign = {
+      owner_id: "owner-uid", name: "My sign", language_code: "ISL", description: "",
+      landmarks: validLandmarks, landmark_frames: [], duration_ms: 0, frame_rate: 0,
+      training_version: 1, is_active: true, created_at: new Date(), updated_at: new Date(),
+    };
+    await assertSucceeds(setDoc(doc(owner, "users/owner-uid/personal_signs/sign-1"), validPersonalSign));
     await assertSucceeds(setDoc(doc(owner, "users/owner-uid"), {
       preferences: { speech_enabled: true, speech_rate: 0.9 },
     }, { merge: true }));
@@ -97,7 +102,22 @@ const { doc, setDoc, getDoc, updateDoc, deleteDoc, collection, query, where, get
     await assertFails(getDoc(doc(anonymous, "users/owner-uid")));
 
     await assertFails(updateDoc(doc(owner, "users/owner-uid/conversations/conversation-1"), { owner_id: "stranger-uid" }));
+    await assertFails(updateDoc(doc(owner, "users/owner-uid/conversations/conversation-1"), { is_admin: true }));
+    await assertFails(updateDoc(doc(owner, "users/owner-uid/conversations/conversation-1"), { direction: "admin" }));
+    await assertFails(setDoc(doc(owner, "users/owner-uid/conversations/invalid-title"), {
+      owner_id: "owner-uid", title: "", sign_language: "ISL", direction: "mixed",
+      started_at: new Date(), updated_at: new Date(), ended_at: null, metadata: {},
+    }));
     await assertFails(updateDoc(doc(owner, "users/owner-uid/conversations/conversation-1/messages/message-1"), { owner_id: "stranger-uid" }));
+    await assertFails(updateDoc(doc(owner, "users/owner-uid/conversations/conversation-1/messages/message-1"), { content: "Tampered" }));
+    await assertFails(setDoc(doc(owner, "users/owner-uid/conversations/conversation-1/messages/invalid-sender"), {
+      owner_id: "owner-uid", content: "Invalid", sender: "admin", language: "ISL",
+      sequence: 2, created_at: new Date(),
+    }));
+    await assertFails(setDoc(doc(owner, "users/owner-uid/conversations/conversation-1/messages/extra-field"), {
+      owner_id: "owner-uid", content: "Invalid", sender: "signer", language: "ISL",
+      sequence: 2, created_at: new Date(), is_admin: true,
+    }));
     await assertFails(setDoc(doc(stranger, "users/owner-uid/conversations/forbidden"), {
       owner_id: "stranger-uid", title: "Cross-account write",
     }));
@@ -108,6 +128,13 @@ const { doc, setDoc, getDoc, updateDoc, deleteDoc, collection, query, where, get
       owner_id: "owner-uid", content: "Orphan message", sequence: 1,
     }));
     await assertFails(updateDoc(doc(stranger, "users/owner-uid/personal_signs/sign-1"), { name: "Tampered" }));
+    await assertFails(updateDoc(doc(owner, "users/owner-uid/personal_signs/sign-1"), { is_admin: true }));
+    await assertFails(setDoc(doc(owner, "users/owner-uid/personal_signs/invalid-landmarks"), {
+      ...validPersonalSign, landmarks: [{ x: 0.5, y: 0.5 }],
+    }));
+    await assertFails(setDoc(doc(owner, "users/owner-uid/personal_signs/extra-field"), {
+      ...validPersonalSign, is_admin: true,
+    }));
     await assertFails(deleteDoc(doc(stranger, "users/owner-uid/conversations/conversation-1")));
     await assertFails(deleteDoc(doc(stranger, "users/owner-uid/conversations/conversation-1/messages/message-1")));
     await assertFails(deleteDoc(doc(stranger, "users/owner-uid/personal_signs/sign-1")));
