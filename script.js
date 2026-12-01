@@ -63,7 +63,7 @@ audioBtn.onclick = () => {
 };
 
 /* function speak(text) {
-    console.log("Speak function called:", text);
+
     if (!isAudioEnabled || !text) return;
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
@@ -135,7 +135,7 @@ function acceptWord(word) {
     window.saveToHistoryFile?.(word, "signer", language);
   } else {
     sentenceWords.push(word);
-    console.log("Sentence:", sentenceWords);
+
     const full = sentenceWords.join(" ");
     document.getElementById("sidebar-sentence-text").innerText = full;
     document.getElementById("main-sentence-text").innerText = full;
@@ -243,13 +243,13 @@ hands.onResults((results) => {
     });
 
     const detected = identify(currentLandmarks);
-    console.log("Detected Gesture:", detected);
+
     gestureDisplay.innerText = detected;
 
     if (detected !== "Show Hand" && !isTraining) {
       if (detected === lastDetected) {
         stableFrames++;
-        console.log("Stable Frames:", stableFrames);
+
         if (stableFrames >= STABILITY_FRAMES) {
           acceptWord(detected);
           stableFrames = 0;
@@ -342,7 +342,7 @@ async function loadGesturesFromDB() {
     }
   } catch (err) {
     if (!isCurrentLoad()) return;
-    console.error("Gesture library loading error:", err);
+    console.error("Gesture library loading failed.");
     gestureLibrary = [];
   }
 }
@@ -366,7 +366,7 @@ async function startAuthenticatedCamera() {
       }
       cameraStarted = true;
     } catch (error) {
-      console.error("Camera could not start:", error);
+      console.error("Camera could not start.");
       gestureDisplay.textContent = "Camera permission required";
     } finally {
       cameraStartPromise = null;
@@ -383,7 +383,7 @@ function stopAuthenticatedCamera() {
     if (stream?.getTracks) stream.getTracks().forEach((track) => track.stop());
     videoElement.srcObject = null;
   } catch (error) {
-    console.warn("Camera cleanup warning:", error);
+    console.warn("Camera cleanup warning.");
   }
   cameraStarted = false;
   currentLandmarks = null;
@@ -533,7 +533,7 @@ async function startCustomTraining() {
     window.dispatchEvent(new Event("sign-talk-personal-signs-updated"));
     closeModal();
   } catch (error) {
-    console.error("Custom sign training failed:", error);
+    console.error("Custom sign training failed.");
     document.getElementById("modal-status").innerText = error.message || "Training could not be saved.";
   } finally {
     isTraining = false;
