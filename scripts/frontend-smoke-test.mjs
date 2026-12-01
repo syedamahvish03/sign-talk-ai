@@ -137,6 +137,14 @@ assert.ok(gestures.includes("saveToHistoryFile") && !gestures.includes("innerHTM
   "Recognized sign text must be saved safely without HTML injection.");
 assert.ok(history.includes("sign-talk-auth-change") && history.includes("window.sentenceLog = []"),
   "In-memory conversation history must be cleared on sign out.");
+assert.ok(history.includes("historyOwnerId") && history.includes("historyOwnerId !== nextOwnerId"),
+  "In-memory transcripts must be cleared when the signed-in account changes.");
+assert.ok(firebase.includes("async function saveConversation") && firebase.includes("batch.set(ref") && firebase.includes("await batch.commit()"),
+  "Firebase conversation and message writes must commit atomically in one batch.");
+assert.ok(history.includes("SignTalkBackend.saveConversation") && speech.includes("SignTalkBackend.saveConversation"),
+  "Gesture and speech transcript saves must use the atomic Firebase conversation API when available.");
+assert.ok(firebase.includes("messages.length>499"),
+  "Atomic conversation writes must stay within Firestore's 500-write batch limit.");
 assert.ok(!/console\.(?:log|info|debug)\([^\n]*entry/.test(history),
   "Conversation text and transcript entries must never be written to browser diagnostic logs.");
 assert.ok(speech.includes("sign-talk-auth-change") && speech.includes("recognition.stop()") && speech.includes("Sign in before using the microphone"),
