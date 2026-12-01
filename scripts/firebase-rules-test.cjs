@@ -33,10 +33,25 @@ const { doc, setDoc, getDoc, updateDoc, collection, query, where, getDocs } = re
     await assertSucceeds(getDoc(doc(owner, "users/owner-uid/conversations/conversation-1")));
     await assertSucceeds(getDoc(doc(owner, "users/owner-uid/conversations/conversation-1/messages/message-1")));
     await assertSucceeds(getDoc(doc(owner, "users/owner-uid/personal_signs/sign-1")));
+    const ownConversations = await assertSucceeds(getDocs(query(
+      collection(owner, "users/owner-uid/conversations"), where("owner_id", "==", "owner-uid"),
+    )));
+    assert.equal(ownConversations.size, 1, "Owner conversation query should return the owner's record.");
+    const ownMessages = await assertSucceeds(getDocs(query(
+      collection(owner, "users/owner-uid/conversations/conversation-1/messages"), where("owner_id", "==", "owner-uid"),
+    )));
+    assert.equal(ownMessages.size, 1, "Owner message query should return the owner's record.");
+    const ownSigns = await assertSucceeds(getDocs(query(
+      collection(owner, "users/owner-uid/personal_signs"), where("owner_id", "==", "owner-uid"),
+    )));
+    assert.equal(ownSigns.size, 1, "Owner personal-sign query should return the owner's record.");
     await assertFails(getDoc(doc(stranger, "users/owner-uid")));
     await assertFails(getDoc(doc(stranger, "users/owner-uid/conversations/conversation-1")));
     await assertFails(getDoc(doc(stranger, "users/owner-uid/conversations/conversation-1/messages/message-1")));
     await assertFails(getDoc(doc(stranger, "users/owner-uid/personal_signs/sign-1")));
+    await assertFails(getDocs(query(
+      collection(stranger, "users/owner-uid/conversations"), where("owner_id", "==", "owner-uid"),
+    )));
     await assertFails(getDoc(doc(anonymous, "users/owner-uid")));
 
     await assertFails(updateDoc(doc(owner, "users/owner-uid/conversations/conversation-1"), { owner_id: "stranger-uid" }));
