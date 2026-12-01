@@ -27,25 +27,45 @@ function createFirebaseHarness() {
     async confirmPasswordReset() {},
     async applyActionCode() {},
   };
+  const batchWrites = [];
+  let batchCommitCount = 0;
+  let generatedId = 0;
+  function makeRef(path, id) {
+    return {
+      id,
+      path,
+      collection(name) { return makeCollection(path + "/" + name); },
+      async get() {
+        const value = path.startsWith("users/") && path.split("/").length === 2
+          ? profiles.get(id) : undefined;
+        return { exists: Boolean(value), data: () => value };
+      },
+      async set(value) {
+        if (path.startsWith("users/") && path.split("/").length === 2) {
+          if (failNextProfileWrite) {
+            failNextProfileWrite = false;
+            throw new Error("simulated temporary Firestore failure");
+          }
+          profiles.set(id, { ...(profiles.get(id) || {}), ...value });
+        }
+      },
+    };
+  }
+  function makeCollection(path) {
+    return {
+      doc(id) {
+        const docId = id || "generated-" + (++generatedId);
+        return makeRef(path + "/" + docId, docId);
+      },
+    };
+  }
   const db = {
-    collection(name) {
-      assert.equal(name, "users");
+    collection(name) { return makeCollection(name); },
+    batch() {
+      const pending = [];
       return {
-        doc(uid) {
-          return {
-            async get() {
-              const value = profiles.get(uid);
-              return { exists: Boolean(value), data: () => value };
-            },
-            async set(value) {
-              if (failNextProfileWrite) {
-                failNextProfileWrite = false;
-                throw new Error("simulated temporary Firestore failure");
-              }
-              profiles.set(uid, { ...(profiles.get(uid) || {}), ...value });
-            },
-          };
-        },
+        set(ref, value) { pending.push({ path: ref.path, value }); },
+        async commit() { batchCommitCount++; batchWrites.push(...pending); },
       };
     },
   };
@@ -64,7 +84,8 @@ function createFirebaseHarness() {
   };
   const context = vm.createContext({ window, console: { warn() {}, error() {} }, TextEncoder });
   vm.runInContext(readFileSync("firebase-client.js", "utf8"), context);
-  return { api: window.SignTalkFirebase, profiles, getVerificationEmails: () => verificationEmails, user };
+  return { api: window.SignTalkFirebase, profiles, getVerificationEmails: () => verificationEmails, user,
+    batchWrites, getBatchCommitCount: () => batchCommitCount };
 }
 
 test("Firebase signup sends verification despite profile-write failure and repairs profile after verified sign-in", async () => {
@@ -86,4 +107,52 @@ test("Firebase signup sends verification despite profile-write failure and repai
   assert.equal(signin.user.name, "Test Person");
   assert.equal(signin.user.sign_language, "ISL");
   assert.equal(harness.profiles.get("user-123").display_name, "Test Person");
+});
+
+
+test("Firebase saves conversation and all messages in one owner-scoped batch", async () => {
+  const harness = createFirebaseHarness();
+  await harness.api.signUp({
+    name: "Test Person",
+    email: "person@example.com",
+    password: "safe-password-123",
+    signLanguage: "ISL",
+  });
+  await harness.api.signIn("person@example.com", "safe-password-123");
+
+  const saved = await harness.api.saveConversation({
+    title: "Test conversation",
+    signLanguage: "ISL",
+    direction: "mixed",
+    messages: [
+      { content: "Hello", sender: "signer", language: "ISL" },
+      { content: "Hi there", sender: "speaker", language: "en-IN" },
+    ],
+  });
+
+  assert.ok(saved.id);
+  assert.equal(harness.getBatchCommitCount(), 1);
+  assert.equal(harness.batchWrites.length, 3);
+  assert.ok(harness.batchWrites.every((write) => write.path.startsWith("users/user-123/conversations/")));
+  assert.equal(harness.batchWrites[0].value.ended_at, "SERVER_TIME");
+  assert.deepEqual(harness.batchWrites.slice(1).map((write) => write.value.sequence), [1, 2]);
+  assert.deepEqual(harness.batchWrites.slice(1).map((write) => write.value.sender), ["signer", "speaker"]);
+});
+
+test("Firebase rejects oversized atomic conversations before writing", async () => {
+  const harness = createFirebaseHarness();
+  await harness.api.signUp({
+    name: "Test Person",
+    email: "person@example.com",
+    password: "safe-password-123",
+    signLanguage: "ISL",
+  });
+  await harness.api.signIn("person@example.com", "safe-password-123");
+  await assert.rejects(
+    harness.api.saveConversation({
+      messages: Array.from({ length: 500 }, () => ({ content: "Hello", sender: "signer", language: "ISL" })),
+    }),
+    /1–499 messages/
+  );
+  assert.equal(harness.getBatchCommitCount(), 0);
 });
