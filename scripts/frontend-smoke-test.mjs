@@ -308,8 +308,8 @@ assert.ok(firebaseAdapter.includes("function toUser(user, profile = user ?") &&
 assert.ok(firebaseAdapter.includes("authStateVersion") &&
   firebaseAdapter.includes("version!==authStateVersion") &&
   firebaseAdapter.includes("auth.currentUser?.uid!==user.uid") &&
-  firebaseAdapter.includes("currentUser?.uid===user.uid"),
-  "Firebase auth callbacks must ignore stale profile reads after account switches and never expose a cached user from a different session.");
+  firebaseAdapter.includes("currentUser?.uid!==user.uid"),
+  "Firebase auth callbacks must ignore stale profile reads after account switches and expose a user only after the matching profile is ready.");
 assert.ok(visualizer.includes("window.SignTalkBackend.listPublishedSigns") &&
   visualizer.includes("window.SignTalkBackend.listPersonalSigns"),
   "Speech-to-sign visual cues must use the provider-neutral backend adapter.");
