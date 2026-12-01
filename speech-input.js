@@ -14,6 +14,19 @@
   let recognition = null;
   let listening = false;
   let accountSignedOut = !window.currentUser;
+  let speechOwnerId = window.currentUser?.id || window.currentUser?.uid || null;
+
+  function clearTranscript() {
+    transcript.dataset.finalText = "";
+    transcript.textContent = "";
+    if (saveButton) {
+      saveButton.disabled = true;
+      delete saveButton.dataset.savedText;
+    }
+    window.dispatchEvent(new CustomEvent("sign-talk-speech-result", {
+      detail: { text: "", language: languageSelect.value || "en-IN" },
+    }));
+  }
 
   function setStatus(message, isError = false) {
     status.textContent = message;
@@ -100,6 +113,8 @@
       return;
     }
     if (listening) return;
+    accountSignedOut = false;
+    speechOwnerId = window.currentUser?.id || window.currentUser?.uid || null;
     recognition.lang = languageSelect.value || "en-IN";
     try {
       recognition.start();
@@ -179,28 +194,34 @@
   });
 
   window.addEventListener("sign-talk-auth-change", (event) => {
-    if (event.detail?.user) {
-      accountSignedOut = false;
+    const nextUser = event.detail?.user || null;
+    const nextUserId = nextUser?.id || nextUser?.uid || null;
+    if (nextUserId) {
+      const accountChanged = Boolean(speechOwnerId && speechOwnerId !== nextUserId) ||
+        (!speechOwnerId && Boolean(transcript.dataset.finalText));
+      if (accountChanged) {
+        accountSignedOut = true;
+        if (listening) recognition.stop();
+        clearTranscript();
+      } else {
+        accountSignedOut = false;
+      }
+      speechOwnerId = nextUserId;
       startButton.disabled = false;
       if (clearButton) clearButton.disabled = false;
-      setStatus("Microphone is off. Start listening when ready.");
+      setStatus(accountChanged
+        ? "Account changed. Start the microphone again to begin a new transcript."
+        : "Microphone is off. Start listening when ready.");
       return;
     }
+    speechOwnerId = null;
     accountSignedOut = true;
     startButton.disabled = true;
     stopButton.disabled = true;
     if (clearButton) clearButton.disabled = true;
     if (listening) recognition.stop();
-    transcript.dataset.finalText = "";
-    transcript.textContent = "";
-    if (saveButton) {
-      saveButton.disabled = true;
-      delete saveButton.dataset.savedText;
-    }
+    clearTranscript();
     setStatus("Microphone is off. Sign in to start a new conversation.");
-    window.dispatchEvent(new CustomEvent("sign-talk-speech-result", {
-      detail: { text: "", language: languageSelect.value || "en-IN" },
-    }));
   });
 
   window.getSignTalkSpeechTranscript = () => transcript.dataset.finalText || "";
