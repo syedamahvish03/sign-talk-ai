@@ -8,9 +8,12 @@ service cloud.firestore {
       // Allow a new, unverified account to create only its basic profile so signup can send a verification email.
       allow create: if owns(uid)
         && request.resource.data.keys().hasOnly(['display_name', 'sign_language', 'created_at'])
+        && request.resource.data.keys().hasAll(['display_name', 'sign_language', 'created_at'])
         && request.resource.data.display_name is string
+        && request.resource.data.display_name.size() > 0
         && request.resource.data.display_name.size() <= 100
-        && request.resource.data.sign_language in ['ISL', 'ASL', 'BSL'];
+        && request.resource.data.sign_language in ['ISL', 'ASL', 'BSL']
+        && request.resource.data.created_at is timestamp;
       allow read, update, delete: if verifiedOwner(uid);
       match /conversations/{cid} {
         allow read, delete: if verifiedOwner(uid) && resource.data.owner_id == uid;
