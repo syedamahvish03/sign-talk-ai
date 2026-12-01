@@ -59,7 +59,7 @@
   async function loadLibrary() {
     const version = ++loadVersion;
     if (!["pocketbase", "firebase"].includes(window.SIGNTALK_CONFIG?.authProvider) ||
-        !window.SIGNTALK_CONFIG?.pocketbaseUrl || !window.SignTalkBackend) {
+        !window.SignTalkBackend) {
       entries = [];
       showMessage("The published sign library will be available when PocketBase is enabled.");
       setStatus("Library connection is not configured.");
