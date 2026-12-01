@@ -181,6 +181,9 @@
       return {owner_id:user.uid,content,sender,language:messageLanguage,sequence:index+1,
         created_at:window.firebase.firestore.FieldValue.serverTimestamp()};
     });
+    const payloadBytes=new TextEncoder().encode(JSON.stringify(prepared.map(({created_at,...message})=>message))).length;
+    if(payloadBytes>8*1024*1024)
+      throw new Error("Conversation is too large for one safe database write. Save a shorter session.");
     const ref=userRef(user.uid).collection("conversations").doc();
     const now=window.firebase.firestore.FieldValue.serverTimestamp();
     const batch=getServices().db.batch();
