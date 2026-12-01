@@ -42,7 +42,7 @@ This checklist is intentionally separate from the implementation work. The Pocke
 ## Current release state
 
 - Feature branch implementation: active.
-- CI: frontend smoke checks, Firestore Emulator rules tests, PocketBase migration validation, and read-only dependency audit all passed on feature commit `ff271ae2` (December 1, 2026).
+- CI: frontend smoke checks, Firestore Emulator security-rule tests (including profile/preference validation and account isolation), PocketBase migration validation, and the read-only dependency audit all passed on feature commit `cea8c9e5` (December 1, 2026).
 - Render Blueprint: created with auto-sync disabled; no PocketBase service/resources have been deployed.
 - Existing Render Node.js service: unchanged.
 - Netlify production site and production branch: unchanged.
