@@ -8,6 +8,9 @@ on:
     branches:
       - production-deploy
 
+permissions:
+  contents: read
+
 concurrency:
   group: sign-talk-ai-checks-${{ github.ref }}
   cancel-in-progress: true
