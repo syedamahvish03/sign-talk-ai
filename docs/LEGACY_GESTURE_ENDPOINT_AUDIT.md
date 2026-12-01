@@ -11,11 +11,11 @@ This review covers the existing `/.netlify/functions/get-gestures` and `/.netlif
 - Authenticated reads combine the public legacy seed library with only the signed-in user's private samples. Unauthenticated reads continue to return the legacy public seed library for backward-compatible recognition.
 - The write endpoint retains a 16 KiB request limit, 1–100 character names, exactly 21 finite-number points, strict JSON parsing, and generic error responses.
 - Both endpoints are method-restricted and avoid exposing internal storage or authentication error details.
-- The browser now obtains the active Supabase session token for private reads and writes. It never sends a client-supplied owner ID.
+- When the configured provider is Supabase, the browser obtains its active Supabase session token for private reads and writes. When Firebase is selected, personal-sign reads and writes use the Firebase adapter and Firestore instead. The browser never sends a client-supplied owner ID.
 
 ## Required Netlify function environment
 
-Before deploying this feature branch, configure these environment variables for Netlify Functions:
+These variables are required only if the Supabase compatibility provider remains enabled and the legacy private-write route is used. They are not required by the Firebase personal-sign Firestore path. Before deploying with Supabase compatibility enabled, configure these environment variables for Netlify Functions:
 
 - `SUPABASE_URL`: the existing Supabase project URL.
 - `SUPABASE_PUBLISHABLE_KEY`: the existing Supabase publishable key.
@@ -34,7 +34,7 @@ These values are already used by the browser's Supabase client; the server funct
 - Test valid and invalid bearer tokens against a configured Supabase project.
 - Verify two test accounts cannot read or overwrite each other's private sample keys.
 - Verify sign-out removes access to private samples while public legacy samples remain readable.
-- Configure the two Netlify environment variables before deployment.
+- If retaining the Supabase compatibility provider, configure the two Netlify environment variables before deployment.
 - Keep the existing Netlify Blobs store and shared seed data until migration and rollback are verified.
 
 No production function, Netlify setting, live deployment, or production branch was changed during this feature-branch work. Deployment and production cutover still require explicit approval.
