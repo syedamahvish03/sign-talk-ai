@@ -62,6 +62,11 @@
     let profileSaved=true;
     try {
       await user.updateProfile({displayName:cleanName});
+    } catch(error) {
+      // Firestore still receives the requested display name below.
+      console.warn("Account display name update is pending.");
+    }
+    try {
       await userRef(user.uid).set(profile,{merge:true});
       profileCache[user.uid]=profile;
     } catch(error) {
