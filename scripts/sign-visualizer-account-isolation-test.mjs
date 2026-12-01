@@ -47,7 +47,7 @@ test("speech sign cue cache never exposes account A personal signs to account B"
     listPersonalSigns() {
       const id = activeUser.id;
       personalCalls[id]++;
-      return id === "account-A" ? accountAPersonal : Promise.resolve([sign("hello-B")]);
+      return id === "account-A" ? accountAPersonal : Promise.resolve([sign("hello-b")]);
     },
   };
   const window = {
@@ -55,7 +55,7 @@ test("speech sign cue cache never exposes account A personal signs to account B"
     SignTalkBackend: backend,
     addEventListener(type, callback) { (listeners[type] ||= []).push(callback); },
     setTimeout() {},
-    getSignTalkSpeechTranscript() { return "hello"; },
+    getSignTalkSpeechTranscript() { return "hello-b"; },
   };
   vm.runInContext(readFileSync("sign-visualizer.js", "utf8"), vm.createContext({
     window, document, console,
@@ -67,13 +67,13 @@ test("speech sign cue cache never exposes account A personal signs to account B"
   activeUser = { id: "account-B", sign_language: "ISL" };
   for (const callback of listeners["sign-talk-auth-change"] || []) callback();
   await new Promise((resolve) => setImmediate(resolve));
-  resolveAccountA([sign("hello-A")]);
+  resolveAccountA([sign("hello-a")]);
   await new Promise((resolve) => setImmediate(resolve));
   await new Promise((resolve) => setImmediate(resolve));
 
   const cards = container.children.find((child) => child.className === "speech-sign-cue-grid");
   assert.ok(cards, "Account B should receive its own matching sign cue.");
-  assert.equal(cards.children[0].children[0].textContent, "hello");
+  assert.equal(cards.children[0].children[0].textContent, "hello-b");
   assert.equal(cards.children[0].children[2].textContent, "Your static personal sign");
   assert.equal(personalCalls["account-A"], 1);
   assert.equal(personalCalls["account-B"], 1);
