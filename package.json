@@ -5,11 +5,12 @@
   "scripts": {
     "start": "node server.js",
     "test:smoke": "node scripts/frontend-smoke-test.mjs",
-    "test": "npm run test:smoke && npm run test:auth && npm run test:firebase-auth && npm run test:history && npm run test:speech",
+    "test": "npm run test:smoke && npm run test:auth && npm run test:firebase-auth && npm run test:history && npm run test:speech && npm run test:account-settings",
     "test:auth": "node --test scripts/supabase-auth-test.mjs",
     "test:firebase-auth": "node --test scripts/firebase-auth-adapter-test.mjs",
     "test:history": "node --test scripts/history-account-isolation-test.mjs",
-    "test:speech": "node --test scripts/speech-account-isolation-test.mjs"
+    "test:speech": "node --test scripts/speech-account-isolation-test.mjs",
+    "test:account-settings": "node --test scripts/account-settings-isolation-test.mjs"
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.3",
