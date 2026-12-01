@@ -181,6 +181,8 @@ const backendBridge = readFileSync("backend-bridge.js", "utf8");
 const firestoreRules = readFileSync("firestore.rules", "utf8");
 const firebaseRulesTest = readFileSync("scripts/firebase-rules-test.cjs", "utf8");
 const firebaseConfig = readFileSync("sign-talk-config.js", "utf8");
+assert.ok(!/console\\.(?:log|info|debug|warn|error)\\([^\\n]*,\\s*error\\s*\\)/.test(firebaseAdapter),
+  "Firebase diagnostics must not expose raw authentication or profile error objects.");
 const firestoreIndexes = JSON.parse(readFileSync("firestore.indexes.json", "utf8"));
 assert.ok(html.includes('src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"') &&
   html.includes('src="firebase-client.js"') && html.includes('src="backend-bridge.js"'),
