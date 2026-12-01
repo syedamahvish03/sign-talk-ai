@@ -14,7 +14,13 @@
 
   let cachedSigns = null;
   let cachedLanguage = "";
+  let cachedOwnerId = null;
   let renderVersion = 0;
+
+  function currentOwnerId() {
+    const user = window.SignTalkBackend?.getCurrentUser();
+    return user?.id || user?.uid || null;
+  }
 
   function normalize(value) {
     return String(value || "")
@@ -38,18 +44,26 @@
     }
 
     const user = window.SignTalkBackend.getCurrentUser();
-    const published = await window.SignTalkBackend.listPublishedSigns(languageCode).catch(() => []);
-    const personal = user
-      ? await window.SignTalkBackend.listPersonalSigns().catch(() => [])
-      : [];
+    const ownerId = user?.id || user?.uid || null;
+    if (cachedSigns && cachedLanguage === languageCode && cachedOwnerId === ownerId) return cachedSigns;
+    const [published, personal] = await Promise.all([
+      window.SignTalkBackend.listPublishedSigns(languageCode).catch(() => []),
+      user ? window.SignTalkBackend.listPersonalSigns().catch(() => []) : Promise.resolve([]),
+    ]);
+    // A request started for one account must never populate another account's cache.
+    if (currentOwnerId() !== ownerId) return [];
+    const validLandmarks = (points) => Array.isArray(points) && points.length === 21 &&
+      points.every((point) => point && Number.isFinite(point.x) && Number.isFinite(point.y) &&
+        point.x >= -1 && point.x <= 1 && point.y >= -1 && point.y <= 1);
     const signs = [
       ...(Array.isArray(personal) ? personal.filter((sign) =>
         sign.is_active !== false && sign.language_code === languageCode) : []),
       ...(Array.isArray(published) ? published : []),
-    ].filter((sign) => Array.isArray(sign.landmarks) && sign.landmarks.length === 21);
+    ].filter((sign) => validLandmarks(sign.landmarks));
 
     cachedSigns = signs;
     cachedLanguage = languageCode;
+    cachedOwnerId = ownerId;
     return signs;
   }
 
@@ -164,12 +178,13 @@
     }
 
     const user = window.SignTalkBackend.getCurrentUser();
+    const ownerId = user?.id || user?.uid || null;
     const languageCode = user?.sign_language || "ISL";
     showMessage("Looking for matching sign references…");
 
     try {
       const signs = await getSigns(languageCode);
-      if (version !== renderVersion || !window.SignTalkBackend.getCurrentUser()) return;
+      if (version !== renderVersion || currentOwnerId() !== ownerId || !ownerId) return;
       const words = text.trim().split(/\s+/).filter(Boolean).slice(0, 36);
       const { matches, missing } = matchWords(words, signs);
       container.replaceChildren();
@@ -225,6 +240,8 @@
 
   window.addEventListener("sign-talk-personal-signs-updated", () => {
     cachedSigns = null;
+    cachedLanguage = "";
+    cachedOwnerId = null;
     const transcript = window.getSignTalkSpeechTranscript?.() || "";
     if (transcript) renderCues(transcript);
   });
