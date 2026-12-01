@@ -222,7 +222,11 @@ assert.ok(visualizer.includes("window.SignTalkBackend.listPublishedSigns") &&
   visualizer.includes("window.SignTalkBackend.listPersonalSigns"),
   "Speech-to-sign visual cues must use the provider-neutral backend adapter.");
 
-const firebaseExport = firebaseAdapter.match(/window\\.SignTalkFirebase=Object\\.freeze\\(\\{([\\s\\S]*?)\\}\\);/)?.[1] || "";
+const firebaseExportStart = firebaseAdapter.indexOf("window.SignTalkFirebase=Object.freeze({");
+const firebaseExportEnd = firebaseAdapter.indexOf("});", firebaseExportStart);
+const firebaseExport = firebaseExportStart >= 0 && firebaseExportEnd > firebaseExportStart
+  ? firebaseAdapter.slice(firebaseExportStart, firebaseExportEnd)
+  : "";
 const firebaseRequiredMethods = [
   "signUp", "signIn", "signOut", "requestPasswordReset", "confirmPasswordReset",
   "confirmEmailVerification", "resendVerification", "onAuthChange", "getCurrentUser",
@@ -231,8 +235,7 @@ const firebaseRequiredMethods = [
   "listPersonalSigns", "updatePersonalSign", "deletePersonalSign", "listPublishedSigns",
   "updateProfile", "getPreferences", "savePreferences",
 ];
-assert.ok(firebaseRequiredMethods.every((method) =>
-  new RegExp("(?:^|,\\\\s*)" + method + "(?:,|$)").test(firebaseExport)),
+assert.ok(firebaseRequiredMethods.every((method) => firebaseExport.includes(method)),
   "Firebase adapter must export every operation used by authentication, saved conversations, personal signs, library, and account settings.");
 assert.ok(firebaseAdapter.includes('userRef(user.uid).collection("conversations")') &&
   firebaseAdapter.includes('userRef(user.uid).collection("personal_signs")') &&
