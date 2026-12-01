@@ -3,23 +3,30 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function owns(uid) { return signedIn() && request.auth.uid == uid; }
+    function verifiedOwner(uid) { return owns(uid) && request.auth.token.email_verified == true; }
     match /users/{uid} {
-      allow read, create, update, delete: if owns(uid);
+      // Allow a new, unverified account to create only its basic profile so signup can send a verification email.
+      allow create: if owns(uid)
+        && request.resource.data.keys().hasOnly(['display_name', 'sign_language', 'created_at'])
+        && request.resource.data.display_name is string
+        && request.resource.data.display_name.size() <= 100
+        && request.resource.data.sign_language in ['ISL', 'ASL', 'BSL'];
+      allow read, update, delete: if verifiedOwner(uid);
       match /conversations/{cid} {
-        allow read, delete: if owns(uid) && resource.data.owner_id == uid;
-        allow create: if owns(uid) && request.resource.data.owner_id == uid;
-        allow update: if owns(uid) && resource.data.owner_id == uid && request.resource.data.owner_id == uid;
+        allow read, delete: if verifiedOwner(uid) && resource.data.owner_id == uid;
+        allow create: if verifiedOwner(uid) && request.resource.data.owner_id == uid;
+        allow update: if verifiedOwner(uid) && resource.data.owner_id == uid && request.resource.data.owner_id == uid;
         match /messages/{mid} {
-          function parentOwned() { return owns(uid) && get(/databases/$(database)/documents/users/$(uid)/conversations/$(cid)).data.owner_id == uid; }
+          function parentOwned() { return verifiedOwner(uid) && get(/databases/$(database)/documents/users/$(uid)/conversations/$(cid)).data.owner_id == uid; }
           allow read, delete: if parentOwned() && resource.data.owner_id == uid;
           allow create: if parentOwned() && request.resource.data.owner_id == uid;
           allow update: if parentOwned() && resource.data.owner_id == uid && request.resource.data.owner_id == uid;
         }
       }
       match /personal_signs/{sid} {
-        allow read, delete: if owns(uid) && resource.data.owner_id == uid;
-        allow create: if owns(uid) && request.resource.data.owner_id == uid;
-        allow update: if owns(uid) && resource.data.owner_id == uid && request.resource.data.owner_id == uid;
+        allow read, delete: if verifiedOwner(uid) && resource.data.owner_id == uid;
+        allow create: if verifiedOwner(uid) && request.resource.data.owner_id == uid;
+        allow update: if verifiedOwner(uid) && resource.data.owner_id == uid && request.resource.data.owner_id == uid;
       }
     }
     match /sign_library/{sid} { allow read: if resource.data.is_published == true; allow create, update, delete: if false; }
