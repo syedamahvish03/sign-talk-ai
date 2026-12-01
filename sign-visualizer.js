@@ -68,6 +68,7 @@
 
   function drawHand(canvas, landmarks, fixedBounds = null) {
     const ctx = canvas.getContext("2d");
+    if (!ctx) return;
     const width = canvas.width;
     const height = canvas.height;
     const padding = 22;
@@ -111,7 +112,8 @@
     if (!Array.isArray(frames) || frames.length < 2) return false;
     const safeFrames = frames.slice(0, 60).filter((frame) =>
       Array.isArray(frame) && frame.length === 21 &&
-      frame.every((point) => point && Number.isFinite(point.x) && Number.isFinite(point.y)));
+      frame.every((point) => point && Number.isFinite(point.x) && Number.isFinite(point.y) &&
+        point.x >= -1 && point.x <= 1 && point.y >= -1 && point.y <= 1));
     if (safeFrames.length < 2) return false;
 
     const allPoints = safeFrames.flat();
