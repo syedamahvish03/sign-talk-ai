@@ -155,7 +155,7 @@ assert.ok(account.indexOf("savePreferences") < account.indexOf("updateProfile"),
   "Account preferences must save before the profile auth refresh to avoid overwriting pending changes.");
 assert.ok(account.includes("enabled: false, rate: 0.9") && account.includes('displayName.value = ""'),
   "Account-specific settings must be cleared when a user signs out.");
-assert.ok(visualizer.includes("renderVersion") && visualizer.includes("!window.SignTalkPocketBase.getCurrentUser()"),
+assert.ok(visualizer.includes("renderVersion") && visualizer.includes("!window.SignTalkBackend.getCurrentUser()"),
   "Speech sign cues must ignore stale personal sign results after sign-out.");
 assert.ok(visualizer.includes("drawHand") && visualizer.includes("listPublishedSigns") && visualizer.includes("animateHand"),
   "Speech-to-sign visual cues are not connected to the sign library or temporal animation.");
@@ -170,4 +170,41 @@ assert.ok(gestures.includes("captureTemporalLandmarks") && gestures.includes("la
 assert.ok(readFileSync("pocketbase-client.js", "utf8").includes("landmark_frames"),
   "PocketBase personal sign adapter does not persist temporal frames.");
 
-console.log("Frontend integration smoke checks passed.");
+const firebaseAdapter = readFileSync("firebase-client.js", "utf8");
+const backendBridge = readFileSync("backend-bridge.js", "utf8");
+const firestoreRules = readFileSync("firestore.rules", "utf8");
+const firebaseConfig = readFileSync("sign-talk-config.js", "utf8");
+assert.ok(html.includes('src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"') &&
+  html.includes('src="firebase-client.js"') && html.includes('src="backend-bridge.js"'),
+  "Firebase SDK and adapter must load before the authentication and application scripts.");
+assert.ok(firebaseAdapter.includes("createUserWithEmailAndPassword") &&
+  firebaseAdapter.includes("signInWithEmailAndPassword") &&
+  firebaseAdapter.includes("sendPasswordResetEmail") &&
+  firebaseAdapter.includes("sendEmailVerification"),
+  "Firebase authentication must support signup, sign-in, password recovery, and email verification.");
+assert.ok(firebaseAdapter.includes("listConversations") && firebaseAdapter.includes("saveMessage") &&
+  firebaseAdapter.includes("savePersonalSign") && firebaseAdapter.includes("listPublishedSigns") &&
+  firebaseAdapter.includes("savePreferences"),
+  "Firebase adapter is missing a required account, conversation, sign, or preference operation.");
+assert.ok(firebaseAdapter.includes("!credential.user.emailVerified") &&
+  firebaseAdapter.includes("Please verify your email address before signing in."),
+  "Unverified Firebase accounts must not be allowed into the application.");
+assert.ok(firestoreRules.includes("request.auth.uid == uid") &&
+  firestoreRules.includes("request.resource.data.owner_id == uid") &&
+  firestoreRules.includes("resource.data.owner_id == uid") &&
+  firestoreRules.includes("resource.data.is_published == true") &&
+  firestoreRules.includes("allow create, update, delete: if false"),
+  "Firestore rules must enforce per-user ownership and published-only public signs.");
+assert.ok(backendBridge.includes("provider === \"firebase\"") &&
+  backendBridge.includes("firebaseConfig?.apiKey") &&
+  backendBridge.includes("provider === \"pocketbase\""),
+  "Provider bridge must select only a fully configured backend.");
+assert.ok(firebaseConfig.includes('authProvider: "supabase"') && firebaseConfig.includes("firebaseConfig: null"),
+  "Firebase cutover must remain disabled until the user supplies their Firebase web configuration.");
+assert.ok(auth.includes("usesFirebaseAuth") && auth.includes("SignTalkFirebase") &&
+  auth.includes("activeAuthBackend().resendVerification"),
+  "Auth forms must route Firebase authentication and verification through the Firebase adapter.");
+assert.ok(visualizer.includes("window.SignTalkBackend.listPublishedSigns") &&
+  visualizer.includes("window.SignTalkBackend.listPersonalSigns"),
+  "Speech-to-sign visual cues must use the provider-neutral backend adapter.");
+console.log("Frontend and Firebase integration smoke checks passed.");
