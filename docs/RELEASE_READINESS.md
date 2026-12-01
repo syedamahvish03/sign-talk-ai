@@ -13,8 +13,10 @@ Do not add a billing account or upgrade Firebase to Blaze. No paid Render servic
 
 - Firebase client adapter, provider bridge, Firestore rules/indexes, and setup documentation are present on `feature/pocketbase-migration-audit`.
 - The configuration intentionally remains on the existing Supabase provider with `firebaseConfig: null`. This prevents an incomplete Firebase setup from being activated.
-- Automated frontend integration smoke tests, Firestore Emulator security-rule tests, PocketBase migration compatibility checks, and the read-only dependency audit passed on commit `f8e1824bd6b7` (December 1, 2026).
-- These checks validate repository code and emulator behavior only. They do **not** prove that a real Firebase project, email delivery, or browser end-to-end flows are configured.
+- Frontend integration smoke tests and PocketBase migration compatibility checks passed in the latest recorded backend run. The Firestore Emulator suite failed on the strict personal-sign rule because nested landmark validation exceeded Firestore's 1,000-expression evaluation limit.
+- A follow-up rules change on commit `8839238e93856d72eb751416944a27f306a78ae1` limits server-side landmark validation to the 21-point array shape and bounded frame count; coordinate validation remains in the client adapter. This change has **not yet been confirmed by a successful emulator run** and must remain a release blocker until verified.
+- Earlier frontend, emulator, compatibility, and dependency checks on prior commits are historical results, not proof that the current branch is green.
+- Repository tests do **not** prove that a real Firebase project, email delivery, or browser end-to-end flows are configured.
 - No Firebase project has been connected, no legacy user data has been migrated, and no production cutover or deployment has occurred.
 - The live Netlify site and `production-deploy` branch remain outside this feature-branch work.
 
