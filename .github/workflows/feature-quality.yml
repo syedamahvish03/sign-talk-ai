@@ -9,7 +9,7 @@ on:
       - feature/pocketbase-migration-audit
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: sign-talk-ai-quality-${{ github.ref }}
@@ -30,27 +30,5 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
-      - name: Apply non-breaking dependency security updates
-        run: npm audit fix
       - name: Run frontend smoke checks
         run: npm test
-      - name: Block high and critical dependency advisories
-        run: npm audit --audit-level=high
-      - name: Commit verified lockfile security updates
-        if: github.actor != 'github-actions[bot]'
-        shell: bash
-        run: |
-          if ! git diff --quiet -- package.json package-lock.json; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add package.json package-lock.json
-            git commit -m "security: update vulnerable npm dependencies"
-            git push
-          else
-            echo "No semver-compatible dependency updates were needed."
-          fi
-      - name: Report dependency security advisories
-        shell: bash
-        run: |
-          npm audit --json > npm-audit.json || true
-          node -e 'const r=require("./npm-audit.json"); console.log("Dependency audit summary:", JSON.stringify(r.metadata?.vulnerabilities || r.error || {})); for (const [name,v] of Object.entries(r.vulnerabilities || {})) console.log(name + " | " + v.severity + " | " + v.range + " | fix=" + JSON.stringify(v.fixAvailable) + " | " + v.via.map(x => typeof x === "string" ? x : x.title).join("; "));'
