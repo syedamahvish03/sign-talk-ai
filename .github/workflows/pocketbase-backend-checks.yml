@@ -20,6 +20,12 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Set up Java for the Firestore emulator
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: Check PocketBase migration JavaScript syntax
         shell: bash
         run: |
@@ -29,6 +35,8 @@ jobs:
           done
           node --check pocketbase-client.js
           node --check firebase-client.js
+          node --check backend-bridge.js
+          node --check scripts/firebase-rules-test.cjs
           node --check backend-bridge.js
           node --check auth.js
           node --check script.js
@@ -53,3 +61,10 @@ jobs:
 
       - name: Start PocketBase and verify migrated collections
         run: bash scripts/pocketbase-smoke-test.sh sign-talk-ai-pocketbase:ci
+
+      - name: Test Firebase Firestore ownership rules in the emulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-package-lock firebase@10.14.1 @firebase/rules-unit-testing@3.0.4 firebase-tools@13.24.2
+          npx firebase emulators:exec --only firestore --project demo-sign-talk-ai --non-interactive "node scripts/firebase-rules-test.cjs"
