@@ -1,0 +1,36 @@
+name: Firestore security rules
+
+on:
+  push:
+    branches:
+      - feature/pocketbase-migration-audit
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sign-talk-ai-firestore-rules-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  firestore-rules:
+    name: Firestore emulator authorization tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Set up Java for the Firestore emulator
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install isolated test tooling
+        run: npm install --no-save --package-lock=false firebase@10.14.1 @firebase/rules-unit-testing@3.0.3 firebase-tools@14.12.1
+      - name: Run Firestore authorization tests in the emulator
+        run: npx firebase emulators:exec --only firestore --project demo-sign-talk-ai "node scripts/firebase-rules-test.cjs"
