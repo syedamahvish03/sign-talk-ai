@@ -179,4 +179,5 @@ test("Firebase does not expose an authenticated session when the verified profil
   await harness.triggerAuthChange();
 
   assert.deepEqual(emittedUsers, [null]);
+  assert.equal(harness.api.getCurrentUser(), null);
 });
