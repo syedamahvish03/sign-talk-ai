@@ -221,4 +221,27 @@ assert.ok(firebaseAdapter.includes("function toUser(user, profile = user ?"),
 assert.ok(visualizer.includes("window.SignTalkBackend.listPublishedSigns") &&
   visualizer.includes("window.SignTalkBackend.listPersonalSigns"),
   "Speech-to-sign visual cues must use the provider-neutral backend adapter.");
+
+const firebaseExport = firebaseAdapter.match(/window\\.SignTalkFirebase=Object\\.freeze\\(\\{([\\s\\S]*?)\\}\\);/)?.[1] || "";
+const firebaseRequiredMethods = [
+  "signUp", "signIn", "signOut", "requestPasswordReset", "confirmPasswordReset",
+  "confirmEmailVerification", "resendVerification", "onAuthChange", "getCurrentUser",
+  "createConversation", "listConversations", "saveMessage", "listMessages",
+  "updateConversation", "finishConversation", "deleteConversation", "savePersonalSign",
+  "listPersonalSigns", "updatePersonalSign", "deletePersonalSign", "listPublishedSigns",
+  "updateProfile", "getPreferences", "savePreferences",
+];
+assert.ok(firebaseRequiredMethods.every((method) =>
+  new RegExp("(?:^|,\\\\s*)" + method + "(?:,|$)").test(firebaseExport)),
+  "Firebase adapter must export every operation used by authentication, saved conversations, personal signs, library, and account settings.");
+assert.ok(firebaseAdapter.includes('userRef(user.uid).collection("conversations")') &&
+  firebaseAdapter.includes('userRef(user.uid).collection("personal_signs")') &&
+  firestoreRules.includes("match /users/{uid}") &&
+  firestoreRules.includes("match /conversations/{cid}") &&
+  firestoreRules.includes("match /personal_signs/{sid}"),
+  "Firebase private data paths must remain nested under the authenticated user's Firestore document and match the ownership rules.");
+assert.ok(firebaseAdapter.includes('collection("sign_library")') &&
+  firestoreRules.includes("match /sign_library/{sid}") &&
+  firebaseAdapter.includes('.where("is_published","==",true)'),
+  "Firebase public sign-library reads must target only published root-level records.");
 console.log("Frontend and Firebase integration smoke checks passed.");
