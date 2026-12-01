@@ -185,8 +185,15 @@ if (signupForm) {
       showAuthMessage("Creating your account...");
 
       const result = await signUpUser(name, email, password);
+      const signupIssues = [];
       if ((usesPocketBaseAuth() || usesFirebaseAuth()) && result?.verificationSent === false) {
-        showAuthMessage("Account created, but the verification email could not be sent. Open the sign-in screen and use “Resend verification email” after mail delivery is configured.", true);
+        signupIssues.push("the verification email could not be sent; use “Resend verification email” after signing in");
+      }
+      if (usesFirebaseAuth() && result?.profileSaved === false) {
+        signupIssues.push("your account profile setup is pending and will be repaired after email verification when you sign in");
+      }
+      if (signupIssues.length) {
+        showAuthMessage("Account created, but " + signupIssues.join("; ") + ".", true);
       } else {
         showAuthMessage("Account created. Check your email to verify your account.");
       }
