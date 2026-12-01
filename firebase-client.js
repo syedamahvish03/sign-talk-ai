@@ -57,22 +57,45 @@
     if(!["ISL","ASL","BSL"].includes(language)) throw new Error("Choose ISL, ASL, or BSL.");
     const credential=await auth.createUserWithEmailAndPassword(cleanEmail,cleanPassword);
     const user=credential.user;
-    await user.updateProfile({displayName:cleanName});
     const profile={display_name:cleanName,sign_language:language,
       created_at:window.firebase.firestore.FieldValue.serverTimestamp()};
-    await userRef(user.uid).set(profile,{merge:true});
-    profileCache[user.uid]=profile; currentUser=null;
+    let profileSaved=true;
+    try {
+      await user.updateProfile({displayName:cleanName});
+      await userRef(user.uid).set(profile,{merge:true});
+      profileCache[user.uid]=profile;
+    } catch(error) {
+      // Do not strand a newly created account: verification can complete first,
+      // and ensureProfile() repairs the profile on the next verified sign-in.
+      console.warn("Account profile setup is pending.");
+      profileSaved=false;
+      profileCache[user.uid]={display_name:cleanName,sign_language:language};
+    }
+    currentUser=null;
     let verificationSent=true;
     try { await user.sendEmailVerification({url:window.location.origin}); }
     catch(error) { console.warn("Verification email could not be sent."); verificationSent=false; }
-    return {user:toUser(user,profile),verificationSent};
+    return {user:toUser(user,profileCache[user.uid]||profile),verificationSent,profileSaved};
+  }
+  async function ensureProfile(user) {
+    const ref=userRef(user.uid);
+    const snap=await ref.get();
+    if(snap.exists) {
+      profileCache[user.uid]=snap.data()||{};
+      return profileCache[user.uid];
+    }
+    const fallbackName=String(user.displayName||user.email?.split("@")[0]||"Sign Talk User").trim().slice(0,100)||"Sign Talk User";
+    const profile={display_name:fallbackName,sign_language:"ISL",
+      created_at:window.firebase.firestore.FieldValue.serverTimestamp()};
+    await ref.set(profile,{merge:true});
+    profileCache[user.uid]={display_name:fallbackName,sign_language:"ISL"};
+    return profileCache[user.uid];
   }
   async function signIn(email,password) {
     const {auth}=getServices();
     const credential=await auth.signInWithEmailAndPassword(String(email).trim().toLowerCase(),password);
     if (!credential.user.emailVerified) { throw new Error("Please verify your email address before signing in. You can resend the verification link below."); }
-    const snap=await userRef(credential.user.uid).get();
-    profileCache[credential.user.uid]=snap.exists?snap.data():{};
+    await ensureProfile(credential.user);
     currentUser=toUser(credential.user);
     return {user:currentUser};
   }
@@ -108,9 +131,8 @@
       const version = ++authStateVersion;
       if(!user || !user.emailVerified){currentUser=null;callback(null);return;}
       try {
-        const snap=await userRef(user.uid).get();
+        await ensureProfile(user);
         if(version!==authStateVersion)return;
-        profileCache[user.uid]=snap.exists?snap.data():{};
       } catch(error) {
         if(version!==authStateVersion)return;
         console.error("Could not load account profile.");
