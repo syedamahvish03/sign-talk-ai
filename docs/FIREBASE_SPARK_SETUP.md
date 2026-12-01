@@ -25,7 +25,7 @@ This project is prepared for Firebase's no-cost Spark plan. Do not upgrade to Bl
    `firebase deploy --only firestore:rules,firestore:indexes`
 5. Confirm the project selected in Firebase CLI is the same project created above.
 
-The rules keep each user's profile, conversations, messages, and personal signs inside that user's own account path. The public sign library is read-only and only published records are readable by visitors.
+The rules keep each user's profile, conversations, messages, and personal signs inside that user's own account path. An unverified account can create only its minimal profile record so signup can send a verification email; it cannot read its profile or access private data until Firebase marks its email as verified. The public sign library is read-only and only published records are readable by visitors.
 
 ## Add the web configuration
 
