@@ -5,7 +5,7 @@
   const userRef = (uid) => getServices().db.collection("users").doc(uid || requireUser().uid);
   function getServices() {
     const config = window.SIGNTALK_CONFIG?.firebaseConfig;
-    if (!config?.apiKey || !config?.projectId) throw new Error("Firebase web app configuration is missing.");
+    if (!config?.apiKey || !config?.authDomain || !config?.projectId || !config?.appId) throw new Error("Firebase web app configuration is incomplete. Add apiKey, authDomain, projectId, and appId.");
     if (!window.firebase?.auth || !window.firebase?.firestore) throw new Error("Firebase SDK did not load.");
     if (!app) {
       app = window.firebase.apps?.length ? window.firebase.app() : window.firebase.initializeApp(config);
