@@ -5,6 +5,10 @@
       "queryScope": "COLLECTION",
       "fields": [
         {
+          "fieldPath": "owner_id",
+          "order": "ASCENDING"
+        },
+        {
           "fieldPath": "updated_at",
           "order": "DESCENDING"
         }
@@ -15,6 +19,10 @@
       "queryScope": "COLLECTION",
       "fields": [
         {
+          "fieldPath": "owner_id",
+          "order": "ASCENDING"
+        },
+        {
           "fieldPath": "created_at",
           "order": "DESCENDING"
         }
@@ -24,6 +32,10 @@
       "collectionGroup": "messages",
       "queryScope": "COLLECTION",
       "fields": [
+        {
+          "fieldPath": "owner_id",
+          "order": "ASCENDING"
+        },
         {
           "fieldPath": "sequence",
           "order": "ASCENDING"
