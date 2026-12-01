@@ -146,7 +146,7 @@
         setStatus(error.message || "Could not save preferences.", true);
       }
     } finally {
-      saveButton.disabled = false;
+      saveButton.disabled = !providerReady() || !window.SignTalkBackend.getCurrentUser();
     }
   });
 
