@@ -51,14 +51,15 @@ function showPasswordResetView() {
   showAuthMessage("");
 }
 
-function usesPocketBaseAuth() {
-  return window.SIGNTALK_CONFIG?.authProvider === "pocketbase";
-}
+function usesPocketBaseAuth() { return window.SIGNTALK_CONFIG?.authProvider === "pocketbase"; }
+function usesFirebaseAuth() { return window.SIGNTALK_CONFIG?.authProvider === "firebase"; }
+function activeAuthBackend() { return usesFirebaseAuth() ? window.SignTalkFirebase : window.SignTalkPocketBase; }
 
-if (showResetButton) showResetButton.hidden = !(usesPocketBaseAuth() && Boolean(window.SIGNTALK_CONFIG?.pocketbaseUrl));
-if (showResendVerificationButton) showResendVerificationButton.hidden = !(usesPocketBaseAuth() && Boolean(window.SIGNTALK_CONFIG?.pocketbaseUrl));
+if (showResetButton) showResetButton.hidden = !(usesPocketBaseAuth() || usesFirebaseAuth());
+if (showResendVerificationButton) showResendVerificationButton.hidden = !usesPocketBaseAuth();
 
 async function signUpUser(name, email, password) {
+  if (usesFirebaseAuth()) return window.SignTalkFirebase.signUp({name,email,password,signLanguage:document.getElementById("sign-language-select")?.value||"ISL"});
   if (usesPocketBaseAuth()) {
     if (!window.SignTalkPocketBase) throw new Error("PocketBase client is not loaded.");
     return window.SignTalkPocketBase.signUp({ name, email, password });
@@ -76,6 +77,7 @@ async function signUpUser(name, email, password) {
 }
 
 async function signInUser(email, password) {
+  if (usesFirebaseAuth()) return window.SignTalkFirebase.signIn(email,password);
   if (usesPocketBaseAuth()) {
     if (!window.SignTalkPocketBase) throw new Error("PocketBase client is not loaded.");
     return window.SignTalkPocketBase.signIn(email, password);
@@ -86,6 +88,7 @@ async function signInUser(email, password) {
 }
 
 async function requestPasswordResetUser(email) {
+  if (usesFirebaseAuth()) return window.SignTalkFirebase.requestPasswordReset(email);
   if (usesPocketBaseAuth()) {
     return window.SignTalkPocketBase.requestPasswordReset(email);
   }
@@ -96,6 +99,7 @@ async function requestPasswordResetUser(email) {
 }
 
 async function confirmPasswordResetUser(token, password, passwordConfirm) {
+  if (usesFirebaseAuth()) return window.SignTalkFirebase.confirmPasswordReset(token,password,passwordConfirm);
   if (usesPocketBaseAuth()) {
     return window.SignTalkPocketBase.confirmPasswordReset(token, password, passwordConfirm);
   }
@@ -105,6 +109,7 @@ async function confirmPasswordResetUser(token, password, passwordConfirm) {
 }
 
 async function signOutUser() {
+  if (usesFirebaseAuth()) return window.SignTalkFirebase.signOut();
   if (usesPocketBaseAuth()) {
     if (!window.SignTalkPocketBase) throw new Error("PocketBase client is not loaded.");
     window.SignTalkPocketBase.signOut();
@@ -303,6 +308,8 @@ function clearAuthActionQuery() {
   const url = new URL(window.location.href);
   url.searchParams.delete("token");
   url.searchParams.delete("type");
+  url.searchParams.delete("mode");
+  url.searchParams.delete("oobCode");
   window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
 }
 
@@ -312,6 +319,15 @@ async function handleAuthEmailToken() {
   const type = (params.get("type") || "").toLowerCase();
   if (!token) return;
 
+  if (usesFirebaseAuth() && params.get("oobCode")) {
+    const code=params.get("oobCode"), mode=params.get("mode");
+    try {
+      if(mode==="verifyemail"){await window.SignTalkFirebase.confirmEmailVerification(code);showLoginView();showAuthMessage("Email verified. You can now sign in.");}
+      else if(mode==="resetpassword"){showPasswordResetView();document.getElementById("reset-token").value=code;resetConfirmForm.style.display="flex";showAuthMessage("Enter your new password to complete the reset.");}
+      else {showLoginView();showAuthMessage("Unsupported account action.",true);}
+    } catch(error){showLoginView();showAuthMessage(error.message||"Account link is invalid or expired.",true);}
+    return;
+  }
   if (["verify", "verification", "email-verification"].includes(type)) {
     if (!usesPocketBaseAuth()) {
       showLoginView();
@@ -344,10 +360,11 @@ handleAuthEmailToken();
    AUTH STATE
 --------------------------------- */
 
-if (usesPocketBaseAuth()) {
-  if (window.SignTalkPocketBase) {
+if (usesPocketBaseAuth() || usesFirebaseAuth()) {
+  const backend = activeAuthBackend();
+  if (backend) {
     try {
-      window.SignTalkPocketBase.onAuthChange((user) => {
+      backend.onAuthChange((user) => {
         if (user) showApplication(user);
         else {
           window.currentUser = null;
