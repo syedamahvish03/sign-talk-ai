@@ -87,9 +87,18 @@ service cloud.firestore {
           && validConversation(request.resource.data);
 
         match /messages/{mid} {
-          function parentOwned() {
+          function parentPath() {
+            return /databases/$(database)/documents/users/$(uid)/conversations/$(cid);
+          }
+          function parentExistsOwned() {
             return verifiedOwner(uid)
-              && get(/databases/$(database)/documents/users/$(uid)/conversations/$(cid)).data.owner_id == uid;
+              && exists(parentPath())
+              && get(parentPath()).data.owner_id == uid;
+          }
+          function parentAfterOwned() {
+            return verifiedOwner(uid)
+              && existsAfter(parentPath())
+              && getAfter(parentPath()).data.owner_id == uid;
           }
           function validMessage(data) {
             return data.keys().hasOnly([
@@ -105,8 +114,10 @@ service cloud.firestore {
               && data.sequence is number && data.sequence >= 0 && data.sequence <= 1000000
               && data.created_at is timestamp;
           }
-          allow read, delete: if parentOwned() && resource.data.owner_id == uid;
-          allow create: if parentOwned() && validMessage(request.resource.data);
+          allow read, delete: if parentExistsOwned() && resource.data.owner_id == uid;
+          // getAfter permits the parent conversation and its messages to be
+          // created together in one atomic batch without opening orphan writes.
+          allow create: if parentAfterOwned() && validMessage(request.resource.data);
           allow update: if false;
         }
       }
