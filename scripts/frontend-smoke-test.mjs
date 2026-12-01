@@ -202,7 +202,7 @@ assert.ok(firebaseRulesTest.includes("assertFails(deleteDoc(doc(stranger") &&
   firebaseRulesTest.includes("owner-forbidden") &&
   firebaseRulesTest.includes("anonymous-forbidden"),
   "Firestore Emulator tests must cover cross-account deletes, orphan-message denial, and public-library write denial.");
-assert.ok(firestoreRules.includes("request.auth.uid == uid") &&
+assert.ok(firestoreRules.includes("request.auth.uid == uid") && firestoreRules.includes("request.auth.token.email_verified == true") &&
   firestoreRules.includes("request.resource.data.owner_id == uid") &&
   firestoreRules.includes("resource.data.owner_id == uid") &&
   firestoreRules.includes("resource.data.is_published == true") &&
