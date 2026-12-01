@@ -14,12 +14,19 @@ const { doc, setDoc, getDoc, updateDoc, deleteDoc, collection, query, where, get
     const owner = testEnv.authenticatedContext("owner-uid", { email_verified: true }).firestore();
     const stranger = testEnv.authenticatedContext("stranger-uid", { email_verified: true }).firestore();
     const unverified = testEnv.authenticatedContext("unverified-uid", { email_verified: false }).firestore();
+    const unverifiedExtra = testEnv.authenticatedContext("unverified-extra-uid", { email_verified: false }).firestore();
     const anonymous = testEnv.unauthenticatedContext().firestore();
 
     await assertSucceeds(setDoc(doc(unverified, "users/unverified-uid"), {
       display_name: "New account", sign_language: "ISL", created_at: new Date(),
     }));
     await assertFails(getDoc(doc(unverified, "users/unverified-uid")));
+    await assertFails(updateDoc(doc(unverified, "users/unverified-uid"), { display_name: "Changed before verification" }));
+    await assertFails(deleteDoc(doc(unverified, "users/unverified-uid")));
+    await assertFails(setDoc(doc(unverifiedExtra, "users/unverified-extra-uid"), {
+      display_name: "Unverified account", sign_language: "ISL", created_at: new Date(),
+      preferences: { speech_enabled: true },
+    }));
     await assertFails(setDoc(doc(unverified, "users/unverified-uid/conversations/not-yet-verified"), {
       owner_id: "unverified-uid", title: "Blocked until verified",
     }));
