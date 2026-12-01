@@ -50,6 +50,7 @@
   async function signIn(email,password) {
     const {auth}=getServices();
     const credential=await auth.signInWithEmailAndPassword(String(email).trim().toLowerCase(),password);
+    if (!credential.user.emailVerified) { await auth.signOut(); throw new Error("Please verify your email address before signing in."); }
     const snap=await userRef(credential.user.uid).get();
     profileCache[credential.user.uid]=snap.exists?snap.data():{};
     currentUser=toUser(credential.user);
@@ -78,13 +79,13 @@
   function onAuthChange(callback) {
     const {auth}=getServices();
     return auth.onAuthStateChanged(async user=>{
-      if(!user){currentUser=null;profileCache={};callback(null);return;}
+      if(!user || !user.emailVerified){currentUser=null;callback(null);return;}
       try {const snap=await userRef(user.uid).get();profileCache[user.uid]=snap.exists?snap.data():{};}
       catch(error){console.error("Could not load account profile.",error);}
       currentUser=toUser(user);callback(currentUser);
     });
   }
-  function getCurrentUser(){return currentUser||toUser(getServices().auth.currentUser);}
+  function getCurrentUser(){const u=getServices().auth.currentUser; return currentUser||(u?.emailVerified?toUser(u):null);}
   async function requestEmailOTP(){throw new Error("Email OTP is not enabled. Use email and password.");}
   async function signInWithEmailOTP(){throw new Error("Email OTP is not enabled. Use email and password.");}
   async function createConversation({title="New conversation",signLanguage="ISL",direction="mixed"}={}) {
