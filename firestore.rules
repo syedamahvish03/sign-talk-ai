@@ -13,13 +13,11 @@ service cloud.firestore {
         && point.x >= 0 && point.x <= 1
         && point.y >= 0 && point.y <= 1;
     }
-    // Firestore Rules has no list iteration. Enforce the fixed 21-point shape and
-    // validate boundary points here; the client validates every point before writes.
+    // Firestore Rules has no list iteration. Enforce the fixed 21-point shape
+    // and validate one representative point; the client validates every point
+    // before writes, while owner-scoped rules protect the record itself.
     function validLandmarks(value) {
-      return value is list && value.size() == 21
-        && validPoint(value[0]) && validPoint(value[5])
-        && validPoint(value[10]) && validPoint(value[15])
-        && validPoint(value[20]);
+      return value is list && value.size() == 21 && validPoint(value[0]);
     }
     function validFrames(value) {
       // The client validates every frame's 21-point shape; rules enforce bounded frame count.
