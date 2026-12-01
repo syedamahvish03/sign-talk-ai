@@ -67,6 +67,8 @@ Run the local checks:
 
 ```bash
 node --check pocketbase-client.js
+node --check firebase-client.js
+node --check backend-bridge.js
 node --check auth.js
 node --check script.js
 node --check history.js
@@ -78,7 +80,10 @@ node --check sign-visualizer.js
 node --check account-settings.js
 node --check sign-talk-config.js
 node --check scripts/import-legacy-gestures.mjs
-node scripts/frontend-smoke-test.mjs
+node --check scripts/firebase-rules-test.cjs
+npm ci
+npm test
+npm audit --audit-level=moderate
 ```
 
 The GitHub Actions workflow also builds the pinned PocketBase compatibility image and verifies its schema, while Firebase Firestore ownership rules are exercised in the Firebase emulator with two separate users.
