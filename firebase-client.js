@@ -1,7 +1,7 @@
 /* Firebase Spark adapter for Sign Talk AI. */
 (() => {
   "use strict";
-  let app, auth, db, currentUser = null, profileCache = {};
+  let app, auth, db, currentUser = null, profileCache = {}, authStateVersion = 0;
   const userRef = (uid) => getServices().db.collection("users").doc(uid || requireUser().uid);
   function getServices() {
     const config = window.SIGNTALK_CONFIG?.firebaseConfig;
@@ -86,13 +86,25 @@
   function onAuthChange(callback) {
     const {auth}=getServices();
     return auth.onAuthStateChanged(async user=>{
+      const version = ++authStateVersion;
       if(!user || !user.emailVerified){currentUser=null;callback(null);return;}
-      try {const snap=await userRef(user.uid).get();profileCache[user.uid]=snap.exists?snap.data():{};}
-      catch(error){console.error("Could not load account profile.",error);}
+      try {
+        const snap=await userRef(user.uid).get();
+        if(version!==authStateVersion)return;
+        profileCache[user.uid]=snap.exists?snap.data():{};
+      } catch(error) {
+        if(version!==authStateVersion)return;
+        console.error("Could not load account profile.",error);
+      }
+      if(version!==authStateVersion || auth.currentUser?.uid!==user.uid)return;
       currentUser=toUser(user);callback(currentUser);
     });
   }
-  function getCurrentUser(){const u=getServices().auth.currentUser; return currentUser||(u?.emailVerified?toUser(u):null);}
+  function getCurrentUser(){
+    const user=getServices().auth.currentUser;
+    if(!user?.emailVerified)return null;
+    return currentUser?.uid===user.uid?currentUser:toUser(user);
+  }
   async function requestEmailOTP(){throw new Error("Email OTP is not enabled. Use email and password.");}
   async function signInWithEmailOTP(){throw new Error("Email OTP is not enabled. Use email and password.");}
   async function createConversation({title="New conversation",signLanguage="ISL",direction="mixed"}={}) {
