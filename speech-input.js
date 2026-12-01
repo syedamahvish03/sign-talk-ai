@@ -125,11 +125,11 @@
   saveButton?.addEventListener("click", async () => {
     const text = transcript.dataset.finalText || "";
     if (!text) return;
-    if (window.SIGNTALK_CONFIG?.authProvider !== "pocketbase" || !window.SignTalkPocketBase || !window.SIGNTALK_CONFIG?.pocketbaseUrl) {
-      setStatus("Cloud transcript saving will be available after the PocketBase backend is enabled.", true);
+    if (!["pocketbase", "firebase"].includes(window.SIGNTALK_CONFIG?.authProvider) || !window.SignTalkBackend || !window.SIGNTALK_CONFIG?.pocketbaseUrl) {
+      setStatus("Cloud transcript saving will be available after the cloud backend is enabled.", true);
       return;
     }
-    const user = window.SignTalkPocketBase.getCurrentUser();
+    const user = window.SignTalkBackend.getCurrentUser();
     if (!user) {
       setStatus("Please sign in before saving a conversation.", true);
       return;
@@ -139,26 +139,26 @@
     setStatus("Saving transcript to your account…");
     let conversationId = null;
     try {
-      const conversation = await window.SignTalkPocketBase.createConversation({
+      const conversation = await window.SignTalkBackend.createConversation({
         title: `Speech conversation · ${new Date().toLocaleString()}`,
         signLanguage: user.sign_language || "ISL",
         direction: "speech_to_text",
       });
       conversationId = conversation.id;
-      await window.SignTalkPocketBase.saveMessage({
+      await window.SignTalkBackend.saveMessage({
         conversationId: conversation.id,
         content: text,
         sender: "speaker",
         language: languageSelect.value || "en-IN",
         sequence: 1,
       });
-      await window.SignTalkPocketBase.finishConversation(conversation.id);
+      await window.SignTalkBackend.finishConversation(conversation.id);
       saveButton.dataset.savedText = text;
       setStatus("Transcript saved securely to your account.");
       window.dispatchEvent(new Event("sign-talk-conversations-updated"));
     } catch (error) {
       if (conversationId) {
-        try { await window.SignTalkPocketBase.deleteConversation(conversationId); }
+        try { await window.SignTalkBackend.deleteConversation(conversationId); }
         catch (cleanupError) { console.error("Could not clean up incomplete speech conversation:", cleanupError); }
       }
       saveButton.disabled = false;
