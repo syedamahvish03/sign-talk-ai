@@ -13,7 +13,7 @@ Do not add a billing account or upgrade Firebase to Blaze. No paid Render servic
 
 - Firebase client adapter, provider bridge, Firestore rules/indexes, and setup documentation are present on `feature/pocketbase-migration-audit`.
 - The configuration intentionally remains on the existing Supabase provider with `firebaseConfig: null`. This prevents an incomplete Firebase setup from being activated.
-- Automated frontend integration smoke tests, Firestore Emulator security-rule tests, PocketBase migration compatibility checks, and the read-only dependency audit passed on commit `b53226915de1` (December 1, 2026).
+- Automated frontend integration smoke tests, Firestore Emulator security-rule tests, PocketBase migration compatibility checks, and the read-only dependency audit passed on commit `f8e1824bd6b7` (December 1, 2026).
 - These checks validate repository code and emulator behavior only. They do **not** prove that a real Firebase project, email delivery, or browser end-to-end flows are configured.
 - No Firebase project has been connected, no legacy user data has been migrated, and no production cutover or deployment has occurred.
 - The live Netlify site and `production-deploy` branch remain outside this feature-branch work.
@@ -30,10 +30,10 @@ Do not add a billing account or upgrade Firebase to Blaze. No paid Render servic
 
 ## Legacy gesture endpoint security
 
-- The legacy Netlify gesture writer now verifies Supabase access tokens server-side and stores new training samples under the verified user's private Blob key.
-- Authenticated reads combine the existing public seed library with only that user's private samples; unauthenticated reads retain access to the existing public seed library.
-- Before deploying this change, configure Netlify Function environment variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Do not use a service-role key.
-- Verify isolation with two test accounts and confirm sign-out prevents private sample access. See `docs/LEGACY_GESTURE_ENDPOINT_AUDIT.md`.
+- The legacy Netlify gesture writer now verifies Supabase access tokens server-side and stores new samples under the verified user's private Blob key. It is a compatibility path for the Supabase provider, not the selected Firebase data path.
+- The Firebase provider stores personal signs in owner-scoped Firestore collections; it does not call the legacy write endpoint.
+- If the Supabase compatibility path is retained in a deployment, configure Netlify Function variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Do not use a service-role key.
+- The legacy shared read endpoint remains available for existing seed samples. Review the audit and test account isolation before retaining the compatibility path: `docs/LEGACY_GESTURE_ENDPOINT_AUDIT.md`.
 
 ## Data migration still pending
 
