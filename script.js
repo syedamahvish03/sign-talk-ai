@@ -264,6 +264,13 @@ hands.onResults((results) => {
     canvasElement.classList.remove("active");
     gestureDisplay.innerText = "Show Hand";
     currentLandmarks = null;
+    stableFrames = 0;
+    lastDetected = null;
+  }
+
+  if (detected === "Show Hand" || isTraining) {
+    stableFrames = 0;
+    lastDetected = null;
   }
 
   canvasCtx.restore();
@@ -479,15 +486,27 @@ async function startCustomTraining() {
   if (!window.currentUser) {
     return alert("Please sign in before saving a personal sign.");
   }
-  if (useCloudAccount && !window.SignTalkBackend?.getCurrentUser()) {
+  const trainingUserId = window.currentUser.id || window.currentUser.uid || null;
+  const backendUser = useCloudAccount ? window.SignTalkBackend?.getCurrentUser() : null;
+  if (!trainingUserId || (useCloudAccount && backendUser?.id !== trainingUserId)) {
     return alert("Your account session is not ready. Please sign in again.");
   }
+  const isTrainingAccountActive = () => {
+    const currentUserId = window.currentUser?.id || window.currentUser?.uid || null;
+    return currentUserId === trainingUserId &&
+      (!useCloudAccount || window.SignTalkBackend.getCurrentUser()?.id === trainingUserId);
+  };
+  const ensureTrainingAccount = () => {
+    if (!isTrainingAccountActive()) {
+      throw new Error("Training was cancelled because the account changed or signed out.");
+    }
+  };
 
   isTraining = true;
   let savedCount = 0;
   try {
     for (let i = 1; i <= 3; i++) {
-      if (!window.currentUser) throw new Error("Training was cancelled because the account signed out.");
+      ensureTrainingAccount();
       document.getElementById("modal-status").innerText =
         `Prepare to perform ${name} (${i}/3) in 3s...`;
       await new Promise((resolve) => setTimeout(resolve, 3000));
@@ -501,7 +520,7 @@ async function startCustomTraining() {
       document.getElementById("modal-status").innerText =
         `Move through ${name} now — recording movement (${i}/3)...`;
       const frames = await captureTemporalLandmarks(12, 100);
-      if (!window.currentUser) throw new Error("Training was cancelled because the account signed out.");
+      ensureTrainingAccount();
       if (frames.length < 3) {
         document.getElementById("modal-status").innerText =
           "Hand tracking was interrupted. Keep your hand visible and repeat this sample.";
@@ -509,6 +528,7 @@ async function startCustomTraining() {
       }
       const rel = frames[0];
 
+      ensureTrainingAccount();
       if (useCloudAccount) {
         const user = window.SignTalkBackend.getCurrentUser();
         await window.SignTalkBackend.savePersonalSign({
@@ -520,8 +540,13 @@ async function startCustomTraining() {
           frameRate: 10,
           trainingVersion: i,
         });
+        ensureTrainingAccount();
       } else {
         const { data: sessionData } = await window.supabaseClient.auth.getSession();
+        ensureTrainingAccount();
+        if (sessionData?.session?.user?.id !== trainingUserId) {
+          throw new Error("Training was cancelled because the account changed or signed out.");
+        }
         const accessToken = sessionData?.session?.access_token;
         if (!accessToken) throw new Error("Sign in again before saving personal signs.");
         const response = await fetch("/.netlify/functions/update-gesture", {
@@ -533,6 +558,7 @@ async function startCustomTraining() {
           body: JSON.stringify({ name: `${name}_v${i}`, points: rel }),
         });
         if (!response.ok) throw new Error("Could not save the trained gesture.");
+        ensureTrainingAccount();
       }
       savedCount++;
     }
