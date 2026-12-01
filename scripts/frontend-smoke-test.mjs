@@ -121,6 +121,8 @@ assert.ok(gestures.includes("saveToHistoryFile") && !gestures.includes("innerHTM
   "Recognized sign text must be saved safely without HTML injection.");
 assert.ok(history.includes("sign-talk-auth-change") && history.includes("window.sentenceLog = []"),
   "In-memory conversation history must be cleared on sign out.");
+assert.ok(!/console\\.(?:log|info|debug)\\([^\\n]*entry/.test(history),
+  "Conversation text and transcript entries must never be written to browser diagnostic logs.");
 assert.ok(speech.includes("sign-talk-auth-change") && speech.includes("recognition.stop()") && speech.includes("Sign in before using the microphone"),
   "Microphone recognition must stop and clear when the account signs out.");
 assert.ok(history.includes("saveConversation") || history.includes("save-session-button"),
