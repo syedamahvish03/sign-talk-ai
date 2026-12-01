@@ -10,6 +10,8 @@ const signupView = document.getElementById("signup-view");
 const passwordResetView = document.getElementById("password-reset-view");
 const resetRequestForm = document.getElementById("password-reset-request-form");
 const resetConfirmForm = document.getElementById("password-reset-confirm-form");
+const confirmEmailActionButton = document.getElementById("confirm-email-action");
+let pendingFirebaseVerificationCode = null;
 
 const showSignupButton = document.getElementById("show-signup");
 const showLoginButton = document.getElementById("show-login");
@@ -313,6 +315,25 @@ function clearAuthActionQuery() {
   window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
 }
 
+if (confirmEmailActionButton) {
+  confirmEmailActionButton.addEventListener("click", async () => {
+    if (!pendingFirebaseVerificationCode) return;
+    confirmEmailActionButton.disabled = true;
+    showAuthMessage("Verifying your email address…");
+    try {
+      await window.SignTalkFirebase.confirmEmailVerification(pendingFirebaseVerificationCode);
+      pendingFirebaseVerificationCode = null;
+      confirmEmailActionButton.hidden = true;
+      clearAuthActionQuery();
+      showLoginView();
+      showAuthMessage("Email verified. You can now sign in.");
+    } catch (error) {
+      showAuthMessage(error.message || "Email verification link is invalid or expired.", true);
+      confirmEmailActionButton.disabled = false;
+    }
+  });
+}
+
 async function handleAuthEmailToken() {
   const params = new URLSearchParams(window.location.search);
   const token = params.get("token");
@@ -323,10 +344,32 @@ async function handleAuthEmailToken() {
   if (usesFirebaseAuth() && params.get("oobCode")) {
     const code=params.get("oobCode"), mode=(params.get("mode")||"").toLowerCase();
     try {
-      if(mode==="verifyemail"){await window.SignTalkFirebase.confirmEmailVerification(code);clearAuthActionQuery();showLoginView();showAuthMessage("Email verified. You can now sign in.");}
-      else if(mode==="resetpassword"){showPasswordResetView();document.getElementById("reset-token").value=code;resetConfirmForm.style.display="flex";showAuthMessage("Enter your new password to complete the reset.");}
-      else {showLoginView();showAuthMessage("Unsupported account action.",true);}
-    } catch(error){showLoginView();showAuthMessage(error.message||"Account link is invalid or expired.",true);}
+      if(mode==="verifyemail"){
+        showLoginView();
+        pendingFirebaseVerificationCode=code;
+        if(confirmEmailActionButton){confirmEmailActionButton.hidden=false;confirmEmailActionButton.disabled=false;}
+        showAuthMessage("Click Confirm email address to finish verifying your account.");
+      }
+      else if(mode==="resetpassword"){
+        pendingFirebaseVerificationCode=null;
+        if(confirmEmailActionButton)confirmEmailActionButton.hidden=true;
+        showPasswordResetView();
+        document.getElementById("reset-token").value=code;
+        resetConfirmForm.style.display="flex";
+        showAuthMessage("Enter your new password to complete the reset.");
+      }
+      else {
+        pendingFirebaseVerificationCode=null;
+        if(confirmEmailActionButton)confirmEmailActionButton.hidden=true;
+        showLoginView();
+        showAuthMessage("Unsupported account action.",true);
+      }
+    } catch(error){
+      pendingFirebaseVerificationCode=null;
+      if(confirmEmailActionButton)confirmEmailActionButton.hidden=true;
+      showLoginView();
+      showAuthMessage(error.message||"Account link is invalid or expired.",true);
+    }
     return;
   }
 
