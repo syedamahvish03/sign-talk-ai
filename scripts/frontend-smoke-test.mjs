@@ -222,8 +222,7 @@ assert.ok(visualizer.includes("window.SignTalkBackend.listPublishedSigns") &&
   visualizer.includes("window.SignTalkBackend.listPersonalSigns"),
   "Speech-to-sign visual cues must use the provider-neutral backend adapter.");
 
-const firebaseExportMatch = firebaseAdapter.match(/window\\.SignTalkFirebase=Object\\.freeze\\(\\{([\\s\\S]*?)\\}\\);/);
-const firebaseExport = firebaseExportMatch?.[1] || "";
+const firebaseExport = firebaseAdapter.split("window.SignTalkFirebase=Object.freeze({")[1]?.split("});")[0] || "";
 const firebaseExportedMethods = firebaseExport.split(",").map((method) => method.trim());
 const firebaseRequiredMethods = [
   "signUp", "signIn", "signOut", "requestPasswordReset", "confirmPasswordReset",
