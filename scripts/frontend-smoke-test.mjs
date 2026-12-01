@@ -111,6 +111,9 @@ assert.ok(firebase.includes("async function ensureProfile(user)") && firebase.in
   "Firebase sign-in and restored verified sessions must repair missing account profiles.");
 assert.ok(firebase.includes('console.error("Could not load account profile.");') && firebase.includes("callback(null);") && firebase.includes("return;"),
   "Firebase must fail closed instead of exposing an authenticated session when profile loading fails.");
+assert.ok(firebase.includes("currentUser?.uid!==user.uid)return null;") &&
+  firebase.includes("await ensureProfile(user);") && firebase.includes("currentUser = toUser(user);"),
+  "Firebase current-user access and email verification must wait until the private profile is available.");
 assert.ok(firebase.includes("profileSaved=false") && firebase.includes("verificationSent,profileSaved"),
   "Firebase signup must continue the verification flow when profile setup fails.");
 assert.ok(auth.includes("result?.profileSaved === false") && auth.includes("profile setup is pending"),
