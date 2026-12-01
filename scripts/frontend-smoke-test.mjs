@@ -223,6 +223,9 @@ assert.ok(firestoreRules.includes("request.auth.uid == uid") && firestoreRules.i
   firestoreRules.includes("resource.data.is_published == true") &&
   firestoreRules.includes("request.resource.data.keys().hasAll(['display_name', 'sign_language', 'created_at'])") &&
   firestoreRules.includes("request.resource.data.created_at is timestamp") &&
+  firestoreRules.includes("function validPreferences(value)") &&
+  firestoreRules.includes("request.resource.data.diff(resource.data).affectedKeys().hasOnly(['display_name', 'sign_language', 'preferences'])") &&
+  firestoreRules.includes("value.speech_rate <= 2") &&
   firestoreRules.includes("allow create, update, delete: if false"),
   "Firestore rules must enforce per-user ownership, complete typed signup profiles, and published-only public signs.");
 assert.ok(backendBridge.includes("provider === \"firebase\"") &&
