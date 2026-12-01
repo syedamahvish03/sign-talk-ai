@@ -3,7 +3,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const { initializeTestEnvironment, assertSucceeds, assertFails } = require("@firebase/rules-unit-testing");
-const { doc, setDoc, getDoc, updateDoc, collection, query, where, getDocs } = require("firebase/firestore");
+const { doc, setDoc, getDoc, updateDoc, deleteDoc, collection, query, where, getDocs } = require("firebase/firestore");
 
 (async () => {
   const testEnv = await initializeTestEnvironment({
@@ -56,6 +56,20 @@ const { doc, setDoc, getDoc, updateDoc, collection, query, where, getDocs } = re
 
     await assertFails(updateDoc(doc(owner, "users/owner-uid/conversations/conversation-1"), { owner_id: "stranger-uid" }));
     await assertFails(updateDoc(doc(owner, "users/owner-uid/conversations/conversation-1/messages/message-1"), { owner_id: "stranger-uid" }));
+    await assertFails(setDoc(doc(stranger, "users/owner-uid/conversations/forbidden"), {
+      owner_id: "stranger-uid", title: "Cross-account write",
+    }));
+    await assertFails(setDoc(doc(owner, "users/owner-uid/conversations/wrong-owner"), {
+      owner_id: "stranger-uid", title: "Mismatched owner",
+    }));
+    await assertFails(setDoc(doc(owner, "users/owner-uid/conversations/missing-parent/messages/orphan"), {
+      owner_id: "owner-uid", content: "Orphan message", sequence: 1,
+    }));
+    await assertFails(updateDoc(doc(stranger, "users/owner-uid/personal_signs/sign-1"), { name: "Tampered" }));
+    await assertFails(deleteDoc(doc(stranger, "users/owner-uid/conversations/conversation-1")));
+    await assertFails(deleteDoc(doc(stranger, "users/owner-uid/conversations/conversation-1/messages/message-1")));
+    await assertFails(deleteDoc(doc(stranger, "users/owner-uid/personal_signs/sign-1")));
+    await assertSucceeds(updateDoc(doc(owner, "users/owner-uid/personal_signs/sign-1"), { name: "Updated own sign" }));
 
     await testEnv.withSecurityRulesDisabled(async (context) => {
       const admin = context.firestore();
@@ -68,8 +82,14 @@ const { doc, setDoc, getDoc, updateDoc, collection, query, where, getDocs } = re
     const result = await assertSucceeds(getDocs(publishedQuery));
     assert.equal(result.size, 1, "Only published sign-library entries should be visible.");
     await assertFails(getDocs(collection(anonymous, "sign_library")));
+    await assertFails(setDoc(doc(owner, "sign_library/owner-forbidden"), {
+      name: "Unauthorized public sign", is_published: true, language_code: "ISL",
+    }));
+    await assertFails(setDoc(doc(anonymous, "sign_library/anonymous-forbidden"), {
+      name: "Anonymous public sign", is_published: true, language_code: "ISL",
+    }));
 
-    console.log("Firebase Firestore rules tests passed: account isolation, message ownership, sign privacy, and published-only library access.");
+    console.log("Firebase Firestore rules tests passed: account isolation, owner validation, message parent ownership, sign privacy, and published-only read-only library access.");
   } finally {
     await testEnv.cleanup();
   }
