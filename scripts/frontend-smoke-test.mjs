@@ -143,6 +143,11 @@ assert.ok(firebase.includes("async function saveConversation") && firebase.inclu
   "Firebase conversation and message writes must commit atomically in one batch.");
 assert.ok(history.includes("SignTalkBackend.saveConversation") && speech.includes("SignTalkBackend.saveConversation"),
   "Gesture and speech transcript saves must use the atomic Firebase conversation API when available.");
+assert.ok(history.includes("historyOwnerId !== user.id") || history.includes("getCurrentUser()?.id !== user.id"),
+  "Conversation save fallback must stop when the active account changes.");
+assert.ok(history.includes("conversationId && window.SignTalkBackend.getCurrentUser()?.id === user.id") &&
+  speech.includes("conversationId && window.SignTalkBackend.getCurrentUser()?.id === user.id"),
+  "Incomplete fallback conversations may only be cleaned up while their original account is active.");
 assert.ok(firebase.includes("messages.length>499"),
   "Atomic conversation writes must stay within Firestore's 500-write batch limit.");
 assert.ok(!/console\.(?:log|info|debug)\([^\n]*entry/.test(history),
