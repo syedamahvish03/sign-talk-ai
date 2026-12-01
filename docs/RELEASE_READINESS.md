@@ -6,7 +6,7 @@ The selected backend is **Firebase Authentication + Cloud Firestore on the free 
 
 - Firebase adapter, provider bridge, Firestore rules/indexes, and setup guide are prepared on the feature branch.
 - The frontend still defaults to Supabase; Firebase remains deliberately disabled until the Firebase project is created and its web app configuration is supplied.
-- GitHub Actions runs the Firestore rules in the Firebase Emulator, checking owner-filtered queries, two-account isolation, message ownership, personal-sign privacy, and published-only sign-library access. This is a rules-level test; real Firebase email delivery and browser end-to-end behavior still require the configured Firebase project.
+- GitHub Actions currently runs frontend/static Firebase integration smoke checks only. It does not start the Firebase Emulator or execute Firestore security-rule tests. Two-account isolation, message ownership, personal-sign privacy, published-only sign-library access, email delivery, and browser end-to-end behavior remain unverified until Emulator tests and/or a configured Firebase project are used.
 - No Firebase project has been connected, no user data has been migrated, and no production cutover or deployment has occurred.
 - Keep Firebase on Spark. Do not add a billing account or upgrade to Blaze.
 - Before deployment, complete Firebase project setup, publish the rules/indexes, test signup/email verification/password recovery, validate the camera/speech flows, and verify legacy gesture migration. Ask the owner before any deployment or live-site change.
@@ -42,7 +42,7 @@ This checklist is intentionally separate from the implementation work. The Pocke
 ## Current release state
 
 - Feature branch implementation: active.
-- CI: automated checks run on each branch update.
+- CI: frontend/static integration smoke checks are configured to run on each feature-branch update; the latest successful run has not been verified.
 - Render Blueprint: created with auto-sync disabled; no PocketBase service/resources have been deployed.
 - Existing Render Node.js service: unchanged.
 - Netlify production site and production branch: unchanged.
