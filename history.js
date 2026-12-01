@@ -17,7 +17,7 @@ window.saveToHistoryFile = function(text, sender = "signer", language = "") {
         const savedCount = Number(saveButton.dataset.savedCount || 0);
         saveButton.disabled = window.sentenceLog.length <= savedCount;
     }
-    console.log("⭐ CONVERSATION ENTRY ADDED:", entry);
+    // Never write transcript text or conversation entries to the browser console.
 };
 
 const saveSessionButton = document.getElementById("save-session-button");
