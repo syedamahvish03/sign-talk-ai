@@ -243,7 +243,7 @@ assert.ok(firestoreRules.includes("request.auth.uid == uid") && firestoreRules.i
   firestoreRules.includes("allow create, update, delete: if false"),
   "Firestore rules must enforce per-user ownership, complete typed signup profiles, and published-only public signs.");
 assert.ok(backendBridge.includes("provider === \"firebase\"") &&
-  backendBridge.includes("firebaseConfig?.apiKey") &&
+  backendBridge.includes("config?.apiKey && config?.authDomain && config?.projectId && config?.appId") &&
   backendBridge.includes("provider === \"pocketbase\""),
   "Provider bridge must select only a fully configured backend.");
 assert.ok(firebaseConfig.includes('authProvider: "supabase"') && firebaseConfig.includes("firebaseConfig: null"),
