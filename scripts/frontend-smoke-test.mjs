@@ -46,6 +46,7 @@ for (const match of html.matchAll(/<script\s+src="([^"]+)"/g)) {
 }
 const config = readFileSync("sign-talk-config.js", "utf8");
 const auth = readFileSync("auth.js", "utf8");
+const firebase = readFileSync("firebase-client.js", "utf8");
 const gestures = readFileSync("script.js", "utf8");
 const history = readFileSync("history.js", "utf8");
 const speech = readFileSync("speech-input.js", "utf8");
@@ -101,6 +102,12 @@ assert.ok(config.includes("authProvider") && config.includes("includeLegacyGestu
 assert.ok(gestures.includes("includeLegacyGestures === false"), "Legacy gesture fallback cannot be disabled after migration.");
 assert.ok(auth.includes("verificationSent === false") && auth.includes("verification email could not be sent"),
   "Signup must report when verification email delivery fails after account creation.");
+assert.ok(firebase.includes("async function ensureProfile(user)") && firebase.includes("await ensureProfile(credential.user)") && firebase.includes("await ensureProfile(user)"),
+  "Firebase sign-in and restored verified sessions must repair missing account profiles.");
+assert.ok(firebase.includes("profileSaved=false") && firebase.includes("verificationSent,profileSaved"),
+  "Firebase signup must continue the verification flow when profile setup fails.");
+assert.ok(auth.includes("result?.profileSaved === false") && auth.includes("profile setup is pending"),
+  "Signup UI must explain recoverable Firebase profile setup failures.");
 assert.ok(auth.includes("requestPasswordResetUser") && auth.includes("confirmPasswordResetUser"),
   "Password recovery is not connected to the backend provider.");
 assert.ok(auth.includes("confirmEmailVerification"),
