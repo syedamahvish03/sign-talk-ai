@@ -41,11 +41,11 @@
     const profile={display_name:String(name||"").trim().slice(0,100),sign_language:String(signLanguage).toUpperCase(),
       created_at:window.firebase.firestore.FieldValue.serverTimestamp()};
     await userRef(user.uid).set(profile,{merge:true});
-    profileCache[user.uid]=profile; currentUser=toUser(user,profile);
+    profileCache[user.uid]=profile; currentUser=null;
     let verificationSent=true;
     try { await user.sendEmailVerification({url:window.location.origin}); }
     catch(error) { console.warn("Verification email could not be sent.",error); verificationSent=false; }
-    return {user:currentUser,verificationSent};
+    return {user:toUser(user,profile),verificationSent};
   }
   async function signIn(email,password) {
     const {auth}=getServices();
