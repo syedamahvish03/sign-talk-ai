@@ -3,7 +3,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const { initializeTestEnvironment, assertSucceeds, assertFails } = require("@firebase/rules-unit-testing");
-const { doc, setDoc, getDoc, updateDoc, deleteDoc, collection, query, where, getDocs } = require("firebase/firestore");
+const { doc, setDoc, getDoc, updateDoc, deleteDoc, collection, query, where, getDocs, writeBatch } = require("firebase/firestore");
 
 (async () => {
   const testEnv = await initializeTestEnvironment({
@@ -50,6 +50,19 @@ const { doc, setDoc, getDoc, updateDoc, deleteDoc, collection, query, where, get
       owner_id: "owner-uid", content: "Private message", sender: "signer",
       language: "ISL", sequence: 1, created_at: new Date(),
     }));
+
+    const atomicBatch = writeBatch(owner);
+    atomicBatch.set(doc(owner, "users/owner-uid/conversations/conversation-atomic"), {
+      owner_id: "owner-uid", title: "Atomic conversation", sign_language: "ISL",
+      direction: "mixed", started_at: new Date(), updated_at: new Date(),
+      ended_at: new Date(), metadata: {},
+    });
+    atomicBatch.set(doc(owner, "users/owner-uid/conversations/conversation-atomic/messages/message-atomic"), {
+      owner_id: "owner-uid", content: "Created with its parent", sender: "signer",
+      language: "ISL", sequence: 1, created_at: new Date(),
+    });
+    await assertSucceeds(atomicBatch.commit());
+    await assertSucceeds(getDoc(doc(owner, "users/owner-uid/conversations/conversation-atomic/messages/message-atomic")));
     const validLandmarks = Array.from({ length: 21 }, () => ({ x: 0.5, y: 0.5 }));
     const validPersonalSign = {
       owner_id: "owner-uid", name: "My sign", language_code: "ISL", description: "",
