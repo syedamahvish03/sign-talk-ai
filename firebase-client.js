@@ -57,7 +57,7 @@
     profileCache[user.uid]=profile; currentUser=null;
     let verificationSent=true;
     try { await user.sendEmailVerification({url:window.location.origin}); }
-    catch(error) { console.warn("Verification email could not be sent.",error); verificationSent=false; }
+    catch(error) { console.warn("Verification email could not be sent."); verificationSent=false; }
     return {user:toUser(user,profile),verificationSent};
   }
   async function signIn(email,password) {
@@ -106,7 +106,7 @@
         profileCache[user.uid]=snap.exists?snap.data():{};
       } catch(error) {
         if(version!==authStateVersion)return;
-        console.error("Could not load account profile.",error);
+        console.error("Could not load account profile.");
       }
       if(version!==authStateVersion || auth.currentUser?.uid!==user.uid)return;
       currentUser=toUser(user);callback(currentUser);
