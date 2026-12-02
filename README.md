@@ -6,9 +6,10 @@ Sign Talk AI is an accessibility-focused, browser-based communication prototype 
 
 - **Signer to text:** camera input is processed locally by MediaPipe Hands; 21 hand landmarks are compared with trained gesture samples; recognized words are assembled into a readable sentence.
 - **Text to speech:** the existing SpeechSynthesis output reads recognized text aloud when audio is enabled.
-- **Speaker to text:** the browser Speech Recognition API can turn speech into a live transcript for the signer. The user starts and stops microphone use explicitly.
+- **Speaker to text:** the browser Speech Recognition API can turn speech into an editable live transcript for the signer. The user starts and stops microphone use explicitly.
 - **Custom signs:** signed-in users can train personal gesture samples. With the selected Firebase backend enabled, those samples are stored in the authenticated user's private Firestore collection. The legacy provider remains a compatibility path until Firebase setup and migration are complete.
-- **Conversation history:** the user can explicitly save text transcripts and session history to their account and reopen saved conversations.
+- **Conversation history:** the user can explicitly save text transcripts and session history to their account, reopen saved conversations, and replay individual messages with speech output.
+- **Personal data export:** the account settings panel can export preferences, saved conversations/messages, and personal-sign samples as a JSON file. The current adapter export is bounded by its list limits (100 conversations, 500 messages per conversation, and 300 personal signs).
 
 The reverse-direction feature provides speech-to-text and matching static or animated hand-pose references from published or personal sign records; it is not yet a complete continuous sign-language avatar translator. Sign languages have their own grammar and regional variation; the app does not treat ISL, ASL, BSL, or other sign languages as interchangeable.
 
