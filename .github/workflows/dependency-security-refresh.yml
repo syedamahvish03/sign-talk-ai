@@ -1,6 +1,7 @@
 name: Dependency security checks
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - feature/pocketbase-migration-audit
