@@ -81,6 +81,7 @@ The platform must support communication between signing and non-signing people, 
 - The Firestore emulator verified owner isolation and atomic creation of a conversation with 25 child messages in one batch. The Firebase adapter caps atomic saves at 499 messages and 8 MiB serialized payload.
 - Account-switch protections cover account settings, saved conversations, personal signs, transcripts, speech-recognition callbacks, personal-sign training, speech-to-sign cue caching, live sentence-builder state, and the legacy capture timer.
 - The speech transcript and recognized signer text are editable; edited signer text can be spoken, saved messages can be replayed, and account data export is available as JSON within current adapter limits.
+- The layout now adapts to narrow screens and honors reduced-motion preferences. Netlify baseline security headers are present; a strict CSP remains deferred until inline handlers and external origins are fully inventoried and tested.
 - A regression test covers stale sign-library requests; a local isolated run of that test passed. The full latest repository test suite still requires a fresh CI run.
 - The app currently defaults to the existing Supabase provider; Firebase configuration remains null and no Firebase project has been connected. Do not claim Firebase is live.
 - Firebase currently implements email/password plus a verification link, not numeric email OTP. The numeric OTP requirement and final authentication architecture remain unresolved; do not silently treat a verification link as OTP.
