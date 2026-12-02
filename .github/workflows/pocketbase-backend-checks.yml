@@ -1,7 +1,6 @@
 name: Sign Talk AI backend checks
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - feature/pocketbase-migration-audit
