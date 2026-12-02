@@ -452,6 +452,12 @@ window.addEventListener("sign-talk-auth-change", async (event) => {
     if (mainSentence) mainSentence.textContent = "---";
     if (historyList) historyList.replaceChildren();
     window.speechSynthesis?.cancel();
+    isSpeaking = false;
+    isAudioEnabled = false;
+    speechOutputRate = 0.9;
+    speechOutputLanguage = "en-IN";
+    if (audioBtn) audioBtn.innerText = "🔇 Audio: OFF";
+    if (speakEditedButton) speakEditedButton.disabled = true;
     if (isTraining) {
       isTraining = false;
       closeModal(false);
