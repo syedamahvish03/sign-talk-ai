@@ -6,6 +6,10 @@ const formatter = readFileSync("formatter.js", "utf8");
 const dockerfile = readFileSync("Dockerfile", "utf8");
 const blueprint = readFileSync("render.yaml", "utf8");
 const netlifyHeaders = readFileSync("_headers", "utf8");
+const gitignore = readFileSync(".gitignore", "utf8");
+assert.ok(gitignore.includes("node_modules/") && gitignore.includes(".env*") &&
+  gitignore.includes("*firebase-adminsdk*.json") && gitignore.includes("secrets/"),
+  "Installed dependencies and local secret-bearing files must remain outside version control.");
 assert.ok(netlifyHeaders.includes("X-Content-Type-Options: nosniff") &&
   netlifyHeaders.includes("X-Frame-Options: DENY") &&
   netlifyHeaders.includes("Referrer-Policy: strict-origin-when-cross-origin") &&
