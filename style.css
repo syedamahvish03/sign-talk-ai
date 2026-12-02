@@ -830,3 +830,30 @@ body:not(.authenticated) #logout-button {
   font-size: 0.78rem;
   line-height: 1.45;
 }
+
+
+/* Editable text and saved-message replay controls */
+#main-sentence-text[contenteditable="true"]:focus-visible,
+#speech-transcript[contenteditable="true"]:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+.saved-message-replay {
+  margin-top: 8px;
+  padding: 7px 11px;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  border-radius: 8px;
+  background: rgba(16, 185, 129, 0.1);
+  color: #a7f3d0;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.saved-message-replay:hover {
+  background: rgba(16, 185, 129, 0.2);
+}
+.saved-message-replay:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
