@@ -61,7 +61,7 @@
     if (!["pocketbase", "firebase"].includes(window.SIGNTALK_CONFIG?.authProvider) ||
         !window.SignTalkBackend) {
       entries = [];
-      showMessage("The published sign library will be available when PocketBase is enabled.");
+      showMessage("The published sign library will be available when the cloud account service is configured.");
       setStatus("Library connection is not configured.");
       refreshButton.disabled = true;
       search.disabled = true;
@@ -85,8 +85,10 @@
         setStatus("Library could not be loaded.", true);
       }
     } finally {
-      refreshButton.disabled = false;
-      search.disabled = false;
+      if (version === loadVersion) {
+        refreshButton.disabled = false;
+        search.disabled = false;
+      }
     }
   }
 
