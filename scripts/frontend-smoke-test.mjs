@@ -69,7 +69,7 @@ for (const id of [
   "speech-language", "speech-start-button", "speech-stop-button",
   "speech-transcript", "speech-save-button", "save-session-button",
   "saved-conversations-list", "saved-conversation-detail", "personal-signs-list", "refresh-personal-signs", "sign-library-search", "sign-library-list",
-  "sign-language-select", "display-name-setting", "save-account-settings", "speech-sign-cues-list", "speech-output-enabled", "speech-output-rate",
+  "sign-language-select", "display-name-setting", "save-account-settings", "export-account-data", "speech-sign-cues-list", "speech-output-enabled", "speech-output-rate",
 ]) {
   assert.ok(html.includes(`id="${id}"`), `index.html is missing #${id}`);
 }
@@ -220,6 +220,11 @@ assert.ok(account.includes("loadVersion") && account.includes("getCurrentUser()?
   "Account settings must ignore stale responses after sign-out or account switching.");
 assert.ok(account.includes("updateProfile") && account.includes("displayName") && account.includes("savePreferences") && account.includes("speechEnabled") && account.includes("speechRate") && account.includes("preferred_language"),
   "Account preference controls are not connected to the data adapter.");
+assert.ok(account.includes('exportButton?.addEventListener("click"') &&
+  account.includes("listConversations()") && account.includes("listPersonalSigns()") &&
+  account.includes("listMessages(conversation.id)") && account.includes("Export cancelled because the signed-in account changed") &&
+  account.includes("personal_signs: personalSigns || []"),
+  "Account export must include owner-scoped preferences, conversations, messages, and personal signs, and cancel on account changes.");
 assert.ok(account.indexOf("savePreferences") < account.indexOf("updateProfile"),
   "Account preferences must save before the profile auth refresh to avoid overwriting pending changes.");
 assert.ok(account.includes("const settingsSnapshot = {") &&
