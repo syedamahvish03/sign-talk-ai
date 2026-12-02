@@ -74,16 +74,19 @@ The platform must support communication between signing and non-signing people, 
 | 10. Release candidate | Full regression, docs, configuration audit, operational checklist | All CI checks green on exact commit; manual acceptance checklist signed off |
 | 11. Deployment | Netlify production release and provider cutover | Explicit owner approval before merge/configuration/deployment; post-deploy smoke test |
 
-## Current verified status (December 1, 2026)
+## Current verified status (December 3, 2026)
 
-- Existing app and feature branch are present; this plan does not authorize a rebuild.
-- Firebase client adapter, provider bridge, Firestore rules/indexes, and setup guide exist in the feature branch.
-- The app currently defaults to the existing Supabase provider; Firebase configuration is null and no Firebase project has been connected.
-- A Firestore rules optimization was committed to reduce emulator expression-budget pressure. The follow-up emulator run has been requested, but a successful result is not yet confirmed.
-- Earlier CI passes belong to earlier commits and must not be represented as proof that the current head is green.
-- Real Firebase email delivery, browser end-to-end testing against a live project, data migration, and production cutover remain unverified.
-- Existing MediaPipe and speech capabilities are inherited functionality; full cross-browser regression and accessibility acceptance are still required.
-- Do not mark any phase complete solely because supporting files or documentation exist.
+- Existing app and feature branch are preserved; work continues as an upgrade, not a rebuild.
+- The latest fully green CI revision is `886f68137772b2f3b29cbb22aaa12d5c9266bffc`: frontend quality, dependency security, backend compatibility, and Firestore Emulator security checks all passed. The current branch head contains newer commits and does not yet have a fresh push workflow run, so it is not yet a verified release candidate.
+- The Firestore emulator verified owner isolation and atomic creation of a conversation with 25 child messages in one batch. The Firebase adapter caps atomic saves at 499 messages and 8 MiB serialized payload.
+- Account-switch protections cover account settings, saved conversations, personal signs, transcripts, speech-recognition callbacks, personal-sign training, speech-to-sign cue caching, live sentence-builder state, and the legacy capture timer.
+- The speech transcript and recognized signer text are editable; edited signer text can be spoken, saved messages can be replayed, and account data export is available as JSON within current adapter limits.
+- A regression test covers stale sign-library requests; a local isolated run of that test passed. The full latest repository test suite still requires a fresh CI run.
+- The app currently defaults to the existing Supabase provider; Firebase configuration remains null and no Firebase project has been connected. Do not claim Firebase is live.
+- Firebase currently implements email/password plus a verification link, not numeric email OTP. The numeric OTP requirement and final authentication architecture remain unresolved; do not silently treat a verification link as OTP.
+- The live camera recognizer remains a single-hand, isolated-sign geometric matcher. It is not a trained deep-learning or continuous sign-language translation model. Confidence/margin handling, robust temporal recognition, ambiguity confirmation, calibration, and measured signer-independent evaluation remain future acceptance work.
+- Real Firebase email delivery, browser/device end-to-end testing, complete account deletion, data migration, backup/restore, and production cutover remain unverified.
+- The live Netlify site and `production-deploy` branch remain outside this feature-branch work. No deployment or production configuration change is authorized.
 
 ## Release blockers
 
