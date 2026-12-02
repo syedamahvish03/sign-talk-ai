@@ -10,6 +10,7 @@ function element(value = "") {
     addEventListener(type, callback) { (listeners[type] ||= []).push(callback); },
     dispatch(type, event = {}) { for (const callback of listeners[type] || []) callback(event); },
     replaceChildren(...items) { this.children = [...items]; },
+    append(...items) { this.children.push(...items); },
     appendChild(item) { this.children.push(item); return item; },
   };
 }
