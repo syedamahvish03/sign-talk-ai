@@ -4,6 +4,8 @@ const canvasCtx = canvasElement.getContext("2d");
 const gestureDisplay = document.getElementById("gesture-display");
 const historyList = document.getElementById("conversation-history");
 const audioBtn = document.querySelector(".voice-toggle");
+const speakEditedButton = document.getElementById("speak-edited-text");
+const mainSentenceElement = document.getElementById("main-sentence-text");
 
 let gestureLibrary = [];
 let currentLandmarks = null;
@@ -54,6 +56,7 @@ window.setSpeechOutputSettings = function({ enabled, rate, language } = {}) {
     speechOutputLanguage = language;
   }
   if (audioBtn) audioBtn.innerText = isAudioEnabled ? "🔊 Audio: ON" : "🔇 Audio: OFF";
+  if (speakEditedButton) speakEditedButton.disabled = !isAudioEnabled;
   const preferenceToggle = document.getElementById("speech-output-enabled");
   if (preferenceToggle) preferenceToggle.checked = isAudioEnabled;
 };
@@ -110,6 +113,19 @@ function speak(text) {
 
 window.speakSignTalkText = speak;
 
+if (speakEditedButton) {
+  speakEditedButton.addEventListener("click", () => {
+    const text = mainSentenceElement?.textContent?.trim() || "";
+    if (!text || text === "---") return;
+    speak(text);
+  });
+}
+
+mainSentenceElement?.addEventListener("input", () => {
+  clearTimeout(sentenceTimeout);
+  sentenceWords = mainSentenceElement.textContent.trim().split(/\s+/).filter(Boolean);
+});
+
 function setMode(mode) {
   currentMode = mode;
   sentenceWords = [];
@@ -141,13 +157,14 @@ function acceptWord(word) {
     document.getElementById("main-sentence-text").innerText = full;
     clearTimeout(sentenceTimeout);
     sentenceTimeout = setTimeout(() => {
-      speak(full);
+      const finalText = mainSentenceElement?.textContent?.trim() || full;
+      speak(finalText);
       const sentenceItem = document.createElement("li");
       const sentenceText = document.createElement("strong");
-      sentenceText.textContent = full;
+      sentenceText.textContent = finalText;
       sentenceItem.appendChild(sentenceText);
       historyList.prepend(sentenceItem);
-      window.saveToHistoryFile?.(full, "signer", language);
+      window.saveToHistoryFile?.(finalText, "signer", language);
       sentenceWords = [];
     }, 3000);
   }
