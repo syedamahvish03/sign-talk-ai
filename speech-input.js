@@ -42,7 +42,7 @@
 
   transcript.addEventListener("input", () => {
     if (accountSignedOut || !window.currentUser) return;
-    const editedText = transcript.textContent.replace(/\\s+/g, " ").trim();
+    const editedText = transcript.textContent.replace(/\s+/g, " ").trim();
     transcript.dataset.finalText = editedText;
     if (saveButton) {
       saveButton.disabled = !editedText || saveButton.dataset.savedText === editedText;
