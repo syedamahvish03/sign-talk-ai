@@ -151,7 +151,7 @@
       document.body.appendChild(link);
       link.click();
       link.remove();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
       setStatus("Your account data export has been prepared.");
     } catch (error) {
       if (isOriginalAccountActive()) setStatus(error.message || "Could not export account data.", true);
