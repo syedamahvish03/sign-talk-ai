@@ -38,6 +38,7 @@ window.addEventListener("sign-talk-auth-change", updateTrainingPrivacyNotice);
 const STABILITY_FRAMES = 25;
 let sentenceWords = [];
 let sentenceTimeout = null;
+let gestureSessionOwnerId = window.currentUser?.id || window.currentUser?.uid || null;
 
 
 // --- STABILITY CONFIGURATION ---
@@ -417,17 +418,32 @@ function stopAuthenticatedCamera() {
 }
 
 window.addEventListener("sign-talk-auth-change", async (event) => {
-  if (!event.detail?.user) {
+  const nextUser = event.detail?.user || null;
+  const nextOwnerId = nextUser?.id || nextUser?.uid || null;
+  const ownerChanged = gestureSessionOwnerId !== nextOwnerId;
+  if (ownerChanged) {
+    clearTimeout(sentenceTimeout);
+    sentenceTimeout = null;
     sentenceWords = [];
+    lastDetected = null;
+    stableFrames = 0;
+    stabilityCounter = 0;
+    lastDetectedWord = "";
     const sidebarSentence = document.getElementById("sidebar-sentence-text");
     const mainSentence = document.getElementById("main-sentence-text");
     if (sidebarSentence) sidebarSentence.textContent = "---";
     if (mainSentence) mainSentence.textContent = "---";
     if (historyList) historyList.replaceChildren();
+    window.speechSynthesis?.cancel();
+    if (isTraining) {
+      isTraining = false;
+      closeModal(false);
+    }
     stopAuthenticatedCamera();
   }
+  gestureSessionOwnerId = nextOwnerId;
   await loadGesturesFromDB();
-  if (event.detail?.user) await startAuthenticatedCamera();
+  if (nextUser) await startAuthenticatedCamera();
 });
 
 window.onload = async () => {
