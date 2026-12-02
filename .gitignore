@@ -1,6 +1,15 @@
 node_modules/
 
-.env
+# Environment configuration and local secrets
+.env*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*service-account*.json
+*firebase-adminsdk*.json
+credentials*.json
+secrets/
 
 # Local Netlify folder
 .netlify/
@@ -8,3 +17,9 @@ node_modules/
 # PocketBase runtime data (never commit database files or secrets)
 pb_data/
 pb_public/
+
+# Local test and emulator artifacts
+.firebase/
+firebase-debug.log
+firestore-debug.log
+*.log
