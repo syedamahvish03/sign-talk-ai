@@ -150,7 +150,17 @@
           message.sender === "system" ? "System" : "Signer";
         const body = document.createElement("p");
         body.textContent = message.content || "";
-        article.append(sender, body);
+        const replay = document.createElement("button");
+        replay.type = "button";
+        replay.className = "saved-message-replay";
+        replay.textContent = "Speak message";
+        replay.setAttribute("aria-label", `Speak ${sender.textContent.toLowerCase()} message`);
+        replay.addEventListener("click", () => {
+          if (typeof window.speakSignTalkText === "function") {
+            window.speakSignTalkText(body.textContent);
+          }
+        });
+        article.append(sender, body, replay);
         detail.appendChild(article);
       }
     } catch (error) {
