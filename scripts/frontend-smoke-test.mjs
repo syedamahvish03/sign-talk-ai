@@ -156,7 +156,8 @@ assert.ok(history.includes("historyOwnerId") && history.includes("historyOwnerId
   "In-memory transcripts must be cleared when the signed-in account changes.");
 assert.ok(gestures.includes("gestureSessionOwnerId !== nextOwnerId") &&
   gestures.includes("sentenceWords = [];") && gestures.includes("clearTimeout(sentenceTimeout)") &&
-  gestures.includes("window.speechSynthesis?.cancel()") && formatter.includes("captureOwnerId !== nextOwnerId"),
+  gestures.includes("window.speechSynthesis?.cancel()") && gestures.includes("isAudioEnabled = false") &&
+  gestures.includes("lastSavedSignerText") && formatter.includes("captureOwnerId !== nextOwnerId"),
   "Live sentence state, speech playback, and legacy capture timers must be isolated on direct account switches.");
 assert.ok(firebase.includes("async function saveConversation") && firebase.includes("batch.set(ref") && firebase.includes("await batch.commit()"),
   "Firebase conversation and message writes must commit atomically in one batch.");
