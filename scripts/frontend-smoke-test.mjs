@@ -137,6 +137,10 @@ assert.ok(gestures.includes("savePersonalSign") && gestures.includes("get-gestur
   "Gesture training must preserve the legacy path and support PocketBase personal signs.");
 assert.ok(formatter.includes("setCaptureControlsEnabled") && formatter.includes("window.speakSignTalkText?.(finalStr)") && formatter.includes("!window.currentUser"),
   "Legacy formatter controls must require authentication and use shared speech preferences.");
+assert.ok(/id="main-sentence-text"[^>]*contenteditable="true"[^>]*role="textbox"/.test(html) &&
+  html.includes('id="speak-edited-text"') && gestures.includes('speakEditedButton.addEventListener("click"') &&
+  gestures.includes("const finalText = mainSentenceElement?.textContent?.trim() || full"),
+  "Recognized sign output must be editable and the edited text must be available for speech output.");
 assert.ok(gestures.includes("startAuthenticatedCamera") && gestures.includes("stopAuthenticatedCamera") && gestures.includes("Camera remains off until a user signs in"),
   "Camera must start only after authentication and stop on sign out.");
 assert.ok(gestures.includes("saveToHistoryFile") && !gestures.includes("innerHTML"),
