@@ -38,6 +38,7 @@ window.addEventListener("sign-talk-auth-change", updateTrainingPrivacyNotice);
 const STABILITY_FRAMES = 25;
 let sentenceWords = [];
 let sentenceTimeout = null;
+let lastSavedSignerText = "";
 let gestureSessionOwnerId = window.currentUser?.id || window.currentUser?.uid || null;
 
 
@@ -118,18 +119,29 @@ if (speakEditedButton) {
   speakEditedButton.addEventListener("click", () => {
     const text = mainSentenceElement?.textContent?.trim() || "";
     if (!text || text === "---") return;
+    clearTimeout(sentenceTimeout);
+    sentenceTimeout = null;
     speak(text);
+    if (text !== lastSavedSignerText) {
+      const item = document.createElement("li");
+      const strong = document.createElement("strong");
+      strong.textContent = text;
+      item.appendChild(strong);
+      historyList.prepend(item);
+      window.saveToHistoryFile?.(text, "signer", window.currentUser?.sign_language || "ISL");
+      lastSavedSignerText = text;
+    }
   });
 }
 
 mainSentenceElement?.addEventListener("input", () => {
-  clearTimeout(sentenceTimeout);
   sentenceWords = mainSentenceElement.textContent.trim().split(/\s+/).filter(Boolean);
 });
 
 function setMode(mode) {
   currentMode = mode;
   sentenceWords = [];
+  lastSavedSignerText = "";
   document.getElementById("sidebar-sentence-text").innerText = "---";
   document.getElementById("main-sentence-text").innerText = "---";
   document
@@ -151,6 +163,7 @@ function acceptWord(word) {
     historyList.prepend(li);
     window.saveToHistoryFile?.(word, "signer", language);
   } else {
+    if (!sentenceWords.length) lastSavedSignerText = "";
     sentenceWords.push(word);
 
     const full = sentenceWords.join(" ");
@@ -160,12 +173,15 @@ function acceptWord(word) {
     sentenceTimeout = setTimeout(() => {
       const finalText = mainSentenceElement?.textContent?.trim() || full;
       speak(finalText);
-      const sentenceItem = document.createElement("li");
-      const sentenceText = document.createElement("strong");
-      sentenceText.textContent = finalText;
-      sentenceItem.appendChild(sentenceText);
-      historyList.prepend(sentenceItem);
-      window.saveToHistoryFile?.(finalText, "signer", language);
+      if (finalText !== lastSavedSignerText) {
+        const sentenceItem = document.createElement("li");
+        const sentenceText = document.createElement("strong");
+        sentenceText.textContent = finalText;
+        sentenceItem.appendChild(sentenceText);
+        historyList.prepend(sentenceItem);
+        window.saveToHistoryFile?.(finalText, "signer", language);
+        lastSavedSignerText = finalText;
+      }
       sentenceWords = [];
     }, 3000);
   }
@@ -425,6 +441,7 @@ window.addEventListener("sign-talk-auth-change", async (event) => {
     clearTimeout(sentenceTimeout);
     sentenceTimeout = null;
     sentenceWords = [];
+    lastSavedSignerText = "";
     lastDetected = null;
     stableFrames = 0;
     stabilityCounter = 0;
