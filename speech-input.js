@@ -40,6 +40,18 @@
     startButton.textContent = value ? "Listening…" : "Start listening";
   }
 
+  transcript.addEventListener("input", () => {
+    if (accountSignedOut || !window.currentUser) return;
+    const editedText = transcript.textContent.replace(/\\s+/g, " ").trim();
+    transcript.dataset.finalText = editedText;
+    if (saveButton) {
+      saveButton.disabled = !editedText || saveButton.dataset.savedText === editedText;
+    }
+    window.dispatchEvent(new CustomEvent("sign-talk-speech-result", {
+      detail: { text: editedText, language: recognition?.lang || languageSelect.value || "en-IN" },
+    }));
+  });
+
   if (!Recognition) {
     startButton.disabled = true;
     stopButton.disabled = true;
