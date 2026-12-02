@@ -5,6 +5,7 @@
   const signLanguage = document.getElementById("sign-language-select");
   const displayName = document.getElementById("display-name-setting");
   const saveButton = document.getElementById("save-account-settings");
+  const exportButton = document.getElementById("export-account-data");
   const status = document.getElementById("account-settings-status");
   const speechLanguage = document.getElementById("speech-language");
   const speechOutputEnabled = document.getElementById("speech-output-enabled");
@@ -30,6 +31,7 @@
       signLanguage.disabled = true;
       if (displayName) displayName.disabled = true;
       saveButton.disabled = true;
+      if (exportButton) exportButton.disabled = true;
       if (speechOutputEnabled) speechOutputEnabled.disabled = true;
       if (speechOutputRate) speechOutputRate.disabled = true;
       setStatus("Settings will be available after the cloud backend is configured.");
@@ -46,6 +48,7 @@
       }
       signLanguage.value = "ISL";
       saveButton.disabled = true;
+      if (exportButton) exportButton.disabled = true;
       if (speechOutputEnabled) {
         speechOutputEnabled.disabled = true;
         speechOutputEnabled.checked = false;
@@ -65,6 +68,7 @@
     signLanguage.disabled = false;
     if (displayName) displayName.disabled = false;
     saveButton.disabled = false;
+    if (exportButton) exportButton.disabled = false;
     if (speechOutputEnabled) speechOutputEnabled.disabled = false;
     if (speechOutputRate) speechOutputRate.disabled = false;
     signLanguage.value = user.sign_language || "ISL";
@@ -92,6 +96,69 @@
       }
     }
   }
+
+  exportButton?.addEventListener("click", async () => {
+    if (!providerReady()) {
+      setStatus("Cloud account storage is not configured, so there is no cloud data to export.", true);
+      return;
+    }
+    const user = window.SignTalkBackend.getCurrentUser();
+    if (!user) {
+      setStatus("Please sign in before exporting your data.", true);
+      return;
+    }
+    const isOriginalAccountActive = () =>
+      window.SignTalkBackend.getCurrentUser()?.id === user.id;
+    exportButton.disabled = true;
+    setStatus("Preparing your private account export…");
+    try {
+      const [preferences, conversations, personalSigns] = await Promise.all([
+        window.SignTalkBackend.getPreferences(),
+        window.SignTalkBackend.listConversations(),
+        window.SignTalkBackend.listPersonalSigns(),
+      ]);
+      if (!isOriginalAccountActive()) throw new Error("Export cancelled because the signed-in account changed.");
+      const exportedConversations = [];
+      for (const conversation of conversations) {
+        if (!isOriginalAccountActive()) throw new Error("Export cancelled because the signed-in account changed.");
+        const messages = await window.SignTalkBackend.listMessages(conversation.id);
+        if (!isOriginalAccountActive()) throw new Error("Export cancelled because the signed-in account changed.");
+        exportedConversations.push({ ...conversation, messages });
+      }
+      const payload = {
+        schema_version: 1,
+        exported_at: new Date().toISOString(),
+        account: {
+          id: user.id,
+          email: user.email || "",
+          display_name: user.user_metadata?.display_name || user.display_name || user.name || "",
+          sign_language: user.sign_language || "ISL",
+        },
+        preferences: preferences || {},
+        conversations: exportedConversations,
+        personal_signs: personalSigns || [],
+        export_limits: {
+          conversations: "The current backend adapter returns up to 100 conversations.",
+          messages_per_conversation: "The current backend adapter returns up to 500 messages per conversation.",
+          personal_signs: "The current backend adapter returns up to 300 personal signs.",
+        },
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "sign-talk-ai-data-" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      setStatus("Your account data export has been prepared.");
+    } catch (error) {
+      if (isOriginalAccountActive()) setStatus(error.message || "Could not export account data.", true);
+    } finally {
+      exportButton.disabled = !providerReady() || !window.SignTalkBackend.getCurrentUser();
+    }
+  });
 
   saveButton.addEventListener("click", async () => {
     if (!providerReady()) {
