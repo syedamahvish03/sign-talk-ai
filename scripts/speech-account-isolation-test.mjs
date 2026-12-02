@@ -48,6 +48,13 @@ test("speech transcript is cleared and microphone stopped on account switch", ()
   const start = elements.get("speech-start-button");
   const transcript = elements.get("speech-transcript");
   const save = elements.get("speech-save-button");
+  transcript.textContent = "Edited phrase for the signer";
+  transcript.listeners.input();
+  assert.equal(transcript.dataset.finalText, "Edited phrase for the signer");
+  assert.equal(save.disabled, false, "Editing the transcript should enable saving.");
+  assert.ok(dispatched.some((event) =>
+    event.type === "sign-talk-speech-result" && event.detail.text === "Edited phrase for the signer"),
+    "Edited text should refresh the matching sign cues.");
   transcript.dataset.finalText = "Private transcript A";
   transcript.textContent = "Private transcript A";
   save.dataset.savedText = "Private transcript A";
