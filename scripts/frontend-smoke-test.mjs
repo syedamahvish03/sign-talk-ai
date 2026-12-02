@@ -5,6 +5,13 @@ const html = readFileSync("index.html", "utf8");
 const formatter = readFileSync("formatter.js", "utf8");
 const dockerfile = readFileSync("Dockerfile", "utf8");
 const blueprint = readFileSync("render.yaml", "utf8");
+const netlifyHeaders = readFileSync("_headers", "utf8");
+assert.ok(netlifyHeaders.includes("X-Content-Type-Options: nosniff") &&
+  netlifyHeaders.includes("X-Frame-Options: DENY") &&
+  netlifyHeaders.includes("Referrer-Policy: strict-origin-when-cross-origin") &&
+  netlifyHeaders.includes("Permissions-Policy: camera=(self), microphone=(self), geolocation=()") &&
+  netlifyHeaders.includes("Strict-Transport-Security: max-age=31536000"),
+  "Netlify must apply baseline browser security and media-permission headers.");
 const importer = readFileSync("scripts/import-legacy-gestures.mjs", "utf8");
 const firestoreRules = readFileSync("firestore.rules", "utf8");
 assert.ok(html.includes('<h1 class="logo">Sign <span>Talk</span> AI</h1>') && !html.includes("GestureTalk"),
