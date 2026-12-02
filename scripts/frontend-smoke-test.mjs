@@ -166,6 +166,9 @@ assert.ok(!/console\.(?:log|info|debug)\([^\n]*entry/.test(history),
   "Conversation text and transcript entries must never be written to browser diagnostic logs.");
 assert.ok(speech.includes("sign-talk-auth-change") && speech.includes("recognition.stop()") && speech.includes("Sign in before using the microphone"),
   "Microphone recognition must stop and clear when the account signs out.");
+assert.ok(/id="speech-transcript"[^>]*contenteditable="true"[^>]*role="textbox"[^>]*aria-multiline="true"/.test(html) &&
+  speech.includes('transcript.addEventListener("input"') && speech.includes('saveButton.disabled = !editedText'),
+  "Speech transcript must be editable, accessible, and keep save/sign-cue state synchronized.");
 assert.ok(speech.includes("speechOwnerId !== nextUserId") && speech.includes("clearTranscript();") && speech.includes("Account changed. Start the microphone again"),
   "Microphone transcripts must be cleared and recognition stopped when the signed-in account changes.");
 assert.ok(speech.includes("let recognitionVersion = 0") && speech.includes("version !== recognitionVersion") && speech.includes("recognition = createRecognition();"),
