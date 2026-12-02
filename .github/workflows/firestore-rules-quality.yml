@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - feature/pocketbase-migration-audit
-  workflow_dispatch:
 
 permissions:
   contents: read
