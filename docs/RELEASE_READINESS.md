@@ -14,7 +14,7 @@ Do not add a billing account or upgrade Firebase to Blaze. No paid Render servic
 - Firebase client adapter, provider bridge, Firestore rules/indexes, and setup documentation are present on `feature/pocketbase-migration-audit`.
 - The configuration intentionally remains on the existing Supabase provider with `firebaseConfig: null`. This prevents an incomplete Firebase setup from being activated.
 - The latest fully green CI revision is `886f68137772b2f3b29cbb22aaa12d5c9266bffc`: frontend quality (run `46716754504`), dependency security (run `46716754312`), backend compatibility (run `46716754467`), and Firestore security rules (run `46716754488`) all passed. The current branch head has moved beyond that revision; GitHub reports no push workflow runs for the newer commits, so the exact current head is **not yet CI-verified**. New regression tests and UI changes described below must be included in a fresh run before release.
-- The backend compatibility workflow passed on the same revision (run `46700700323`): PocketBase migration JavaScript syntax, pinned container build, migrated collection verification, and Firestore Emulator authorization tests all passed.
+- The backend compatibility workflow passed on the same revision (run `46716754467`): PocketBase migration JavaScript syntax, pinned container build, migrated collection verification, and Firestore Emulator authorization tests all passed.
 - The dedicated Firestore Emulator authorization workflow passed (run `46716754488`). Its batch test verified creation of one conversation and 25 child messages atomically, including ownership checks for messages whose parent is created in the same batch.
 - Conversation persistence uses a single Firestore batch for the parent and up to 499 messages, with an 8 MiB serialized-payload guard. This avoids partial multi-message conversation saves on Firebase.
 - Account-switch protections cover account settings writes, saved-conversation actions, personal-sign actions, transcript display, microphone recognition callbacks, personal-sign training, speech-to-sign personal-sign cue caching, the live sentence builder, and the legacy capture timer. A delayed lookup started for account A is discarded after switching to account B; the cue cache is keyed by both account and sign language. Old recognition callbacks are invalidated; training cancels if the original account changes. These newest changes are not yet covered by a green CI run.
@@ -52,6 +52,17 @@ Do not add a billing account or upgrade Firebase to Blaze. No paid Render servic
 - Keep the existing Supabase and Netlify gesture-library paths intact until the replacement data is verified and the migration is explicitly approved.
 - Do not claim existing customer data has been migrated; it has not.
 
+## Remaining product acceptance blockers
+
+1. **Authentication requirement:** the Firebase adapter uses email/password plus a verification link, not numeric email OTP. The current Supabase-facing login form also uses email/password; do not claim numeric OTP is implemented. This needs a deliberate architecture decision before provider cutover.
+2. **Real Firebase setup:** no Firebase project, Web App config, authorized-domain setup, production Firestore rules deployment, or live email-delivery test has been completed.
+3. **Account deletion:** a secure, confirmed account-deletion flow with recent-authentication checks and complete owner-data cascade is not implemented. Do not offer deletion until the full cascade and failure recovery are tested.
+4. **Export scope:** JSON export is implemented, but currently bounded by adapter limits (100 conversations, 500 messages per conversation, 300 personal signs); pagination and a full-account completeness proof remain outstanding.
+5. **Recognition quality:** the live recognizer remains a single-hand isolated-sign geometric matcher. Confidence/margin handling, robust temporal recognition, ambiguity confirmation, calibration, and signer-independent measured evaluation are not complete. Do not market it as an accurate continuous ISL translator.
+6. **Real-device acceptance:** camera, microphone, MediaPipe, speech synthesis, editable text, and saved-conversation flows have not been manually verified on supported desktop and mobile browsers over HTTPS in this work session.
+7. **Data migration and recovery:** Supabase/Netlify Blob inventory, export reconciliation, import, rollback, and backup/restore tests remain pending. Keep all legacy data intact.
+8. **Accessibility:** semantic labels and status announcements exist, but keyboard-only, screen-reader, contrast, zoom, and reduced-motion acceptance is not complete.
+9. **Current-head CI:** the last fully green run is on 886f68137772b2f3b29cbb22aaa12d5c9266bffc. The current branch head has newer commits and must receive a fresh full CI run before it can be considered a release candidate.
 ## Final verification before release
 
 - Test authentication and account isolation with at least two real test accounts.
