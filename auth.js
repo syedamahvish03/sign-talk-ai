@@ -10,14 +10,10 @@ const signupView = document.getElementById("signup-view");
 const passwordResetView = document.getElementById("password-reset-view");
 const resetRequestForm = document.getElementById("password-reset-request-form");
 const resetConfirmForm = document.getElementById("password-reset-confirm-form");
-const confirmEmailActionButton = document.getElementById("confirm-email-action");
-let pendingFirebaseVerificationCode = null;
 
 const showSignupButton = document.getElementById("show-signup");
 const showLoginButton = document.getElementById("show-login");
 const showResetButton = document.getElementById("show-reset");
-const showResendVerificationButton = document.getElementById("show-resend-verification");
-const resendVerificationForm = document.getElementById("resend-verification-form");
 const showLoginFromResetButton = document.getElementById("show-login-from-reset");
 
 function showAuthMessage(message, isError = false) {
@@ -70,7 +66,6 @@ function usesFirebaseAuth() { return window.SIGNTALK_CONFIG?.authProvider === "f
 function activeAuthBackend() { return usesFirebaseAuth() ? window.SignTalkFirebase : window.SignTalkPocketBase; }
 
 if (showResetButton) showResetButton.hidden = !(usesPocketBaseAuth() || usesFirebaseAuth());
-if (showResendVerificationButton) showResendVerificationButton.hidden = true;
 
 async function signUpUser(name, email, password) {
   if (usesFirebaseAuth()) return window.SignTalkFirebase.signUp({name,email,password,signLanguage:document.getElementById("sign-language-select")?.value||"ISL"});
@@ -239,7 +234,6 @@ if (loginForm) {
     } catch (error) {
       console.warn("Login request was not completed.", error?.code || "unknown");
       showAuthMessage(friendlyAuthError(error), true);
-      if (error?.code === "auth/email-not-verified" && showResendVerificationButton) showResendVerificationButton.hidden = false;
     } finally {
       loginRequestPending = false;
       if (loginSubmitButton) loginSubmitButton.disabled = false;
@@ -322,22 +316,16 @@ async function handleAuthEmailToken() {
     const code=params.get("oobCode"), mode=(params.get("mode")||"").toLowerCase();
     try {
       if(mode==="resetpassword"){
-        pendingFirebaseVerificationCode=null;
-        if(confirmEmailActionButton)confirmEmailActionButton.hidden=true;
         showPasswordResetView();
         document.getElementById("reset-token").value=code;
         resetConfirmForm.style.display="flex";
         showAuthMessage("Enter your new password to complete the reset.");
       }
       else {
-        pendingFirebaseVerificationCode=null;
-        if(confirmEmailActionButton)confirmEmailActionButton.hidden=true;
         showLoginView();
         showAuthMessage("Unsupported account action.",true);
       }
     } catch(error){
-      pendingFirebaseVerificationCode=null;
-      if(confirmEmailActionButton)confirmEmailActionButton.hidden=true;
       showLoginView();
       showAuthMessage(error.message||"Account link is invalid or expired.",true);
     }
