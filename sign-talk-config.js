@@ -11,5 +11,5 @@ window.SIGNTALK_CONFIG = Object.freeze({
     measurementId: "G-H3VRSCNXMS"
   },
   pocketbaseUrl: "",
-  includeLegacyGestures: true,
+  includeLegacyGestures: false,
 });
