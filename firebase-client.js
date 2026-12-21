@@ -123,31 +123,6 @@
     if(password!==passwordConfirm) throw new Error("Passwords do not match.");
     return getServices().auth.confirmPasswordReset(code,password);
   }
-  async function confirmEmailVerification(code) {
-    const auth = getServices().auth;
-    await auth.applyActionCode(code);
-    const user = auth.currentUser;
-    if (user) {
-      await user.reload();
-      // Refresh the ID token so Firestore sees the updated email_verified claim.
-      await user.getIdToken(true);
-      if (user.emailVerified) {
-        await ensureProfile(user);
-        currentUser = toUser(user);
-      } else {
-        currentUser = null;
-      }
-    } else {
-      currentUser = null;
-    }
-  }
-  async function resendVerification(email) {
-    const user=requireUser();
-    if(String(user.email||"").toLowerCase()!==String(email||"").trim().toLowerCase())
-      throw new Error("Sign in to the account that needs verification, then request a new link.");
-    if(user.emailVerified) throw new Error("This email address is already verified.");
-    return user.sendEmailVerification({url:window.location.origin});
-  }
   function onAuthChange(callback) {
     const {auth}=getServices();
     return auth.onAuthStateChanged(async user=>{
@@ -426,8 +401,7 @@
     }
     await userRef(user.uid).set({preferences:p},{merge:true});
   }
-  window.SignTalkFirebase=Object.freeze({signUp,signIn,signOut,requestPasswordReset,confirmPasswordReset,confirmEmailVerification,
-    resendVerification,onAuthChange,getCurrentUser,requestEmailOTP,signInWithEmailOTP,createConversation,saveConversation,listConversations,listAllConversations,
+  window.SignTalkFirebase=Object.freeze({signUp,signIn,signOut,requestPasswordReset,confirmPasswordReset,onAuthChange,getCurrentUser,requestEmailOTP,signInWithEmailOTP,createConversation,saveConversation,listConversations,listAllConversations,
     saveMessage,listMessages,listAllMessages,updateConversation,finishConversation,deleteConversation,savePersonalSign,listPersonalSigns,listAllPersonalSigns,
     listPublishedSigns,updatePersonalSign,deletePersonalSign,updateProfile,getPreferences,savePreferences,deleteAccount});
 })();
