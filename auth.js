@@ -346,24 +346,6 @@ function clearAuthActionQuery() {
   window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
 }
 
-if (confirmEmailActionButton) {
-  confirmEmailActionButton.addEventListener("click", async () => {
-    if (!pendingFirebaseVerificationCode) return;
-    confirmEmailActionButton.disabled = true;
-    showAuthMessage("Verifying your email address…");
-    try {
-      await window.SignTalkFirebase.confirmEmailVerification(pendingFirebaseVerificationCode);
-      pendingFirebaseVerificationCode = null;
-      confirmEmailActionButton.hidden = true;
-      clearAuthActionQuery();
-      showLoginView();
-      showAuthMessage("Email verified. You can now sign in.");
-    } catch (error) {
-      showAuthMessage(error.message || "Email verification link is invalid or expired.", true);
-      confirmEmailActionButton.disabled = false;
-    }
-  });
-}
 
 async function handleAuthEmailToken() {
   const params = new URLSearchParams(window.location.search);
