@@ -49,6 +49,7 @@ function createFirebaseHarness() {
           profiles.set(id, { ...(profiles.get(id) || {}), ...value });
         }
       },
+      async update() {},
     };
   }
   function makeCollection(path) {
@@ -138,6 +139,29 @@ test("Firebase accepts wrist-relative landmark coordinates produced by gesture t
     languageCode: "ISL",
     landmarks: relativeLandmarks.map((point, index) => index === 1 ? { x: -1.01, y: 0.2 } : point),
   }), /wrist-relative landmarks/);
+});
+
+test("Firebase updatePersonalSign accepts normalized wrist-relative coordinates and rejects values outside -1 to 1", async () => {
+  const harness = createFirebaseHarness();
+  await harness.api.signUp({
+    name: "Test Person",
+    email: "person@example.com",
+    password: "safe-password-123",
+    signLanguage: "ISL",
+  });
+  await harness.api.signIn("person@example.com", "safe-password-123");
+
+  const validLandmarks = Array.from({ length: 21 }, (_, index) => ({
+    x: index === 0 ? 0 : -0.35,
+    y: index === 0 ? 0 : 0.42,
+  }));
+  await assert.doesNotReject(harness.api.updatePersonalSign("sign-1", {
+    landmarks: validLandmarks,
+  }));
+  await assert.rejects(harness.api.updatePersonalSign("sign-1", {
+    landmarks: validLandmarks.map((point, index) =>
+      index === 1 ? { x: -1.01, y: 0.2 } : point),
+  }), /wrist-relative landmarks with x\/y coordinates from -1 to 1/);
 });
 
 test("Firebase saves conversation and all messages in one owner-scoped batch", async () => {
