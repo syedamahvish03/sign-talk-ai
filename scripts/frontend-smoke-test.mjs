@@ -404,10 +404,10 @@ assert.ok(firebaseRequiredMethods.every((method) => firebaseExportedMethods.incl
   "Firebase adapter must export every operation used by authentication, saved conversations, personal signs, library, and account settings.");
 assert.ok(firebaseAdapter.includes("async function readAllPages") &&
   firebaseAdapter.includes("pageQuery.startAfter(cursor)") &&
-  accountSettings.includes("listAllConversations()") &&
-  accountSettings.includes("listAllMessages(conversation.id)") &&
-  accountSettings.includes("listAllPersonalSigns()") &&
-  accountSettings.includes("No partial export was downloaded."),
+  account.includes("listAllConversations()") &&
+  account.includes("listAllMessages(conversation.id)") &&
+  account.includes("listAllPersonalSigns()") &&
+  account.includes("No partial export was downloaded."),
   "Account export must page through every conversation, message, and personal sign and fail closed when complete pagination is unavailable.");
 assert.ok(firebaseAdapter.includes('userRef(user.uid).collection("conversations")') &&
   firebaseAdapter.includes('userRef(user.uid).collection("personal_signs")') &&
