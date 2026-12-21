@@ -124,6 +124,8 @@ assert.ok(importer.includes('process.env.PB_IMPORT_DRY_RUN !== "false"') && impo
   "Legacy gesture import must default to a no-write dry run.");
 assert.ok(importer.includes('replace(/_v\\d+$/i'),
   "Legacy sample versions must be normalized to one public sign name.");
+assert.ok(!html.includes("@supabase/supabase-js") && !html.includes('src="supabase-client.js"'),
+  "The Firebase application must not load the retired Supabase browser client.");
 assert.ok(config.includes("authProvider") && config.includes("includeLegacyGestures"), "Backend provider or legacy migration configuration is missing.");
 assert.ok(gestures.includes("includeLegacyGestures === false"), "Legacy gesture fallback cannot be disabled after migration.");
 assert.ok(auth.includes("verificationSent === false") && auth.includes("verification email could not be sent"),
