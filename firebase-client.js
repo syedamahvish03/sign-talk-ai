@@ -29,6 +29,21 @@
     return Number.isNaN(date.getTime()) ? null : date.toISOString();
   }
   function docData(doc) { return { id:doc.id, ...doc.data() }; }
+  async function readAllPages(query, uid) {
+    const records = [];
+    let cursor = null;
+    while (true) {
+      if (requireUser().uid !== uid) throw new Error("Data export cancelled because the signed-in account changed.");
+      let pageQuery = query.limit(400);
+      if (cursor) pageQuery = pageQuery.startAfter(cursor);
+      const page = await pageQuery.get();
+      records.push(...page.docs);
+      if (page.size < 400) break;
+      cursor = page.docs[page.docs.length - 1];
+    }
+    if (requireUser().uid !== uid) throw new Error("Data export cancelled because the signed-in account changed.");
+    return records;
+  }
   function checkSize(value, label) {
     if (new TextEncoder().encode(JSON.stringify(value)).length > 700000)
       throw new Error(label + " is too large. Reduce the number of training frames.");
@@ -208,6 +223,13 @@
     const user=requireUser(), snap=await userRef(user.uid).collection("conversations").where("owner_id","==",user.uid).orderBy("updated_at","desc").limit(100).get();
     return snap.docs.map(doc=>{const v=docData(doc);return {...v,started_at:iso(v.started_at),updated_at:iso(v.updated_at),ended_at:iso(v.ended_at)};});
   }
+  async function listAllConversations() {
+    const user=requireUser();
+    const query=userRef(user.uid).collection("conversations")
+      .where("owner_id","==",user.uid).orderBy("updated_at","desc");
+    const docs=await readAllPages(query,user.uid);
+    return docs.map(doc=>{const v=docData(doc);return {...v,started_at:iso(v.started_at),updated_at:iso(v.updated_at),ended_at:iso(v.ended_at)};});
+  }
   async function saveMessage({conversationId,content,sender,language="ISL",sequence=0}) {
     const user=requireUser(), text=String(content||"").trim();
     const cleanLanguage=String(language||"").trim();
@@ -227,6 +249,14 @@
     const user=requireUser(), snap=await userRef(user.uid).collection("conversations").doc(conversationId)
       .collection("messages").where("owner_id","==",user.uid).orderBy("sequence","asc").limit(500).get();
     return snap.docs.map(doc=>{const v=docData(doc);return {...v,created_at:iso(v.created_at)};});
+  }
+  async function listAllMessages(conversationId) {
+    if(typeof conversationId!=="string"||!conversationId.trim()) throw new Error("A conversation is required.");
+    const user=requireUser();
+    const query=userRef(user.uid).collection("conversations").doc(conversationId)
+      .collection("messages").where("owner_id","==",user.uid).orderBy("sequence","asc");
+    const docs=await readAllPages(query,user.uid);
+    return docs.map(doc=>{const v=docData(doc);return {...v,created_at:iso(v.created_at)};});
   }
   async function updateConversation(id,{title,endedAt,metadata}={}) {
     const user=requireUser(), patch={updated_at:window.firebase.firestore.FieldValue.serverTimestamp()};
@@ -284,6 +314,13 @@
     const user=requireUser(),snap=await userRef(user.uid).collection("personal_signs").where("owner_id","==",user.uid).orderBy("created_at","desc").limit(300).get();
     return snap.docs.map(doc=>{const v=docData(doc);return {...v,landmarkFrames:v.landmark_frames||[],languageCode:v.language_code,created_at:iso(v.created_at)};});
   }
+  async function listAllPersonalSigns() {
+    const user=requireUser();
+    const query=userRef(user.uid).collection("personal_signs")
+      .where("owner_id","==",user.uid).orderBy("created_at","desc");
+    const docs=await readAllPages(query,user.uid);
+    return docs.map(doc=>{const v=docData(doc);return {...v,landmarkFrames:v.landmark_frames||[],languageCode:v.language_code,created_at:iso(v.created_at)};});
+  }
   async function updatePersonalSign(id,{name,languageCode,description,landmarks,isActive}={}) {
     const user=requireUser(),p={updated_at:window.firebase.firestore.FieldValue.serverTimestamp()};
     if(name!==undefined){
@@ -339,7 +376,7 @@
     await userRef(user.uid).set({preferences:p},{merge:true});
   }
   window.SignTalkFirebase=Object.freeze({signUp,signIn,signOut,requestPasswordReset,confirmPasswordReset,confirmEmailVerification,
-    resendVerification,onAuthChange,getCurrentUser,requestEmailOTP,signInWithEmailOTP,createConversation,saveConversation,listConversations,
-    saveMessage,listMessages,updateConversation,finishConversation,deleteConversation,savePersonalSign,listPersonalSigns,
+    resendVerification,onAuthChange,getCurrentUser,requestEmailOTP,signInWithEmailOTP,createConversation,saveConversation,listConversations,listAllConversations,
+    saveMessage,listMessages,listAllMessages,updateConversation,finishConversation,deleteConversation,savePersonalSign,listPersonalSigns,listAllPersonalSigns,
     listPublishedSigns,updatePersonalSign,deletePersonalSign,updateProfile,getPreferences,savePreferences});
 })();
