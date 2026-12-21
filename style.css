@@ -965,3 +965,41 @@ body:not(.authenticated) #logout-button {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Consistent keyboard focus for every interactive surface. */
+:where(a, button, input, select, textarea, [contenteditable="true"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 3px solid var(--accent, #34d399);
+  outline-offset: 3px;
+}
+
+/* Account deletion is intentionally separated from routine preferences. */
+.account-danger-zone {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  border-radius: 12px;
+  background: rgba(127, 29, 29, 0.12);
+}
+
+.account-danger-zone h4 {
+  margin: 0 0 8px;
+  color: #fca5a5;
+}
+
+.account-danger-zone p {
+  line-height: 1.55;
+}
+
+.account-danger-zone input {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  margin: 6px 0 12px;
+  padding: 8px 10px;
+  box-sizing: border-box;
+}
+
+.account-danger-zone button {
+  min-height: 44px;
+}
