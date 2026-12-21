@@ -42,7 +42,7 @@ service cloud.firestore {
 
       allow read, delete: if owns(uid);
 
-      allow update: if verifiedOwner(uid)
+      allow update: if owns(uid)
         && request.resource.data.keys().hasOnly(['display_name', 'sign_language', 'created_at', 'preferences'])
         && request.resource.data.created_at == resource.data.created_at
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['display_name', 'sign_language', 'preferences'])
@@ -77,9 +77,9 @@ service cloud.firestore {
               (data.metadata.source is string && data.metadata.source.size() <= 50));
         }
 
-        allow read, delete: if verifiedOwner(uid) && resource.data.owner_id == uid;
-        allow create: if verifiedOwner(uid) && validConversation(request.resource.data);
-        allow update: if verifiedOwner(uid)
+        allow read, delete: if owns(uid) && resource.data.owner_id == uid;
+        allow create: if owns(uid) && validConversation(request.resource.data);
+        allow update: if owns(uid)
           && resource.data.owner_id == uid
           && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['title', 'updated_at', 'ended_at', 'metadata'])
@@ -90,12 +90,12 @@ service cloud.firestore {
             return /databases/$(database)/documents/users/$(uid)/conversations/$(cid);
           }
           function parentExistsOwned() {
-            return verifiedOwner(uid)
+            return owns(uid)
               && exists(parentPath())
               && get(parentPath()).data.owner_id == uid;
           }
           function parentAfterOwned() {
-            return verifiedOwner(uid)
+            return owns(uid)
               && existsAfter(parentPath())
               && getAfter(parentPath()).data.owner_id == uid;
           }
@@ -147,9 +147,9 @@ service cloud.firestore {
             && data.updated_at is timestamp;
         }
 
-        allow read, delete: if verifiedOwner(uid) && resource.data.owner_id == uid;
-        allow create: if verifiedOwner(uid) && validPersonalSign(request.resource.data);
-        allow update: if verifiedOwner(uid)
+        allow read, delete: if owns(uid) && resource.data.owner_id == uid;
+        allow create: if owns(uid) && validPersonalSign(request.resource.data);
+        allow update: if owns(uid)
           && resource.data.owner_id == uid
           && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['name', 'language_code', 'description', 'landmarks', 'is_active', 'updated_at'])
