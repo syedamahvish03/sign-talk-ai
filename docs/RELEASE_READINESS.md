@@ -99,3 +99,5 @@ Do not add a billing account or upgrade Firebase to Blaze. No paid Render servic
 - Added dedicated styling for the account-deletion danger zone.
 - Frontend smoke tests now assert global keyboard-focus styling and reduced-motion support.
 - Still requires manual keyboard-only, screen-reader, zoom/reflow, and real contrast verification in a browser. Static CSS checks do not establish WCAG conformance.
+
+- Removed the Supabase JavaScript CDN and legacy `supabase-client.js` from the active Firebase page. The Firebase frontend no longer initializes the inactive Supabase project or requests legacy gesture data.
