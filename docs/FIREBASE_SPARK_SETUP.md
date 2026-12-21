@@ -33,9 +33,11 @@ The rules keep each user's profile, conversations, messages, and personal signs 
 
 ## Add the web configuration
 
-Edit `sign-talk-config.js` on the feature branch. Replace `firebaseConfig: null` with the web app config copied from Firebase Project settings, and set `authProvider: "firebase"`.
+The feature branch currently has `authProvider: "firebase"` and the Firebase Web App client configuration in `sign-talk-config.js`. Confirm the project ID and app ID match the Firebase Console before testing. Do not copy a service-account JSON or private key into this file.
 
-Example shape (use your own values; these are placeholders):
+If the Firebase project is ever recreated, update this file with the new Web App configuration and keep the change on the feature branch until verification and explicit production-cutover approval.
+
+Example shape (illustrative placeholders only):
 
 ```js
 firebaseConfig: {
