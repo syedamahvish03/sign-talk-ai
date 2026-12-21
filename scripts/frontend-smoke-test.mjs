@@ -128,8 +128,8 @@ assert.ok(!html.includes("@supabase/supabase-js") && !html.includes('src="supaba
   "The Firebase application must not load the retired Supabase browser client.");
 assert.ok(config.includes("authProvider") && config.includes("includeLegacyGestures"), "Backend provider or legacy migration configuration is missing.");
 assert.ok(gestures.includes("includeLegacyGestures === false"), "Legacy gesture fallback cannot be disabled after migration.");
-assert.ok(auth.includes("verificationSent === false") && auth.includes("verification email could not be sent"),
-  "Signup must report when verification email delivery fails after account creation.");
+assert.ok(auth.includes("verificationSent === false") && auth.includes("Firebase could not send the verification email") && auth.includes("Wait before requesting another link"),
+  "Signup must report verification-email delivery failures clearly without encouraging repeated requests.");
 assert.ok(firebase.includes("async function ensureProfile(user)") && firebase.includes("await ensureProfile(credential.user)") && firebase.includes("await ensureProfile(user)"),
   "Firebase sign-in and restored verified sessions must repair missing account profiles.");
 assert.ok(firebase.includes('console.error("Could not load account profile.");') && firebase.includes("callback(null);") && firebase.includes("return;"),
@@ -139,7 +139,7 @@ assert.ok(firebase.includes("currentUser?.uid!==user.uid)return null;") &&
   "Firebase current-user access and email verification must wait until the private profile is available.");
 assert.ok(firebase.includes("profileSaved=false") && firebase.includes("verificationSent,profileSaved"),
   "Firebase signup must continue the verification flow when profile setup fails.");
-assert.ok(auth.includes("result?.profileSaved === false") && auth.includes("profile setup is pending"),
+assert.ok(auth.includes("result?.profileSaved === false") && auth.includes("profile will be completed after verification"),
   "Signup UI must explain recoverable Firebase profile setup failures.");
 assert.ok(auth.includes("requestPasswordResetUser") && auth.includes("confirmPasswordResetUser"),
   "Password recovery is not connected to the backend provider.");
@@ -379,11 +379,10 @@ const firebaseActionHandler = auth.indexOf('if (usesFirebaseAuth() && params.get
 const firebaseTokenGuard = auth.indexOf("if (!token) return;", firebaseActionHandler);
 assert.ok(firebaseActionHandler >= 0 && firebaseTokenGuard > firebaseActionHandler &&
   auth.includes('(params.get("mode")||"").toLowerCase()') &&
-  html.includes('id="confirm-email-action"') &&
-  auth.includes("pendingFirebaseVerificationCode=code") &&
-  auth.includes("confirmEmailActionButton.addEventListener") &&
-  auth.includes("confirmEmailVerification(pendingFirebaseVerificationCode)"),
-  "Firebase email action links must be handled before the legacy token guard and verification must require an explicit user click.");
+  auth.includes('await window.SignTalkFirebase.confirmEmailVerification(code)') &&
+  auth.includes("Your email is verified successfully. You can now log in.") &&
+  !auth.includes("confirmEmailActionButton.addEventListener"),
+  "Firebase verification links must be applied automatically and return users to the login screen.");
 assert.ok(firebaseAdapter.includes("function toUser(user, profile = user ?") &&
   firebaseAdapter.includes("await user.getIdToken(true)"),
   "Firebase email verification must safely handle action links without a session and refresh verified-email claims before Firestore access.");
