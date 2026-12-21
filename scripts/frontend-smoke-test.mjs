@@ -22,6 +22,10 @@ assert.ok(html.includes('<h1 class="logo">Sign <span>Talk</span> AI</h1>') && !h
   "Visible product branding must consistently say Sign Talk AI.");
 assert.equal((html.match(/name="viewport"/g) || []).length, 1, "index.html must have one accessible viewport declaration.");
 const styles = readFileSync("style.css", "utf8");
+assert.ok(styles.includes(":focus-visible") && styles.includes("outline-offset: 3px"),
+  "Every interactive control must have a visible keyboard-focus indicator.");
+assert.ok(styles.includes("@media (prefers-reduced-motion: reduce)") && styles.includes("transition-duration: 0.01ms"),
+  "Reduced-motion preferences must suppress non-essential transitions.");
 assert.ok(styles.includes("@media (max-width: 900px)") &&
   styles.includes("@media (max-width: 520px)") &&
   styles.includes("@media (prefers-reduced-motion: reduce)"),
