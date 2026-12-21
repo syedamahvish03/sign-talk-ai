@@ -78,3 +78,15 @@ Do not add a billing account or upgrade Firebase to Blaze. No paid Render servic
 ## Deployment and production protection
 
 **Deployment is not authorized by this checklist.** Ask the owner before merging to `production-deploy`, changing Netlify settings, changing production email templates, or deploying any live-site/backend change. Until that approval is explicitly given, continue only on `feature/pocketbase-migration-audit`.
+
+
+## Account deletion and legacy-provider retirement
+
+- Firebase account deletion is implemented in the browser adapter with current-password reauthentication before any destructive work.
+- The deletion flow removes owned Firestore conversation messages before their parent conversations, then personal signs and the user profile, and deletes the Firebase Authentication user last.
+- Published shared sign-library documents are deliberately retained.
+- Cleanup is retryable: if Firestore cleanup fails, Firebase Authentication is not deleted, allowing the owner to sign in and retry. If Authentication deletion itself fails after data cleanup, the user may need to sign in again and contact support; no rollback of already deleted data is possible.
+- The account settings UI requires the current password, the exact word DELETE, and a final browser confirmation. It is enabled only for the Firebase provider.
+- Automated tests verify the destructive-operation ordering and confirmation gates. They are static safety checks, not an end-to-end test against a live Firebase account.
+- Legacy Supabase is no longer the active account/database provider and its inactive project was not migrated. Legacy Supabase records and Netlify Blob gesture keys are not included in Firebase account deletion. The project owner has confirmed that legacy data is not needed; do not reconnect or import it. Retire/delete the inactive legacy project and its Blob store separately only after confirming no other app or deploy uses them.
+- No production deployment or live account deletion has been performed.
