@@ -94,7 +94,10 @@
     currentUser=null;
     let verificationSent=true;
     try { await user.sendEmailVerification({url:window.location.origin}); }
-    catch(error) { console.warn("Verification email could not be sent."); verificationSent=false; }
+    catch(error) { console.warn("Verification email could not be sent.", error?.code || "unknown"); verificationSent=false; }
+    // Keep newly registered users on the login screen until they verify and sign in deliberately.
+    try { await auth.signOut(); }
+    catch(error) { console.warn("New account session could not be closed automatically."); }
     return {user:toUser(user,profileCache[user.uid]||profile),verificationSent,profileSaved};
   }
   async function ensureProfile(user) {
