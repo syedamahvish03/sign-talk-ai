@@ -7,7 +7,7 @@ function createElement(id) {
   const listeners = new Map();
   return {
     id, value: "", textContent: "", style: { display: "" }, hidden: false,
-    disabled: false, attributes: {}, classList: { add() {}, remove() {} },
+    disabled: false, attributes: {}, dataset: {}, classList: { add() {}, remove() {} },
     querySelector() { return { disabled: false }; },
     addEventListener(type, callback) { listeners.set(type, callback); },
     async emit(type, event = {}) {
