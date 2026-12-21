@@ -101,3 +101,9 @@ Do not add a billing account or upgrade Firebase to Blaze. No paid Render servic
 - Still requires manual keyboard-only, screen-reader, zoom/reflow, and real contrast verification in a browser. Static CSS checks do not establish WCAG conformance.
 
 - Removed the Supabase JavaScript CDN and legacy `supabase-client.js` from the active Firebase page. The Firebase frontend no longer initializes the inactive Supabase project or requests legacy gesture data.
+
+## Gesture recognition reliability work
+
+- The recognizer now caches validated 21-point gesture templates (including invalid-template results) rather than parsing each template's JSON on every camera frame. This reduces repeated parsing work without changing the existing distance threshold or recognition labels.
+- Added automated tests for repeat-frame cache reuse, malformed template rejection, and valid matching behavior.
+- Accuracy calibration remains pending: the current recognizer is still a static 21-landmark geometric matcher. It does not yet use saved temporal movement frames for dynamic gesture recognition. Do not describe it as continuous fluent sign-language translation. Representative labelled ISL samples and real-device evaluation are required before changing thresholds or claiming accuracy improvements.
