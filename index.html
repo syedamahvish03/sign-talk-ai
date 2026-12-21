@@ -217,7 +217,6 @@
 
     <!-- Authentication message -->
     <div id="auth-message" role="status" aria-live="polite" aria-atomic="true"></div>
-    <button type="button" id="confirm-email-action" class="nav-btn" hidden>Confirm email address</button>
 
     <!-- =========================
          LOGIN VIEW
@@ -261,17 +260,7 @@
 
       <div class="auth-secondary-actions">
         <button type="button" id="show-reset" class="auth-link-button">Forgot password?</button>
-        <button type="button" id="show-resend-verification" class="auth-link-button" aria-expanded="false" aria-controls="resend-verification-form" hidden>Resend verification email</button>
       </div>
-
-      <form id="resend-verification-form" class="auth-inline-panel" hidden>
-        <p class="auth-panel-hint">Enter the email address for the account that needs verification.</p>
-        <div class="auth-field">
-          <label for="resend-verification-email">Email address</label>
-          <input id="resend-verification-email" type="email" autocomplete="email" required />
-        </div>
-        <button type="submit" class="auth-primary-button">Send verification link</button>
-      </form>
 
       <div class="auth-switch">
         <span>Don't have an account?</span>
@@ -347,7 +336,7 @@
         </div>
 
         <button type="submit" class="auth-primary-button">
-          Create account & send verification link
+          Create account
         </button>
 
       </form>
