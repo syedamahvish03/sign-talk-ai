@@ -8,6 +8,7 @@ function createElement(id) {
   return {
     id, value: "", textContent: "", style: { display: "" }, hidden: false,
     disabled: false, attributes: {}, classList: { add() {}, remove() {} },
+    querySelector() { return { disabled: false }; },
     addEventListener(type, callback) { listeners.set(type, callback); },
     async emit(type, event = {}) {
       const callback = listeners.get(type);
@@ -31,6 +32,7 @@ function createAuthHarness(search = "") {
     "reset-new-password", "reset-confirm-password",
   ];
   const elements = Object.fromEntries(ids.map((id) => [id, createElement(id)]));
+  elements["resend-verification-form"].hidden = true;
   const calls = [];
   let authChange;
   const firebase = {
@@ -123,4 +125,27 @@ test("verification resend sends only the email submitted in the resend form", as
   await h.elements["resend-verification-form"].emit("submit");
   assert.deepEqual(h.calls[0], ["resendVerification", "person@example.com"]);
   assert.match(h.elements["auth-message"].textContent, /new link has been sent/);
+});
+
+
+test("Firebase too-many-requests is explained without retrying or exposing a raw stack", async () => {
+  const h = createAuthHarness();
+  h.firebase.signIn = async () => {
+    const error = new Error("raw firebase message");
+    error.code = "auth/too-many-requests";
+    throw error;
+  };
+  h.elements["login-email"].value = "person@example.com";
+  h.elements["login-password"].value = "wrong-or-unknown";
+  await h.elements["login-form"].emit("submit");
+  assert.match(h.elements["auth-message"].textContent, /temporarily limited sign-in requests/);
+  assert.match(h.elements["auth-message"].textContent, /stop retrying/);
+});
+
+test("verification resend panel starts collapsed and opens accessibly", async () => {
+  const h = createAuthHarness();
+  assert.equal(h.elements["resend-verification-form"].hidden, true);
+  await h.elements["show-resend-verification"].emit("click");
+  assert.equal(h.elements["resend-verification-form"].hidden, false);
+  assert.equal(h.elements["show-resend-verification"].attributes["aria-expanded"], "true");
 });
