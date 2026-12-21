@@ -27,7 +27,6 @@ function showAuthMessage(message, isError = false) {
 }
 function friendlyAuthError(error) {
   const code = String(error?.code || "");
-  if (code === "auth/email-not-verified") return "Your account is created, but your email is not verified yet. Open the verification link sent to your inbox. You can request another link below if needed.";
   if (code === "auth/too-many-requests") {
     return "Firebase has temporarily limited sign-in requests from this device after repeated attempts. Please stop retrying and try again later. This is a temporary security limit, not confirmation that your password is wrong.";
   }
@@ -198,22 +197,18 @@ if (signupForm) {
       showAuthMessage("Creating your account...");
 
       const result = await signUpUser(name, email, password);
-      const signupIssues = [];
-      if ((usesPocketBaseAuth() || usesFirebaseAuth()) && result?.verificationSent === false) {
-        signupIssues.push("Firebase could not send the verification email because requests may be temporarily limited. Wait before requesting another link.");
+      signupForm.reset();
+      if (result?.user) {
+        showApplication(result.user);
+        showAuthMessage("Your account is ready. Welcome to Sign Talk AI!");
+      } else {
+        const loginEmail = document.getElementById("login-email");
+        if (loginEmail) loginEmail.value = email;
+        showLoginView();
+        showAuthMessage("Account created successfully. You can now sign in with your email and password.");
       }
       if (usesFirebaseAuth() && result?.profileSaved === false) {
-        signupIssues.push("your profile will be completed after verification when you sign in");
-      }
-      const loginEmail = document.getElementById("login-email");
-      if (loginEmail) loginEmail.value = email;
-      signupForm.reset();
-      showLoginView();
-      if (signupIssues.length) {
-        showAuthMessage("Your account was created. " + signupIssues.join("; "), true);
-        if (showResendVerificationButton) showResendVerificationButton.hidden = false;
-      } else {
-        showAuthMessage("Account created successfully. A verification link has been sent to " + email + ". Open that email and click the link, then return here to log in.");
+        showAuthMessage("Your account is ready, but your profile details could not be saved yet. Please check your connection and try again.", true);
       }
     } catch (error) {
       console.error("Signup failed.");
@@ -264,37 +259,6 @@ if (logoutButton) {
     } catch (error) {
       console.error("Logout failed.");
       showAuthMessage(error.message, true);
-    }
-  });
-}
-
-if (showResendVerificationButton && resendVerificationForm) {
-  showResendVerificationButton.addEventListener("click", () => {
-    const isOpen = !resendVerificationForm.hidden;
-    resendVerificationForm.hidden = isOpen;
-    showResendVerificationButton.setAttribute("aria-expanded", String(!isOpen));
-    if (!isOpen) {
-      const loginEmail = document.getElementById("login-email")?.value || "";
-      const resendEmail = document.getElementById("resend-verification-email");
-      if (resendEmail) {
-        resendEmail.value = loginEmail;
-        resendEmail.focus();
-      }
-    }
-  });
-
-  resendVerificationForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const email = document.getElementById("resend-verification-email").value.trim();
-    try {
-      showAuthMessage("Requesting a new verification link…");
-      await activeAuthBackend().resendVerification(email);
-      showAuthMessage("If this account needs verification, a new link has been sent.");
-      resendVerificationForm.reset();
-      resendVerificationForm.hidden = true;
-      showResendVerificationButton.setAttribute("aria-expanded", "false");
-    } catch (error) {
-      showAuthMessage(error.message || "Could not request a verification email.", true);
     }
   });
 }
@@ -357,17 +321,7 @@ async function handleAuthEmailToken() {
   if (usesFirebaseAuth() && params.get("oobCode")) {
     const code=params.get("oobCode"), mode=(params.get("mode")||"").toLowerCase();
     try {
-      if(mode==="verifyemail"){
-        pendingFirebaseVerificationCode=null;
-        if(confirmEmailActionButton) confirmEmailActionButton.hidden=true;
-        showLoginView();
-        showAuthMessage("Verifying your email address…");
-        await window.SignTalkFirebase.confirmEmailVerification(code);
-        clearAuthActionQuery();
-        showLoginView();
-        showAuthMessage("Your email is verified successfully. You can now log in.");
-      }
-      else if(mode==="resetpassword"){
+      if(mode==="resetpassword"){
         pendingFirebaseVerificationCode=null;
         if(confirmEmailActionButton)confirmEmailActionButton.hidden=true;
         showPasswordResetView();
@@ -392,24 +346,6 @@ async function handleAuthEmailToken() {
 
   if (!token) return;
 
-  if (["verify", "verification", "email-verification"].includes(type)) {
-    if (!usesPocketBaseAuth()) {
-      showLoginView();
-      showAuthMessage("This verification link belongs to the previous account provider.", true);
-      return;
-    }
-    try {
-      showAuthMessage("Verifying your email address…");
-      await activeAuthBackend().confirmEmailVerification(token);
-      clearAuthActionQuery();
-      showLoginView();
-      showAuthMessage("Email verified. You can now sign in.");
-    } catch (error) {
-      showLoginView();
-      showAuthMessage(error.message || "Email verification link is invalid or expired.", true);
-    }
-    return;
-  }
 
   showPasswordResetView();
   const tokenInput = document.getElementById("reset-token");
