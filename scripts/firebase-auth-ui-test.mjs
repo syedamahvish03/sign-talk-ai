@@ -111,13 +111,12 @@ test("Firebase reset action code is routed into the confirmation form and submit
   assert.match(h.elements["auth-message"].textContent, /Password updated/);
 });
 
-test("Firebase verification action code requires an explicit confirmation click", async () => {
+test("Firebase verification action code is applied automatically when the user opens the email link", async () => {
   const h = createAuthHarness("?mode=verifyEmail&oobCode=verify-code-456");
-  assert.equal(h.elements["confirm-email-action"].hidden, false);
-  assert.equal(h.calls.length, 0);
-  await h.elements["confirm-email-action"].emit("click");
+  await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(h.calls[0], ["confirmEmailVerification", "verify-code-456"]);
-  assert.match(h.elements["auth-message"].textContent, /Email verified/);
+  assert.equal(h.elements["confirm-email-action"].hidden, true);
+  assert.match(h.elements["auth-message"].textContent, /verified successfully/);
 });
 
 test("verification resend sends only the email submitted in the resend form", async () => {
