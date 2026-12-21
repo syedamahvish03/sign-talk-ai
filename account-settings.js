@@ -112,21 +112,25 @@
     exportButton.disabled = true;
     setStatus("Preparing your private account export…");
     try {
+      const exportMethods = ["listAllConversations", "listAllMessages", "listAllPersonalSigns"];
+      if (!exportMethods.every((method) => typeof window.SignTalkBackend[method] === "function")) {
+        throw new Error("Complete paginated export is not supported by the active account provider. No partial export was downloaded.");
+      }
       const [preferences, conversations, personalSigns] = await Promise.all([
         window.SignTalkBackend.getPreferences(),
-        window.SignTalkBackend.listConversations(),
-        window.SignTalkBackend.listPersonalSigns(),
+        window.SignTalkBackend.listAllConversations(),
+        window.SignTalkBackend.listAllPersonalSigns(),
       ]);
       if (!isOriginalAccountActive()) throw new Error("Export cancelled because the signed-in account changed.");
       const exportedConversations = [];
       for (const conversation of conversations) {
         if (!isOriginalAccountActive()) throw new Error("Export cancelled because the signed-in account changed.");
-        const messages = await window.SignTalkBackend.listMessages(conversation.id);
+        const messages = await window.SignTalkBackend.listAllMessages(conversation.id);
         if (!isOriginalAccountActive()) throw new Error("Export cancelled because the signed-in account changed.");
         exportedConversations.push({ ...conversation, messages });
       }
       const payload = {
-        schema_version: 1,
+        schema_version: 2,
         exported_at: new Date().toISOString(),
         account: {
           id: user.id,
@@ -137,10 +141,12 @@
         preferences: preferences || {},
         conversations: exportedConversations,
         personal_signs: personalSigns || [],
-        export_limits: {
-          conversations: "The current backend adapter returns up to 100 conversations.",
-          messages_per_conversation: "The current backend adapter returns up to 500 messages per conversation.",
-          personal_signs: "The current backend adapter returns up to 300 personal signs.",
+        completeness: {
+          conversations: "All available pages were read from the active account provider.",
+          messages: "All available pages were read for every exported conversation.",
+          personal_signs: "All available pages were read from the active account provider.",
+          pagination_page_size: 400,
+          account_switch_checked: true,
         },
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
