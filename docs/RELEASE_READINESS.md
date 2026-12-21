@@ -27,6 +27,7 @@ Do not add a billing account or upgrade Firebase to Blaze. No paid Render servic
 - A Netlify `_headers` file now adds baseline MIME-sniffing, clickjacking, referrer, camera/microphone permission, and HSTS protections. A strict Content Security Policy is intentionally deferred until inline handlers and all required third-party origins are inventoried and tested; do not claim CSP enforcement.
 - Removed 1,476 tracked `node_modules` files (about 6.96 MB) from the feature branch and expanded `.gitignore` for environment files, Firebase Admin credentials, keys, and local emulator artifacts. Dependencies are restored with `npm ci`; `package-lock.json` is committed and pins the patched `semver` release.
 - Authentication product decision: numeric email OTP is not required. Firebase Email/Password with a verification email link and Firebase's secure password-reset email link is the accepted flow. Do not describe either link as numeric OTP.
+- Automated Firebase auth-adapter tests cover verification-email requests, reset-link requests, action-code confirmation, password mismatch rejection, and profile recovery. A separate auth-UI harness exercises signup validation, sign-in, reset-link routing/submission, explicit email-verification confirmation, and resend-verification wiring. These tests use simulated Firebase responses; they do **not** prove real inbox delivery or live Firebase/browser behavior.
 - Repository tests and emulator checks do **not** prove that a real Firebase project, email delivery, browser end-to-end flows, camera, or microphone are configured and working.
 - The Firebase project `signtalk-ai-d570c`, its Web App configuration, Email/Password Authentication, default Firestore database in `asia-south1`, and the Netlify authorized domain are configured. Email verification and password-reset templates still use Firebase's default sender/templates; action-handler behavior and real email delivery still require end-to-end testing. No legacy user data has been migrated, and no production cutover or deployment has occurred.
 - The live Netlify site and `production-deploy` branch remain outside this feature-branch work.
@@ -34,10 +35,11 @@ Do not add a billing account or upgrade Firebase to Blaze. No paid Render servic
 ## Required before real Firebase testing
 
 1. Confirm the Firebase project remains on Spark and the existing Web App configuration still matches `sign-talk-config.js`.
-2. Confirm Email/Password Authentication, the `asia-south1` Firestore database, and `gesturetalk-ai.netlify.app` authorized domain remain enabled.
-3. Configure and test the Firebase verification and password-reset email action handler as documented in `FIREBASE_SPARK_SETUP.md`; the current templates still use Firebase defaults.
-4. Configure Firebase CLI against `signtalk-ai-d570c` and compare the deployed rules/indexes with the reviewed repository files before any deployment.
-5. Run real signup, email verification, sign-in, password reset, profile/preferences, conversations, messages, personal-sign, and sign-library tests with two test accounts.
+2. Use a dedicated test inbox to complete real signup, click the verification email link, sign in, request a password-reset email, click its link, and set a new password. Verify both messages arrive at the exact requested address and that expired/reused links fail safely.
+3. Confirm Email/Password Authentication, the `asia-south1` Firestore database, and `gesturetalk-ai.netlify.app` authorized domain remain enabled.
+4. Configure and test the Firebase verification and password-reset email action handler as documented in `FIREBASE_SPARK_SETUP.md`; the current templates still use Firebase defaults.
+5. Configure Firebase CLI against `signtalk-ai-d570c` and compare the deployed rules/indexes with the reviewed repository files before any deployment.
+6. Run real profile/preferences, conversations, messages, personal-sign, and sign-library tests with two test accounts after the email-link flow succeeds.
 
 ## Legacy gesture endpoint security
 
@@ -55,7 +57,7 @@ Do not add a billing account or upgrade Firebase to Blaze. No paid Render servic
 
 ## Remaining product acceptance blockers
 
-1. **Authentication acceptance:** email/password, email-verification link, and password-reset email link are accepted; numeric email OTP is explicitly out of scope. Real signup, verification, sign-in, and password-reset delivery still need testing.
+1. **Authentication acceptance:** email/password, email-verification link, and password-reset email link are accepted; numeric email OTP is explicitly out of scope. Automated adapter and UI-flow tests pass; real signup, verification, sign-in, and password-reset delivery still need a dedicated inbox test.
 2. **Real Firebase verification:** project, Web App config, Email/Password provider, Firestore database, and authorized domain are configured. Production rules/indexes deployment, action-handler customization, and live email-delivery tests remain unverified.
 3. **Account deletion:** a secure, confirmed account-deletion flow with recent-authentication checks and complete owner-data cascade is not implemented. Do not offer deletion until the full cascade and failure recovery are tested.
 4. **Export scope:** Firebase JSON export now uses paginated reads for conversations, messages, and personal signs. It is not a transactional point-in-time snapshot, and legacy-provider export/migration reconciliation remains outstanding.
@@ -63,7 +65,7 @@ Do not add a billing account or upgrade Firebase to Blaze. No paid Render servic
 6. **Real-device acceptance:** camera, microphone, MediaPipe, speech synthesis, editable text, and saved-conversation flows have not been manually verified on supported desktop and mobile browsers over HTTPS in this work session.
 7. **Data migration and recovery:** Supabase/Netlify Blob inventory, export reconciliation, import, rollback, and backup/restore tests remain pending. Keep all legacy data intact.
 8. **Accessibility:** semantic labels and status announcements exist, but keyboard-only, screen-reader, contrast, zoom, and reduced-motion acceptance is not complete.
-9. **Current-head CI:** all four required workflows passed on `d353a3633322bda0935380dd909d7cf01153acc9`. The dependency audit found zero vulnerabilities at the time of that run.
+9. **Current-head CI:** all four required workflows passed on `80478e87e8d59ed91a9394cfc6904aaf60df0598`. The dependency audit found zero vulnerabilities at the time of that run.
 ## Final verification before release
 
 - Test authentication and account isolation with at least two real test accounts.
