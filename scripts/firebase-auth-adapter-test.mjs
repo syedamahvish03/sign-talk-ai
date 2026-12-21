@@ -22,7 +22,7 @@ function createFirebaseHarness() {
   const auth = {
     currentUser: null,
     async createUserWithEmailAndPassword() { this.currentUser = user; return { user }; },
-    async signInWithEmailAndPassword() { user.emailVerified = true; this.currentUser = user; return { user }; },
+    async signInWithEmailAndPassword() { this.currentUser = user; return { user }; },
     async signOut() { this.currentUser = null; },
     onAuthStateChanged(callback) { this.listener = callback; return () => {}; },
     async sendPasswordResetEmail(email, settings) { passwordResetRequests.push({ email, settings }); },
@@ -97,7 +97,7 @@ function createFirebaseHarness() {
   };
 }
 
-test("Firebase signup sends verification despite profile-write failure and repairs profile after verified sign-in", async () => {
+test("Firebase signup creates an immediately usable account without sending verification email", async () => {
   const harness = createFirebaseHarness();
   const signup = await harness.api.signUp({
     name: "Test Person",
@@ -106,9 +106,9 @@ test("Firebase signup sends verification despite profile-write failure and repai
     signLanguage: "ISL",
   });
 
-  assert.equal(signup.verificationSent, true);
+  assert.equal(signup.verificationSent, undefined);
   assert.equal(signup.profileSaved, false);
-  assert.equal(harness.getVerificationEmails(), 1);
+  assert.equal(harness.getVerificationEmails(), 0);
   assert.equal(harness.profiles.has("user-123"), false);
 
   const signin = await harness.api.signIn("person@example.com", "safe-password-123");
@@ -216,7 +216,7 @@ test("Firebase rejects oversized atomic conversations before writing", async () 
 });
 
 
-test("Firebase does not expose an authenticated session when the verified profile cannot be loaded", async () => {
+test("Firebase does not expose an authenticated session when the account profile cannot be loaded", async () => {
   const harness = createFirebaseHarness();
   await harness.api.signUp({
     name: "Test Person",
