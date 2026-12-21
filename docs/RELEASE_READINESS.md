@@ -13,9 +13,8 @@ Do not add a billing account or upgrade Firebase to Blaze. No paid Render servic
 
 - Firebase client adapter, provider bridge, Firestore rules/indexes, and setup documentation are present on `feature/pocketbase-migration-audit`.
 - The feature-branch configuration now selects Firebase Authentication and contains the Firebase Web App client configuration. This is a development-branch change only; the production branch and live Netlify site remain unchanged.
-- The latest fully green CI revision is `886f68137772b2f3b29cbb22aaa12d5c9266bffc`: frontend quality (run `46716754504`), dependency security (run `46716754312`), backend compatibility (run `46716754467`), and Firestore security rules (run `46716754488`) all passed. The latest feature-branch commits include account export, editable transcripts, account-switch cleanup, and mobile/reduced-motion updates. GitHub reports no push workflow runs for these newer commits, so the exact current head is **not yet CI-verified**. The repository's default branch is `production-deploy`, and these workflow files are not present there, so they cannot be manually dispatched from GitHub's Actions UI. Connector-created commits have not triggered push workflows in this session. A normal feature-branch push or another approved CI-trigger mechanism is still required before release; do not change the protected default branch just to trigger CI.
-- The backend compatibility workflow passed on the same revision (run `46716754467`): PocketBase migration JavaScript syntax, pinned container build, migrated collection verification, and Firestore Emulator authorization tests all passed.
-- The dedicated Firestore Emulator authorization workflow passed (run `46716754488`). Its batch test verified creation of one conversation and 25 child messages atomically, including ownership checks for messages whose parent is created in the same batch.
+- A new CI attempt on `5599fbc1cc917a9316e35bd037681d565caf72a4` ran four workflows. The dedicated Firestore Emulator authorization workflow passed (run `50808121430`). Frontend quality (run `50808121490`), dependency security (run `50808121427`), and backend compatibility (run `50808121429`) failed at the same stale smoke-test assertion that still expected Supabase to be selected with Firebase disabled. That assertion has been corrected in commit `51d82b0dec4a74d12d39ec79844238fa18a30db2`; a fresh CI run for that correction is still required. Do not treat the failed runs as validation of the corrected commit. The dependency audit step was skipped because the preceding smoke test failed; npm install reported one moderate vulnerability, which remains untriaged.
+- The earlier green backend compatibility workflow (run `46716754467`) and Firestore Emulator workflow (run `46716754488`) passed on revision `886f68137772b2f3b29cbb22aaa12d5c9266bffc`; they do not validate later commits. The latest Firestore Emulator workflow (run `50808121430`) also passed on `5599fbc1cc917a9316e35bd037681d565caf72a4`. Its current-head successor still needs to run after the smoke-test correction.
 - Conversation persistence uses a single Firestore batch for the parent and up to 499 messages, with an 8 MiB serialized-payload guard. This avoids partial multi-message conversation saves on Firebase.
 - Account-switch protections cover account settings writes, saved-conversation actions, personal-sign actions, transcript display, microphone recognition callbacks, personal-sign training, speech-to-sign personal-sign cue caching, the live sentence builder, and the legacy capture timer.
 - The legacy formatter now clears its active capture timer, captured signs, and history display on every account identity change (including account A → account B), not only sign-out. A CI run on the preceding commit exposed this missing behavior through the frontend smoke assertion; the fix is committed after that run and still needs a fresh run on the current head. A delayed lookup started for account A is discarded after switching to account B; the cue cache is keyed by both account and sign language. Old recognition callbacks are invalidated; training cancels if the original account changes. These newest changes are not yet covered by a green CI run.
@@ -28,18 +27,16 @@ Do not add a billing account or upgrade Firebase to Blaze. No paid Render servic
 - Removed 1,476 tracked `node_modules` files (about 6.96 MB) from the feature branch and expanded `.gitignore` for environment files, Firebase Admin credentials, keys, and local emulator artifacts. Dependencies must be restored with `npm ci`; the lockfile remains the source of truth.
 - Firebase signup currently uses Email/Password authentication plus a verification link. It does **not** implement numeric email OTP. A verification link is not equivalent to a numeric OTP. The current Supabase-facing auth UI also uses email/password; numeric OTP is not present in the current branch's login flow. If numeric OTP remains a non-negotiable requirement, it must be implemented and tested or replaced only after explicit product-owner approval.
 - Repository tests and emulator checks do **not** prove that a real Firebase project, email delivery, browser end-to-end flows, camera, or microphone are configured and working.
-- No Firebase project has been connected, no legacy user data has been migrated, and no production cutover or deployment has occurred.
+- The Firebase project `signtalk-ai-d570c`, its Web App configuration, Email/Password Authentication, default Firestore database in `asia-south1`, and the Netlify authorized domain are configured. Email verification and password-reset templates still use Firebase's default sender/templates; action-handler customization and real email delivery have not been verified. No legacy user data has been migrated, and no production cutover or deployment has occurred.
 - The live Netlify site and `production-deploy` branch remain outside this feature-branch work.
 
 ## Required before real Firebase testing
 
-1. Create a Firebase project and Web App while keeping the project on Spark.
-2. Enable Email/Password Authentication and add the existing Netlify domain to Authorized domains.
-3. Create Firestore in a suitable region.
-4. Configure the Firebase verification and password-reset email templates to use the app's action handler, following `FIREBASE_SPARK_SETUP.md`.
-5. Supply the **public Firebase Web App configuration** (not a service-account JSON or private key).
-6. Configure the Firebase CLI against that exact project and deploy only the reviewed Firestore rules and indexes.
-7. Enable Firebase on the feature branch and run real signup, email verification, sign-in, password reset, profile/preferences, conversations, messages, personal-sign, and sign-library tests.
+1. Confirm the Firebase project remains on Spark and the existing Web App configuration still matches `sign-talk-config.js`.
+2. Confirm Email/Password Authentication, the `asia-south1` Firestore database, and `gesturetalk-ai.netlify.app` authorized domain remain enabled.
+3. Configure and test the Firebase verification and password-reset email action handler as documented in `FIREBASE_SPARK_SETUP.md`; the current templates still use Firebase defaults.
+4. Configure Firebase CLI against `signtalk-ai-d570c` and compare the deployed rules/indexes with the reviewed repository files before any deployment.
+5. Run real signup, email verification, sign-in, password reset, profile/preferences, conversations, messages, personal-sign, and sign-library tests with two test accounts.
 
 ## Legacy gesture endpoint security
 
@@ -58,14 +55,14 @@ Do not add a billing account or upgrade Firebase to Blaze. No paid Render servic
 ## Remaining product acceptance blockers
 
 1. **Authentication requirement:** the Firebase adapter uses email/password plus a verification link, not numeric email OTP. The current Supabase-facing login form also uses email/password; do not claim numeric OTP is implemented. This needs a deliberate architecture decision before provider cutover.
-2. **Real Firebase setup:** no Firebase project, Web App config, authorized-domain setup, production Firestore rules deployment, or live email-delivery test has been completed.
+2. **Real Firebase verification:** project, Web App config, Email/Password provider, Firestore database, and authorized domain are configured. Production rules/indexes deployment, action-handler customization, and live email-delivery tests remain unverified.
 3. **Account deletion:** a secure, confirmed account-deletion flow with recent-authentication checks and complete owner-data cascade is not implemented. Do not offer deletion until the full cascade and failure recovery are tested.
 4. **Export scope:** JSON export is implemented, but currently bounded by adapter limits (100 conversations, 500 messages per conversation, 300 personal signs); pagination and a full-account completeness proof remain outstanding.
 5. **Recognition quality:** the live recognizer remains a single-hand isolated-sign geometric matcher. Confidence/margin handling, robust temporal recognition, ambiguity confirmation, calibration, and signer-independent measured evaluation are not complete. Do not market it as an accurate continuous ISL translator.
 6. **Real-device acceptance:** camera, microphone, MediaPipe, speech synthesis, editable text, and saved-conversation flows have not been manually verified on supported desktop and mobile browsers over HTTPS in this work session.
 7. **Data migration and recovery:** Supabase/Netlify Blob inventory, export reconciliation, import, rollback, and backup/restore tests remain pending. Keep all legacy data intact.
 8. **Accessibility:** semantic labels and status announcements exist, but keyboard-only, screen-reader, contrast, zoom, and reduced-motion acceptance is not complete.
-9. **Current-head CI:** the last fully green run is on 886f68137772b2f3b29cbb22aaa12d5c9266bffc. The current branch head has newer commits and must receive a fresh full CI run before it can be considered a release candidate.
+9. **Current-head CI:** commit 51d82b0dec4a74d12d39ec79844238fa18a30db2 corrects the stale Firebase/Supabase smoke assertion, but a fresh full CI run is not yet available. The dependency audit also needs to run; the last install reported one moderate vulnerability.
 ## Final verification before release
 
 - Test authentication and account isolation with at least two real test accounts.
