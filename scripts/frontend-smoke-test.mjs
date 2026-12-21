@@ -85,7 +85,7 @@ assert.ok(gestures.includes("Legacy training saves normalized hand-landmark samp
 
 for (const id of [
   "auth-screen", "login-form", "signup-form", "logout-button",
-  "show-reset", "show-resend-verification", "resend-verification-form", "password-reset-request-form", "password-reset-confirm-form", "reset-token",
+  "show-reset", "password-reset-request-form", "password-reset-confirm-form", "reset-token",
   "speech-language", "speech-start-button", "speech-stop-button",
   "speech-transcript", "speech-save-button", "save-session-button",
   "saved-conversations-list", "saved-conversation-detail", "personal-signs-list", "refresh-personal-signs", "sign-library-search", "sign-library-list",
@@ -128,31 +128,31 @@ assert.ok(!html.includes("@supabase/supabase-js") && !html.includes('src="supaba
   "The Firebase application must not load the retired Supabase browser client.");
 assert.ok(config.includes("authProvider") && config.includes("includeLegacyGestures"), "Backend provider or legacy migration configuration is missing.");
 assert.ok(gestures.includes("includeLegacyGestures === false"), "Legacy gesture fallback cannot be disabled after migration.");
-assert.ok(auth.includes("verificationSent === false") && auth.includes("Firebase could not send the verification email") && auth.includes("Wait before requesting another link"),
-  "Signup must report verification-email delivery failures clearly without encouraging repeated requests.");
+assert.ok(auth.includes("Account created successfully. You can now sign in") && auth.includes("showApplication(result.user)"),
+  "Signup must create a usable account without requiring email verification.");
 assert.ok(firebase.includes("async function ensureProfile(user)") && firebase.includes("await ensureProfile(credential.user)") && firebase.includes("await ensureProfile(user)"),
   "Firebase sign-in and restored verified sessions must repair missing account profiles.");
 assert.ok(firebase.includes('console.error("Could not load account profile.");') && firebase.includes("callback(null);") && firebase.includes("return;"),
   "Firebase must fail closed instead of exposing an authenticated session when profile loading fails.");
 assert.ok(firebase.includes("currentUser?.uid!==user.uid)return null;") &&
   firebase.includes("await ensureProfile(user);") && firebase.includes("currentUser = toUser(user);"),
-  "Firebase current-user access and email verification must wait until the private profile is available.");
-assert.ok(firebase.includes("profileSaved=false") && firebase.includes("verificationSent,profileSaved"),
-  "Firebase signup must continue the verification flow when profile setup fails.");
-assert.ok(auth.includes("result?.profileSaved === false") && auth.includes("profile will be completed after verification"),
+  "Firebase current-user access must wait until the private profile is available.");
+assert.ok(firebase.includes("profileSaved=false") && firebase.includes("return {user:currentUser,profileSaved};"),
+  "Firebase signup must preserve a usable account when profile setup needs a retry.");
+assert.ok(auth.includes("result?.profileSaved === false") && auth.includes("Your account is ready"),
   "Signup UI must explain recoverable Firebase profile setup failures.");
 assert.ok(auth.includes("requestPasswordResetUser") && auth.includes("confirmPasswordResetUser"),
   "Password recovery is not connected to the backend provider.");
-assert.ok(auth.includes("confirmEmailVerification"),
-  "Email verification confirmation is not wired into the auth flow.");
+assert.ok(!auth.includes("confirmEmailVerification") && !html.includes("verification link"),
+  "Email verification must not be required or displayed in the authentication flow.");
 assert.ok(auth.includes("showResetButton.hidden = !(usesPocketBaseAuth()"),
   "PocketBase-specific password recovery must stay hidden until that provider is enabled.");
 assert.ok(!auth.includes("email: user.email") && auth.includes("account session active"),
   "Browser console must not log customer email or profile identity.");
 assert.ok(readFileSync("pocketbase-client.js", "utf8").includes("pb.authStore.isValid ? toAppUser"),
   "Expired PocketBase tokens must not be treated as authenticated sessions.");
-assert.ok(auth.includes("resendVerification") && auth.includes("If this account needs verification"),
-  "Unverified PocketBase users must be able to request a new verification email.");
+assert.ok(!auth.includes("resendVerification") && !html.includes("resend-verification"),
+  "The simplified authentication screen must not display email-verification controls.");
 assert.ok(auth.includes("usesPocketBaseAuth") && auth.includes("SignTalkPocketBase"),
   "Auth UI is not connected to the PocketBase provider adapter.");
 assert.ok(gestures.includes("savePersonalSign") && gestures.includes("get-gestures"),
@@ -322,9 +322,8 @@ assert.ok(html.includes('src="https://www.gstatic.com/firebasejs/10.14.1/firebas
   "Firebase SDK and adapter must load before the authentication and application scripts.");
 assert.ok(firebaseAdapter.includes("createUserWithEmailAndPassword") &&
   firebaseAdapter.includes("signInWithEmailAndPassword") &&
-  firebaseAdapter.includes("sendPasswordResetEmail") &&
-  firebaseAdapter.includes("sendEmailVerification"),
-  "Firebase authentication must support signup, sign-in, password recovery, and email verification.");
+  firebaseAdapter.includes("sendPasswordResetEmail"),
+  "Firebase authentication must support signup, sign-in, and password recovery without email verification.");
 assert.ok(firebaseAdapter.includes('.where("owner_id","==",user.uid)') &&
   firebaseAdapter.includes('.where("owner_id", "==", user.uid)'),
   "Private Firestore collection queries and bulk deletes must constrain owner_id to the signed-in user.");
@@ -341,18 +340,17 @@ assert.ok(firebaseAdapter.includes("function normalizeSignLanguage") &&
   firebaseAdapter.includes("Display name must be 1–100 characters.") &&
   firebaseAdapter.includes('checkSize({landmarks},"Training sample")'),
   "Firebase adapter must validate profile, conversation, and personal-sign data before writes.");
-assert.ok(firebaseAdapter.includes("!credential.user.emailVerified") &&
-  firebaseAdapter.includes("Please verify your email address before signing in."),
-  "Unverified Firebase accounts must not be allowed into the application.");
+assert.ok(!firebaseAdapter.includes("!credential.user.emailVerified") &&
+  !firebaseAdapter.includes("Please verify your email address before signing in."),
+  "Firebase sign-in must not block accounts based on email verification status.");
 assert.ok(firebaseRulesTest.includes("assertFails(deleteDoc(doc(stranger") &&
   firebaseRulesTest.includes("missing-parent/messages/orphan") &&
   firebaseRulesTest.includes("owner-forbidden") &&
   firebaseRulesTest.includes("anonymous-forbidden") &&
-  firebaseRulesTest.includes("unverifiedExtra") &&
   firebaseRulesTest.includes("email_verified: false") &&
-  firebaseRulesTest.includes("Changed before verification"),
-  "Firestore Emulator tests must cover cross-account isolation, unverified-account restrictions, orphan-message denial, and public-library write denial.");
-assert.ok(firestoreRules.includes("request.auth.uid == uid") && firestoreRules.includes("request.auth.token.email_verified == true") &&
+  firebaseRulesTest.includes("Unverified account can read its own profile"),
+  "Firestore Emulator tests must cover owner isolation, signed-in unverified access, orphan-message denial, and public-library write denial.");
+assert.ok(firestoreRules.includes("request.auth.uid == uid") && !firestoreRules.includes("email_verified") &&
   firestoreRules.includes("request.resource.data.owner_id == uid") &&
   firestoreRules.includes("resource.data.owner_id == uid") &&
   firestoreRules.includes("resource.data.is_published == true") &&
@@ -373,19 +371,10 @@ assert.ok(firebaseConfig.includes('authProvider: "firebase"') &&
   firebaseConfig.includes('pocketbaseUrl: ""'),
   "The feature branch must select the configured Firebase project and must not silently select PocketBase.");
 assert.ok(auth.includes("usesFirebaseAuth") && auth.includes("SignTalkFirebase") &&
-  auth.includes("activeAuthBackend().resendVerification"),
-  "Auth forms must route Firebase authentication and verification through the Firebase adapter.");
-const firebaseActionHandler = auth.indexOf('if (usesFirebaseAuth() && params.get("oobCode"))');
-const firebaseTokenGuard = auth.indexOf("if (!token) return;", firebaseActionHandler);
-assert.ok(firebaseActionHandler >= 0 && firebaseTokenGuard > firebaseActionHandler &&
-  auth.includes('(params.get("mode")||"").toLowerCase()') &&
-  auth.includes('await window.SignTalkFirebase.confirmEmailVerification(code)') &&
-  auth.includes("Your email is verified successfully. You can now log in.") &&
-  !auth.includes("confirmEmailActionButton.addEventListener"),
-  "Firebase verification links must be applied automatically and return users to the login screen.");
-assert.ok(firebaseAdapter.includes("function toUser(user, profile = user ?") &&
-  firebaseAdapter.includes("await user.getIdToken(true)"),
-  "Firebase email verification must safely handle action links without a session and refresh verified-email claims before Firestore access.");
+  auth.includes("signInUser(email, password)"),
+  "Auth forms must route Firebase authentication through the Firebase adapter.");
+assert.ok(!auth.includes('mode==="verifyemail"') && auth.includes('mode==="resetpassword"'),
+  "Firebase account actions must retain password recovery without requiring email verification.");
 assert.ok(firebaseAdapter.includes("authStateVersion") &&
   firebaseAdapter.includes("version!==authStateVersion") &&
   firebaseAdapter.includes("auth.currentUser?.uid!==user.uid") &&
@@ -399,7 +388,7 @@ const firebaseExport = firebaseAdapter.split("window.SignTalkFirebase=Object.fre
 const firebaseExportedMethods = firebaseExport.split(",").map((method) => method.trim());
 const firebaseRequiredMethods = [
   "signUp", "signIn", "signOut", "requestPasswordReset", "confirmPasswordReset",
-  "confirmEmailVerification", "resendVerification", "onAuthChange", "getCurrentUser",
+  "onAuthChange", "getCurrentUser",
   "createConversation", "listConversations", "listAllConversations", "saveMessage", "listMessages",
   "listAllMessages", "updateConversation", "finishConversation", "deleteConversation", "savePersonalSign",
   "listPersonalSigns", "listAllPersonalSigns", "updatePersonalSign", "deletePersonalSign", "listPublishedSigns",
