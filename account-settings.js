@@ -6,6 +6,10 @@
   const displayName = document.getElementById("display-name-setting");
   const saveButton = document.getElementById("save-account-settings");
   const exportButton = document.getElementById("export-account-data");
+  const deleteAccountButton = document.getElementById("delete-account-button");
+  const deleteAccountPassword = document.getElementById("delete-account-password");
+  const deleteAccountConfirmation = document.getElementById("delete-account-confirmation");
+  const deleteAccountStatus = document.getElementById("delete-account-status");
   const status = document.getElementById("account-settings-status");
   const speechLanguage = document.getElementById("speech-language");
   const speechOutputEnabled = document.getElementById("speech-output-enabled");
@@ -32,6 +36,7 @@
       if (displayName) displayName.disabled = true;
       saveButton.disabled = true;
       if (exportButton) exportButton.disabled = true;
+      if (deleteAccountButton) deleteAccountButton.disabled = true;
       if (speechOutputEnabled) speechOutputEnabled.disabled = true;
       if (speechOutputRate) speechOutputRate.disabled = true;
       setStatus("Settings will be available after the cloud backend is configured.");
@@ -49,6 +54,7 @@
       signLanguage.value = "ISL";
       saveButton.disabled = true;
       if (exportButton) exportButton.disabled = true;
+      if (deleteAccountButton) deleteAccountButton.disabled = true;
       if (speechOutputEnabled) {
         speechOutputEnabled.disabled = true;
         speechOutputEnabled.checked = false;
@@ -69,6 +75,7 @@
     if (displayName) displayName.disabled = false;
     saveButton.disabled = false;
     if (exportButton) exportButton.disabled = false;
+    if (deleteAccountButton) deleteAccountButton.disabled = !(window.SIGNTALK_CONFIG?.authProvider === "firebase" && typeof window.SignTalkBackend.deleteAccount === "function");
     if (speechOutputEnabled) speechOutputEnabled.disabled = false;
     if (speechOutputRate) speechOutputRate.disabled = false;
     signLanguage.value = user.sign_language || "ISL";
@@ -164,6 +171,40 @@
       if (isOriginalAccountActive()) setStatus(error.message || "Could not export account data.", true);
     } finally {
       exportButton.disabled = !providerReady() || !window.SignTalkBackend.getCurrentUser();
+    }
+  });
+
+  deleteAccountButton?.addEventListener("click", async () => {
+    if (window.SIGNTALK_CONFIG?.authProvider !== "firebase" ||
+        typeof window.SignTalkBackend?.deleteAccount !== "function") {
+      if (deleteAccountStatus) deleteAccountStatus.textContent = "Account deletion is not available for the selected account provider.";
+      return;
+    }
+    const user = window.SignTalkBackend.getCurrentUser();
+    if (!user) {
+      if (deleteAccountStatus) deleteAccountStatus.textContent = "Please sign in again before deleting your account.";
+      return;
+    }
+    if (deleteAccountConfirmation?.value.trim() !== "DELETE") {
+      if (deleteAccountStatus) deleteAccountStatus.textContent = "Type DELETE exactly to confirm.";
+      return;
+    }
+    if (!deleteAccountPassword?.value) {
+      if (deleteAccountStatus) deleteAccountStatus.textContent = "Enter your current password to continue.";
+      return;
+    }
+    if (!window.confirm("Permanently delete this account and its Firebase data? This cannot be undone.")) return;
+
+    deleteAccountButton.disabled = true;
+    if (deleteAccountStatus) deleteAccountStatus.textContent = "Reauthenticating and securely deleting your account data…";
+    try {
+      await window.SignTalkBackend.deleteAccount(deleteAccountPassword.value);
+      if (deleteAccountPassword) deleteAccountPassword.value = "";
+      if (deleteAccountConfirmation) deleteAccountConfirmation.value = "";
+      if (deleteAccountStatus) deleteAccountStatus.textContent = "Your account and its Firebase data have been deleted.";
+    } catch (error) {
+      if (deleteAccountStatus) deleteAccountStatus.textContent = error.message || "Account deletion could not be completed. Your sign-in account should remain available for a retry.";
+      deleteAccountButton.disabled = !window.SignTalkBackend.getCurrentUser();
     }
   });
 
