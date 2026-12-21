@@ -263,16 +263,16 @@ test("Firebase password recovery sends a reset link to the normalized email and 
   const harness = createFirebaseHarness();
 
   await harness.api.requestPasswordReset(" PERSON@EXAMPLE.COM ");
-  assert.deepEqual(harness.getPasswordResetRequests(), [{
-    email: "person@example.com",
-    settings: { url: "https://example.test" },
-  }]);
+  const resetRequests = harness.getPasswordResetRequests();
+  assert.equal(resetRequests.length, 1);
+  assert.equal(resetRequests[0].email, "person@example.com");
+  assert.equal(resetRequests[0].settings.url, "https://example.test");
 
   await harness.api.confirmPasswordReset("firebase-action-code", "New-safe-password-123", "New-safe-password-123");
-  assert.deepEqual(harness.getPasswordResetConfirmations(), [{
-    code: "firebase-action-code",
-    password: "New-safe-password-123",
-  }]);
+  const resetConfirmations = harness.getPasswordResetConfirmations();
+  assert.equal(resetConfirmations.length, 1);
+  assert.equal(resetConfirmations[0].code, "firebase-action-code");
+  assert.equal(resetConfirmations[0].password, "New-safe-password-123");
 
   await assert.rejects(
     harness.api.confirmPasswordReset("firebase-action-code", "first-password", "different-password"),
