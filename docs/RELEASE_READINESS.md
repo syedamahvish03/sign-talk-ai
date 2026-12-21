@@ -57,7 +57,7 @@ Do not add a billing account or upgrade Firebase to Blaze. No paid Render servic
 
 ## Remaining product acceptance blockers
 
-1. **Authentication acceptance:** email/password, email-verification link, and password-reset email link are accepted; numeric email OTP is explicitly out of scope. Automated adapter and UI-flow tests pass; real signup, verification, sign-in, and password-reset delivery still need a dedicated inbox test.
+1. **Authentication acceptance:** email/password registration and sign-in work without an email-verification step; password-reset email remains available. Numeric email OTP is out of scope. Automated adapter and UI-flow tests are included; real account creation, sign-in, and password-reset delivery still need live testing.
 2. **Real Firebase verification:** project, Web App config, Email/Password provider, Firestore database, and authorized domain are configured. The feature branch pins and tests the Firebase CLI target; published production rules/indexes, action-handler customization, and live email-delivery tests remain unverified.
 3. **Account deletion:** a secure, confirmed account-deletion flow with recent-authentication checks and complete owner-data cascade is not implemented. Do not offer deletion until the full cascade and failure recovery are tested.
 4. **Export scope:** Firebase JSON export now uses paginated reads for conversations, messages, and personal signs. It is not a transactional point-in-time snapshot, and legacy-provider export/migration reconciliation remains outstanding.
