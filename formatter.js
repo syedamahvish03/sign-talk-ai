@@ -158,6 +158,7 @@ let capturedSigns = [];
 let isTimerRunning = false;
 let countdown = 10; 
 let timerTask;
+let captureOwnerId = window.currentUser?.id || window.currentUser?.uid || null;
 
 const showToast = () => {
     const toast = document.getElementById('toast-msg');
@@ -179,16 +180,24 @@ function setCaptureControlsEnabled(enabled) {
 setCaptureControlsEnabled(Boolean(window.currentUser));
 
 window.addEventListener('sign-talk-auth-change', (event) => {
-    const authenticated = Boolean(event.detail?.user);
+    const nextUser = event.detail?.user || null;
+    const nextOwnerId = nextUser?.id || nextUser?.uid || null;
+    const ownerChanged = captureOwnerId !== nextOwnerId;
+    const authenticated = Boolean(nextUser);
+
     setCaptureControlsEnabled(authenticated);
-    if (!authenticated) {
+
+    if (ownerChanged) {
         clearInterval(timerTask);
+        timerTask = null;
         isTimerRunning = false;
         capturedSigns = [];
         if (timerOverlay) timerOverlay.style.display = 'none';
         const historyArea = document.getElementById('history-area');
         if (historyArea) historyArea.textContent = 'No history yet.';
     }
+
+    captureOwnerId = nextOwnerId;
 });
 
 captureButton.addEventListener('click', () => {
