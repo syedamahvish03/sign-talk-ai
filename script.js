@@ -9,6 +9,7 @@ const mainSentenceElement = document.getElementById("main-sentence-text");
 
 let gestureLibrary = [];
 let currentLandmarks = null;
+const parsedGestureCache = new WeakMap();
 let isAudioEnabled = false;
 let speechOutputRate = 0.9;
 let speechOutputLanguage = "en-IN";
@@ -198,20 +199,34 @@ function identify(landmarks) {
     gestureLibrary = [];
   }
 
-  gestureLibrary.forEach((g) => {
-    if (!g.points_json || g.points_json === "[]") return;
-    let saved;
-    try { saved = JSON.parse(g.points_json); } catch (_) { return; }
-    if (!Array.isArray(saved) || saved.length !== 21 ||
-        saved.some((point) => !point || !Number.isFinite(point.x) || !Number.isFinite(point.y))) return;
-    let d = 0;
-    for (let i = 0; i < 21; i++) {
-      d += Math.hypot(rel[i].x - saved[i].x, rel[i].y - saved[i].y);
+  gestureLibrary.forEach((gesture) => {
+    if (!gesture || typeof gesture !== "object") return;
+    let saved = parsedGestureCache.get(gesture);
+    if (saved === undefined) {
+      saved = null;
+      if (gesture.points_json && gesture.points_json !== "[]") {
+        try {
+          const parsed = JSON.parse(gesture.points_json);
+          if (Array.isArray(parsed) && parsed.length === 21 &&
+              parsed.every((point) => point && Number.isFinite(point.x) && Number.isFinite(point.y))) {
+            saved = parsed;
+          }
+        } catch (_) {
+          // Invalid library samples are ignored and cached to avoid reparsing every video frame.
+        }
+      }
+      parsedGestureCache.set(gesture, saved);
     }
-    d /= 21;
-    if (d < min) {
-      min = d;
-      best = String(g.gesture_name || "").split("_v")[0] || "Show Hand";
+    if (!saved) return;
+
+    let distance = 0;
+    for (let i = 0; i < 21; i++) {
+      distance += Math.hypot(rel[i].x - saved[i].x, rel[i].y - saved[i].y);
+    }
+    distance /= 21;
+    if (distance < min) {
+      min = distance;
+      best = String(gesture.gesture_name || "").split("_v")[0] || "Show Hand";
     }
   });
   return best;
