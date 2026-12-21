@@ -64,7 +64,7 @@ function createAuthHarness(search = "") {
   return { elements, calls, dispatched, firebase, getAuthChange: () => authChange };
 }
 
-test("Firebase signup validates matching passwords and submits normalized account details", async () => {
+test("Firebase signup validates matching passwords and signs the new account in directly", async () => {
   const h = createAuthHarness();
   h.elements["signup-name"].value = " Test User ";
   h.elements["signup-email"].value = " TEST@EXAMPLE.COM ";
@@ -79,8 +79,8 @@ test("Firebase signup validates matching passwords and submits normalized accoun
   assert.equal(h.calls[0][0], "signUp");
   assert.equal(h.calls[0][1].name, "Test User");
   assert.equal(h.calls[0][1].email, "TEST@EXAMPLE.COM");
-  assert.match(h.elements["auth-message"].textContent, /verification link has been sent/);
-  assert.equal(h.elements["login-email"].value, "TEST@EXAMPLE.COM");
+  assert.match(h.elements["auth-message"].textContent, /account is ready/i);
+  assert.equal(h.elements["auth-screen"].style.display, "none");
 });
 
 test("Firebase sign-in activates the application only after the adapter accepts the account", async () => {
@@ -111,23 +111,6 @@ test("Firebase reset action code is routed into the confirmation form and submit
   assert.match(h.elements["auth-message"].textContent, /Password updated/);
 });
 
-test("Firebase verification action code is applied automatically when the user opens the email link", async () => {
-  const h = createAuthHarness("?mode=verifyEmail&oobCode=verify-code-456");
-  await new Promise((resolve) => setImmediate(resolve));
-  assert.deepEqual(h.calls[0], ["confirmEmailVerification", "verify-code-456"]);
-  assert.equal(h.elements["confirm-email-action"].hidden, true);
-  assert.match(h.elements["auth-message"].textContent, /verified successfully/);
-});
-
-test("verification resend sends only the email submitted in the resend form", async () => {
-  const h = createAuthHarness();
-  h.elements["resend-verification-email"].value = "person@example.com";
-  await h.elements["resend-verification-form"].emit("submit");
-  assert.deepEqual(h.calls[0], ["resendVerification", "person@example.com"]);
-  assert.match(h.elements["auth-message"].textContent, /new link has been sent/);
-});
-
-
 test("Firebase too-many-requests is explained without retrying or exposing a raw stack", async () => {
   const h = createAuthHarness();
   h.firebase.signIn = async () => {
@@ -142,19 +125,3 @@ test("Firebase too-many-requests is explained without retrying or exposing a raw
   assert.match(h.elements["auth-message"].textContent, /stop retrying/);
 });
 
-test("verification resend panel starts collapsed and opens accessibly", async () => {
-  const h = createAuthHarness();
-  assert.equal(h.elements["resend-verification-form"].hidden, true);
-  await h.elements["show-resend-verification"].emit("click");
-  assert.equal(h.elements["resend-verification-form"].hidden, false);
-  assert.equal(h.elements["show-resend-verification"].attributes["aria-expanded"], "true");
-});
-
-
-test("Firebase verification action link is applied automatically and returns the user to login", async () => {
-  const h = createAuthHarness("?mode=verifyEmail&oobCode=verify-code-auto");
-  await new Promise((resolve) => setImmediate(resolve));
-  assert.deepEqual(h.calls[0], ["confirmEmailVerification", "verify-code-auto"]);
-  assert.match(h.elements["auth-message"].textContent, /verified successfully/);
-  assert.equal(h.elements["confirm-email-action"].hidden, true);
-});
