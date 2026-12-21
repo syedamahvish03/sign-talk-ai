@@ -114,7 +114,7 @@
   async function signIn(email,password) {
     const {auth}=getServices();
     const credential=await auth.signInWithEmailAndPassword(String(email).trim().toLowerCase(),password);
-    if (!credential.user.emailVerified) { throw new Error("Please verify your email address before signing in. You can resend the verification link below."); }
+    if (!credential.user.emailVerified) { const error = new Error("Please verify your email address before signing in."); error.code = "auth/email-not-verified"; throw error; }
     await ensureProfile(credential.user);
     currentUser=toUser(credential.user);
     return {user:currentUser};
