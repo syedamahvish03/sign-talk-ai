@@ -3,7 +3,6 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function owns(uid) { return signedIn() && request.auth.uid == uid; }
-    function verifiedOwner(uid) { return owns(uid) && request.auth.token.email_verified == true; }
     function validSignLanguage(value) { return value in ['ISL', 'ASL', 'BSL']; }
     // Firestore Rules cannot safely iterate a 21-point landmark array within
     // the emulator's expression budget. Enforce its bounded shape server-side;
@@ -31,7 +30,7 @@ service cloud.firestore {
             (value.speech_rate is number && value.speech_rate >= 0.5 && value.speech_rate <= 2));
       }
 
-      // Unverified accounts may create only a minimal profile so signup can send verification email.
+      // Signed-in accounts may create a minimal owner-scoped profile.
       allow create: if owns(uid)
         && request.resource.data.keys().hasOnly(['display_name', 'sign_language', 'created_at'])
         && request.resource.data.keys().hasAll(['display_name', 'sign_language', 'created_at'])
@@ -41,7 +40,7 @@ service cloud.firestore {
         && validSignLanguage(request.resource.data.sign_language)
         && request.resource.data.created_at is timestamp;
 
-      allow read, delete: if verifiedOwner(uid);
+      allow read, delete: if owns(uid);
 
       allow update: if verifiedOwner(uid)
         && request.resource.data.keys().hasOnly(['display_name', 'sign_language', 'created_at', 'preferences'])
