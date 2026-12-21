@@ -295,7 +295,7 @@
     if(description!==undefined)p.description=String(description).slice(0,500);
     if(landmarks!==undefined){
       if(!validLandmarkFrame(landmarks))
-        throw new Error("A personal sign must contain exactly 21 normalized hand landmarks (x/y from 0 to 1).");
+        throw new Error("A personal sign must contain exactly 21 wrist-relative landmarks with x/y coordinates from -1 to 1.");
       checkSize({landmarks},"Training sample");
       p.landmarks=landmarks;
     }
