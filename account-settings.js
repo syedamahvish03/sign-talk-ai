@@ -147,6 +147,7 @@
           personal_signs: "All available pages were read from the active account provider.",
           pagination_page_size: 400,
           account_switch_checked: true,
+          consistency: "Paginated reads are not a transactional point-in-time snapshot. Avoid editing account data while the export is running.",
         },
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
