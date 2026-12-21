@@ -90,3 +90,5 @@ Do not add a billing account or upgrade Firebase to Blaze. No paid Render servic
 - Automated tests verify the destructive-operation ordering and confirmation gates. They are static safety checks, not an end-to-end test against a live Firebase account.
 - Legacy Supabase is no longer the active account/database provider and its inactive project was not migrated. Legacy Supabase records and Netlify Blob gesture keys are not included in Firebase account deletion. The project owner has confirmed that legacy data is not needed; do not reconnect or import it. Retire/delete the inactive legacy project and its Blob store separately only after confirming no other app or deploy uses them.
 - No production deployment or live account deletion has been performed.
+
+- Firebase configuration now sets `includeLegacyGestures: false`, so Firebase accounts do not fetch legacy personal gesture records from Supabase-authenticated Netlify Blob functions. The shared published Firestore sign library and Firebase-owned personal signs remain available.
