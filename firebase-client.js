@@ -293,6 +293,66 @@
     }
     await ref.delete();
   }
+  async function deleteAccount(password) {
+    const { auth, db } = getServices();
+    const user = requireUser();
+    const uid = user.uid;
+    if (!user.emailVerified || !user.email) throw new Error("A verified email account is required to delete this account.");
+    if (typeof password !== "string" || !password) throw new Error("Enter your current password to confirm account deletion.");
+    if (auth.currentUser?.uid !== uid) throw new Error("Account deletion cancelled because the signed-in account changed.");
+
+    // Reauthenticate before deleting any data so an expired session cannot cause avoidable partial deletion.
+    const credential = window.firebase.auth.EmailAuthProvider.credential(user.email, password);
+    await user.reauthenticateWithCredential(credential);
+    const assertSameAccount = () => {
+      if (auth.currentUser?.uid !== uid) throw new Error("Account deletion stopped because the signed-in account changed. Sign in again to retry.");
+    };
+    const deleteOwnedQuery = async (query) => {
+      while (true) {
+        assertSameAccount();
+        const page = await query.limit(400).get();
+        if (!page.size) break;
+        const batch = db.batch();
+        page.docs.forEach((doc) => batch.delete(doc.ref));
+        await batch.commit();
+      }
+    };
+
+    try {
+      // Delete every nested message before its parent conversation; Firestore does not cascade deletes.
+      const conversationsRef = userRef(uid).collection("conversations");
+      let cursor = null;
+      while (true) {
+        assertSameAccount();
+        let query = conversationsRef.where("owner_id", "==", uid).orderBy("updated_at", "asc").limit(100);
+        if (cursor) query = query.startAfter(cursor);
+        const page = await query.get();
+        if (!page.size) break;
+        for (const conversation of page.docs) {
+          assertSameAccount();
+          await deleteOwnedQuery(conversation.ref.collection("messages").where("owner_id", "==", uid));
+          assertSameAccount();
+          await conversation.ref.delete();
+        }
+        cursor = page.docs[page.docs.length - 1];
+        if (page.size < 100) break;
+      }
+
+      assertSameAccount();
+      await deleteOwnedQuery(userRef(uid).collection("personal_signs").where("owner_id", "==", uid));
+      assertSameAccount();
+      await userRef(uid).delete();
+      assertSameAccount();
+      await user.delete();
+      currentUser = null;
+      delete profileCache[uid];
+      return { success: true };
+    } catch (error) {
+      // Leave Authentication intact on a Firestore failure so the owner can sign in and retry.
+      throw new Error("Account deletion is incomplete. Your sign-in account was kept so you can retry safely. Details: " + (error?.message || "database cleanup failed"));
+    }
+  }
+
   async function savePersonalSign({name,languageCode="ISL",description="",landmarks,landmarkFrames,durationMs,frameRate,trainingVersion=1}) {
     const user=requireUser();
     const cleanName=String(name||"").trim(), cleanLanguage=normalizeSignLanguage(languageCode);
@@ -378,5 +438,5 @@
   window.SignTalkFirebase=Object.freeze({signUp,signIn,signOut,requestPasswordReset,confirmPasswordReset,confirmEmailVerification,
     resendVerification,onAuthChange,getCurrentUser,requestEmailOTP,signInWithEmailOTP,createConversation,saveConversation,listConversations,listAllConversations,
     saveMessage,listMessages,listAllMessages,updateConversation,finishConversation,deleteConversation,savePersonalSign,listPersonalSigns,listAllPersonalSigns,
-    listPublishedSigns,updatePersonalSign,deletePersonalSign,updateProfile,getPreferences,savePreferences});
+    listPublishedSigns,updatePersonalSign,deletePersonalSign,updateProfile,getPreferences,savePreferences,deleteAccount});
 })();
