@@ -22,9 +22,21 @@ const showLoginFromResetButton = document.getElementById("show-login-from-reset"
 
 function showAuthMessage(message, isError = false) {
   if (!authMessage) return;
-
   authMessage.textContent = message;
-  authMessage.style.color = isError ? "crimson" : "inherit";
+  authMessage.dataset.state = isError ? "error" : "info";
+}
+function friendlyAuthError(error) {
+  const code = String(error?.code || "");
+  if (code === "auth/too-many-requests") {
+    return "Firebase has temporarily limited sign-in requests from this device after repeated attempts. Please stop retrying and try again later. This is a temporary security limit, not confirmation that your password is wrong.";
+  }
+  if (code === "auth/network-request-failed") {
+    return "Could not reach Firebase. Check your internet connection and try again.";
+  }
+  if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+    return "The email address or password is incorrect. Check both fields and try again.";
+  }
+  return error?.message || "Sign-in failed. Please try again later.";
 }
 
 function showLoginView() {
@@ -209,21 +221,26 @@ if (signupForm) {
 --------------------------------- */
 
 if (loginForm) {
+  const loginSubmitButton = loginForm.querySelector('button[type="submit"]');
+  let loginRequestPending = false;
   loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (loginRequestPending) return;
 
     const email = document.getElementById("login-email").value.trim();
     const password = document.getElementById("login-password").value;
-
+    loginRequestPending = true;
+    if (loginSubmitButton) loginSubmitButton.disabled = true;
     try {
       showAuthMessage("Signing you in...");
-
       const data = await signInUser(email, password);
-
       showApplication(data.user);
     } catch (error) {
-      console.error("Login failed.");
-      showAuthMessage(error.message, true);
+      console.warn("Login request was not completed.", error?.code || "unknown");
+      showAuthMessage(friendlyAuthError(error), true);
+    } finally {
+      loginRequestPending = false;
+      if (loginSubmitButton) loginSubmitButton.disabled = false;
     }
   });
 }
@@ -246,8 +263,8 @@ if (logoutButton) {
 
 if (showResendVerificationButton && resendVerificationForm) {
   showResendVerificationButton.addEventListener("click", () => {
-    const isOpen = resendVerificationForm.style.display !== "none";
-    resendVerificationForm.style.display = isOpen ? "none" : "block";
+    const isOpen = !resendVerificationForm.hidden;
+    resendVerificationForm.hidden = isOpen;
     showResendVerificationButton.setAttribute("aria-expanded", String(!isOpen));
     if (!isOpen) {
       const loginEmail = document.getElementById("login-email")?.value || "";
@@ -267,7 +284,7 @@ if (showResendVerificationButton && resendVerificationForm) {
       await activeAuthBackend().resendVerification(email);
       showAuthMessage("If this account needs verification, a new link has been sent.");
       resendVerificationForm.reset();
-      resendVerificationForm.style.display = "none";
+      resendVerificationForm.hidden = true;
       showResendVerificationButton.setAttribute("aria-expanded", "false");
     } catch (error) {
       showAuthMessage(error.message || "Could not request a verification email.", true);
