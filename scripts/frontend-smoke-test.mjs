@@ -360,8 +360,11 @@ assert.ok(backendBridge.includes("provider === \"firebase\"") &&
   backendBridge.includes("config?.apiKey && config?.authDomain && config?.projectId && config?.appId") &&
   backendBridge.includes("provider === \"pocketbase\""),
   "Provider bridge must select only a fully configured backend.");
-assert.ok(firebaseConfig.includes('authProvider: "supabase"') && firebaseConfig.includes("firebaseConfig: null"),
-  "Firebase cutover must remain disabled until the user supplies their Firebase web configuration.");
+assert.ok(firebaseConfig.includes('authProvider: "firebase"') &&
+  firebaseConfig.includes('projectId: "signtalk-ai-d570c"') &&
+  firebaseConfig.includes('appId: "1:113104928241:web:e82caecc1320ff90ca1850"') &&
+  firebaseConfig.includes('pocketbaseUrl: ""'),
+  "The feature branch must select the configured Firebase project and must not silently select PocketBase.");
 assert.ok(auth.includes("usesFirebaseAuth") && auth.includes("SignTalkFirebase") &&
   auth.includes("activeAuthBackend().resendVerification"),
   "Auth forms must route Firebase authentication and verification through the Firebase adapter.");
