@@ -348,7 +348,7 @@ assert.ok(firebaseRulesTest.includes("assertFails(deleteDoc(doc(stranger") &&
   firebaseRulesTest.includes("owner-forbidden") &&
   firebaseRulesTest.includes("anonymous-forbidden") &&
   firebaseRulesTest.includes("email_verified: false") &&
-  firebaseRulesTest.includes("Unverified account can read its own profile"),
+  firebaseRulesTest.includes("Updated without email verification"),
   "Firestore Emulator tests must cover owner isolation, signed-in unverified access, orphan-message denial, and public-library write denial.");
 assert.ok(firestoreRules.includes("request.auth.uid == uid") && !firestoreRules.includes("email_verified") &&
   firestoreRules.includes("request.resource.data.owner_id == uid") &&
