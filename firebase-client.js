@@ -91,14 +91,8 @@
       profileSaved=false;
       profileCache[user.uid]={display_name:cleanName,sign_language:language};
     }
-    currentUser=null;
-    let verificationSent=true;
-    try { await user.sendEmailVerification({url:window.location.origin}); }
-    catch(error) { console.warn("Verification email could not be sent.", error?.code || "unknown"); verificationSent=false; }
-    // Keep newly registered users on the login screen until they verify and sign in deliberately.
-    try { await auth.signOut(); }
-    catch(error) { console.warn("New account session could not be closed automatically."); }
-    return {user:toUser(user,profileCache[user.uid]||profile),verificationSent,profileSaved};
+    currentUser=toUser(user,profileCache[user.uid]||profile);
+    return {user:currentUser,profileSaved};
   }
   async function ensureProfile(user) {
     const ref=userRef(user.uid);
@@ -117,7 +111,6 @@
   async function signIn(email,password) {
     const {auth}=getServices();
     const credential=await auth.signInWithEmailAndPassword(String(email).trim().toLowerCase(),password);
-    if (!credential.user.emailVerified) { const error = new Error("Please verify your email address before signing in."); error.code = "auth/email-not-verified"; throw error; }
     await ensureProfile(credential.user);
     currentUser=toUser(credential.user);
     return {user:currentUser};
@@ -159,7 +152,7 @@
     const {auth}=getServices();
     return auth.onAuthStateChanged(async user=>{
       const version = ++authStateVersion;
-      if(!user || !user.emailVerified){currentUser=null;callback(null);return;}
+      if(!user){currentUser=null;callback(null);return;}
       try {
         await ensureProfile(user);
         if(version!==authStateVersion)return;
@@ -176,7 +169,7 @@
   }
   function getCurrentUser(){
     const user=getServices().auth.currentUser;
-    if(!user?.emailVerified || currentUser?.uid!==user.uid)return null;
+    if(!user || currentUser?.uid!==user.uid)return null;
     return currentUser;
   }
   async function requestEmailOTP(){throw new Error("Email OTP is not enabled. Use email and password.");}
@@ -300,7 +293,7 @@
     const { auth, db } = getServices();
     const user = requireUser();
     const uid = user.uid;
-    if (!user.emailVerified || !user.email) throw new Error("A verified email account is required to delete this account.");
+    if (!user.email) throw new Error("This account does not have an email address.");
     if (typeof password !== "string" || !password) throw new Error("Enter your current password to confirm account deletion.");
     if (auth.currentUser?.uid !== uid) throw new Error("Account deletion cancelled because the signed-in account changed.");
 
