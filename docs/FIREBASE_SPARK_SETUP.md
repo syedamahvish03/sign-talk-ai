@@ -25,11 +25,12 @@ This project is prepared for Firebase's no-cost Spark plan. Do not upgrade to Bl
 1. Open **Build → Firestore Database → Create database**.
 2. Select production mode.
 3. Choose a region close to your users (for example, Mumbai/India if available). Firestore location cannot be changed after creation.
-4. From the repository root, deploy the included rules and indexes with Firebase CLI:
-   `firebase deploy --only firestore:rules,firestore:indexes`
+4. The feature branch includes a `.firebaserc` default alias pinned to `signtalk-ai-d570c`. The automated `test:firebase-project-config` check confirms that the CLI alias, browser `projectId`, and `firebase.json` rules/index paths agree. For a future, explicitly approved deployment, run from the repository root:
+   `npx firebase-tools deploy --project signtalk-ai-d570c --only firestore:rules,firestore:indexes`
+   Do not run this command during verification or without explicit production/backend deployment approval.
 5. Confirm the project selected in Firebase CLI is the same project created above.
 
-The rules keep each user's profile, conversations, messages, and personal signs inside that user's own account path. An unverified account can create only its minimal profile record so signup can send a verification email; it cannot read its profile or access private data until Firebase marks its email as verified. The public sign library is read-only and only published records are readable by visitors.
+The checked-in rules keep each user's profile, conversations, messages, and personal signs inside that user's own account path. Emulator authorization tests cover verified/unverified access, cross-account denial, owner checks, conversation/message ownership, personal-sign privacy, and published-only public-library reads. Passing emulator tests confirms the checked-in rules behavior, not that these exact rules are currently published in the live Firebase project. An unverified account can create only its minimal profile record so signup can send a verification email; it cannot read its profile or access private data until Firebase marks its email as verified. The public sign library is read-only and only published records are readable by visitors.
 
 ## Add the web configuration
 
