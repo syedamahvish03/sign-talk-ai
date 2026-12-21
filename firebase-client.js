@@ -321,12 +321,9 @@
     try {
       // Delete every nested message before its parent conversation; Firestore does not cascade deletes.
       const conversationsRef = userRef(uid).collection("conversations");
-      let cursor = null;
       while (true) {
         assertSameAccount();
-        let query = conversationsRef.where("owner_id", "==", uid).orderBy("updated_at", "asc").limit(100);
-        if (cursor) query = query.startAfter(cursor);
-        const page = await query.get();
+        const page = await conversationsRef.where("owner_id", "==", uid).limit(100).get();
         if (!page.size) break;
         for (const conversation of page.docs) {
           assertSameAccount();
@@ -334,8 +331,6 @@
           assertSameAccount();
           await conversation.ref.delete();
         }
-        cursor = page.docs[page.docs.length - 1];
-        if (page.size < 100) break;
       }
 
       assertSameAccount();
