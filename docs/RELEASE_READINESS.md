@@ -92,3 +92,10 @@ Do not add a billing account or upgrade Firebase to Blaze. No paid Render servic
 - No production deployment or live account deletion has been performed.
 
 - Firebase configuration now sets `includeLegacyGestures: false`, so Firebase accounts do not fetch legacy personal gesture records from Supabase-authenticated Netlify Blob functions. The shared published Firestore sign library and Firebase-owned personal signs remain available.
+
+## Accessibility follow-up
+
+- Added a consistent `:focus-visible` outline for links, buttons, inputs, selects, textareas, editable regions, and focusable elements.
+- Added dedicated styling for the account-deletion danger zone.
+- Frontend smoke tests now assert global keyboard-focus styling and reduced-motion support.
+- Still requires manual keyboard-only, screen-reader, zoom/reflow, and real contrast verification in a browser. Static CSS checks do not establish WCAG conformance.
