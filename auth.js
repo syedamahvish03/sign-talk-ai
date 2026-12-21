@@ -27,6 +27,7 @@ function showAuthMessage(message, isError = false) {
 }
 function friendlyAuthError(error) {
   const code = String(error?.code || "");
+  if (code === "auth/email-not-verified") return "Your account is created, but your email is not verified yet. Open the verification link sent to your inbox. You can request another link below if needed.";
   if (code === "auth/too-many-requests") {
     return "Firebase has temporarily limited sign-in requests from this device after repeated attempts. Please stop retrying and try again later. This is a temporary security limit, not confirmation that your password is wrong.";
   }
@@ -70,7 +71,7 @@ function usesFirebaseAuth() { return window.SIGNTALK_CONFIG?.authProvider === "f
 function activeAuthBackend() { return usesFirebaseAuth() ? window.SignTalkFirebase : window.SignTalkPocketBase; }
 
 if (showResetButton) showResetButton.hidden = !(usesPocketBaseAuth() || usesFirebaseAuth());
-if (showResendVerificationButton) showResendVerificationButton.hidden = !(usesPocketBaseAuth() || usesFirebaseAuth());
+if (showResendVerificationButton) showResendVerificationButton.hidden = true;
 
 async function signUpUser(name, email, password) {
   if (usesFirebaseAuth()) return window.SignTalkFirebase.signUp({name,email,password,signLanguage:document.getElementById("sign-language-select")?.value||"ISL"});
@@ -199,15 +200,20 @@ if (signupForm) {
       const result = await signUpUser(name, email, password);
       const signupIssues = [];
       if ((usesPocketBaseAuth() || usesFirebaseAuth()) && result?.verificationSent === false) {
-        signupIssues.push("the verification email could not be sent; use “Resend verification email” after signing in");
+        signupIssues.push("Firebase could not send the verification email because requests may be temporarily limited. Wait before requesting another link.");
       }
       if (usesFirebaseAuth() && result?.profileSaved === false) {
-        signupIssues.push("your account profile setup is pending and will be repaired after email verification when you sign in");
+        signupIssues.push("your profile will be completed after verification when you sign in");
       }
+      const loginEmail = document.getElementById("login-email");
+      if (loginEmail) loginEmail.value = email;
+      signupForm.reset();
+      showLoginView();
       if (signupIssues.length) {
-        showAuthMessage("Account created, but " + signupIssues.join("; ") + ".", true);
+        showAuthMessage("Your account was created. " + signupIssues.join("; "), true);
+        if (showResendVerificationButton) showResendVerificationButton.hidden = false;
       } else {
-        showAuthMessage("Account created. Check your email to verify your account.");
+        showAuthMessage("Account created successfully. A verification link has been sent to " + email + ". Open that email and click the link, then return here to log in.");
       }
     } catch (error) {
       console.error("Signup failed.");
@@ -238,6 +244,7 @@ if (loginForm) {
     } catch (error) {
       console.warn("Login request was not completed.", error?.code || "unknown");
       showAuthMessage(friendlyAuthError(error), true);
+      if (error?.code === "auth/email-not-verified" && showResendVerificationButton) showResendVerificationButton.hidden = false;
     } finally {
       loginRequestPending = false;
       if (loginSubmitButton) loginSubmitButton.disabled = false;
@@ -369,10 +376,14 @@ async function handleAuthEmailToken() {
     const code=params.get("oobCode"), mode=(params.get("mode")||"").toLowerCase();
     try {
       if(mode==="verifyemail"){
+        pendingFirebaseVerificationCode=null;
+        if(confirmEmailActionButton) confirmEmailActionButton.hidden=true;
         showLoginView();
-        pendingFirebaseVerificationCode=code;
-        if(confirmEmailActionButton){confirmEmailActionButton.hidden=false;confirmEmailActionButton.disabled=false;}
-        showAuthMessage("Click Confirm email address to finish verifying your account.");
+        showAuthMessage("Verifying your email address…");
+        await window.SignTalkFirebase.confirmEmailVerification(code);
+        clearAuthActionQuery();
+        showLoginView();
+        showAuthMessage("Your email is verified successfully. You can now log in.");
       }
       else if(mode==="resetpassword"){
         pendingFirebaseVerificationCode=null;
