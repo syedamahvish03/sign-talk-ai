@@ -25,24 +25,21 @@ function createAuthHarness(search = "") {
     "signup-form", "login-form", "logout-button", "auth-screen", "auth-message",
     "login-view", "signup-view", "password-reset-view", "password-reset-request-form",
     "password-reset-confirm-form", "confirm-email-action", "show-signup", "show-login",
-    "show-reset", "show-resend-verification", "resend-verification-form",
+    "show-reset",
     "show-login-from-reset", "signup-name", "signup-email", "signup-password",
     "signup-confirm-password", "login-email", "login-password",
-    "resend-verification-email", "reset-request-email", "reset-token",
+    "reset-request-email", "reset-token",
     "reset-new-password", "reset-confirm-password",
   ];
   const elements = Object.fromEntries(ids.map((id) => [id, createElement(id)]));
-  elements["resend-verification-form"].hidden = true;
   const calls = [];
   let authChange;
   const firebase = {
-    async signUp(payload) { calls.push(["signUp", payload]); return { verificationSent: true, profileSaved: true, user: {} }; },
+    async signUp(payload) { calls.push(["signUp", payload]); return { profileSaved: true, user: {} }; },
     async signIn(email, password) { calls.push(["signIn", email, password]); return { user: { id: "u1" } }; },
     async signOut() { calls.push(["signOut"]); },
     async requestPasswordReset(email) { calls.push(["requestPasswordReset", email]); },
     async confirmPasswordReset(code, password, confirmation) { calls.push(["confirmPasswordReset", code, password, confirmation]); },
-    async confirmEmailVerification(code) { calls.push(["confirmEmailVerification", code]); },
-    async resendVerification(email) { calls.push(["resendVerification", email]); },
     onAuthChange(callback) { authChange = callback; },
   };
   const dispatched = [];
