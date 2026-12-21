@@ -238,10 +238,11 @@ assert.ok(account.includes("loadVersion") && account.includes("getCurrentUser()?
 assert.ok(account.includes("updateProfile") && account.includes("displayName") && account.includes("savePreferences") && account.includes("speechEnabled") && account.includes("speechRate") && account.includes("preferred_language"),
   "Account preference controls are not connected to the data adapter.");
 assert.ok(account.includes('exportButton?.addEventListener("click"') &&
-  account.includes("listConversations()") && account.includes("listPersonalSigns()") &&
-  account.includes("listMessages(conversation.id)") && account.includes("Export cancelled because the signed-in account changed") &&
-  account.includes("personal_signs: personalSigns || []"),
-  "Account export must include owner-scoped preferences, conversations, messages, and personal signs, and cancel on account changes.");
+  account.includes("listAllConversations()") && account.includes("listAllPersonalSigns()") &&
+  account.includes("listAllMessages(conversation.id)") && account.includes("Export cancelled because the signed-in account changed") &&
+  account.includes("personal_signs: personalSigns || []") &&
+  account.includes("All available pages were read"),
+  "Account export must include every paginated owner-scoped conversation, message, and personal sign, and cancel on account changes.");
 assert.ok(account.indexOf("savePreferences") < account.indexOf("updateProfile"),
   "Account preferences must save before the profile auth refresh to avoid overwriting pending changes.");
 assert.ok(account.includes("const settingsSnapshot = {") &&
