@@ -7,6 +7,8 @@ function createFirebaseHarness() {
   const profiles = new Map();
   let failNextProfileWrite = true;
   let verificationEmails = 0;
+  const passwordResetRequests = [];
+  const passwordResetConfirmations = [];
   const user = {
     uid: "user-123",
     email: "person@example.com",
@@ -23,8 +25,8 @@ function createFirebaseHarness() {
     async signInWithEmailAndPassword() { user.emailVerified = true; this.currentUser = user; return { user }; },
     async signOut() { this.currentUser = null; },
     onAuthStateChanged(callback) { this.listener = callback; return () => {}; },
-    async sendPasswordResetEmail() {},
-    async confirmPasswordReset() {},
+    async sendPasswordResetEmail(email, settings) { passwordResetRequests.push({ email, settings }); },
+    async confirmPasswordReset(code, password) { passwordResetConfirmations.push({ code, password }); },
     async applyActionCode() {},
   };
   const batchWrites = [];
@@ -85,7 +87,9 @@ function createFirebaseHarness() {
   };
   const context = vm.createContext({ window, console: { warn() {}, error() {} }, TextEncoder });
   vm.runInContext(readFileSync("firebase-client.js", "utf8"), context);
-  return { api: window.SignTalkFirebase, profiles, getVerificationEmails: () => verificationEmails, user,
+  return { api: window.SignTalkFirebase, profiles, getVerificationEmails: () => verificationEmails,
+    getPasswordResetRequests: () => passwordResetRequests,
+    getPasswordResetConfirmations: () => passwordResetConfirmations, user,
     batchWrites, getBatchCommitCount: () => batchCommitCount,
     failNextProfileSave() { failNextProfileWrite = true; },
     removeProfile(uid) { profiles.delete(uid); },
@@ -253,4 +257,25 @@ test("Firebase rejects conversations whose serialized batch payload exceeds the 
     /too large for one safe database write/
   );
   assert.equal(harness.getBatchCommitCount(), 0);
+});
+
+test("Firebase password recovery sends a reset link to the normalized email and applies the action code", async () => {
+  const harness = createFirebaseHarness();
+
+  await harness.api.requestPasswordReset(" PERSON@EXAMPLE.COM ");
+  assert.deepEqual(harness.getPasswordResetRequests(), [{
+    email: "person@example.com",
+    settings: { url: "https://example.test" },
+  }]);
+
+  await harness.api.confirmPasswordReset("firebase-action-code", "New-safe-password-123", "New-safe-password-123");
+  assert.deepEqual(harness.getPasswordResetConfirmations(), [{
+    code: "firebase-action-code",
+    password: "New-safe-password-123",
+  }]);
+
+  await assert.rejects(
+    harness.api.confirmPasswordReset("firebase-action-code", "first-password", "different-password"),
+    /Passwords do not match/
+  );
 });
