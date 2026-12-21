@@ -79,7 +79,8 @@ test("Firebase signup validates matching passwords and submits normalized accoun
   assert.equal(h.calls[0][0], "signUp");
   assert.equal(h.calls[0][1].name, "Test User");
   assert.equal(h.calls[0][1].email, "TEST@EXAMPLE.COM");
-  assert.match(h.elements["auth-message"].textContent, /Check your email to verify/);
+  assert.match(h.elements["auth-message"].textContent, /verification link has been sent/);
+  assert.equal(h.elements["login-email"].value, "TEST@EXAMPLE.COM");
 });
 
 test("Firebase sign-in activates the application only after the adapter accepts the account", async () => {
@@ -148,4 +149,13 @@ test("verification resend panel starts collapsed and opens accessibly", async ()
   await h.elements["show-resend-verification"].emit("click");
   assert.equal(h.elements["resend-verification-form"].hidden, false);
   assert.equal(h.elements["show-resend-verification"].attributes["aria-expanded"], "true");
+});
+
+
+test("Firebase verification action link is applied automatically and returns the user to login", async () => {
+  const h = createAuthHarness("?mode=verifyEmail&oobCode=verify-code-auto");
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(h.calls[0], ["confirmEmailVerification", "verify-code-auto"]);
+  assert.match(h.elements["auth-message"].textContent, /verified successfully/);
+  assert.equal(h.elements["confirm-email-action"].hidden, true);
 });
