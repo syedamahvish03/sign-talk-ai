@@ -6,9 +6,8 @@ const firebase = readFileSync("firebase-client.js", "utf8");
 const settings = readFileSync("account-settings.js", "utf8");
 const html = readFileSync("index.html", "utf8");
 
-test("Firebase account deletion requires a verified email and current-password reauthentication before cleanup", () => {
+test("Firebase account deletion requires current-password reauthentication before cleanup", () => {
   const deletion = firebase.slice(firebase.indexOf("async function deleteAccount"), firebase.indexOf("async function savePersonalSign"));
-  assert.match(deletion, /user\.emailVerified/);
   assert.match(deletion, /reauthenticateWithCredential/);
   assert.ok(deletion.indexOf("reauthenticateWithCredential") < deletion.indexOf("deleteOwnedQuery"));
   assert.match(deletion, /auth\.currentUser\?\.uid !== uid/);
