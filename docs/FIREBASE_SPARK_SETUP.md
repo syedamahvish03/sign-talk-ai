@@ -18,7 +18,7 @@ This project is prepared for Firebase's no-cost Spark plan. Do not upgrade to Bl
 
 5. Configure the app as the custom email action handler for both **Email address verification** and **Password reset** templates. In each template's action URL settings, use the app's HTTPS origin (for example, `https://YOUR-NETLIFY-SITE.netlify.app/`). The app reads Firebase's `mode` and `oobCode` query parameters to complete these actions. Add the same origin under Authorized domains. Do not change the existing production template URL until the Firebase project and private test flow have been verified and the production cutover is explicitly approved.
 
-**Authentication requirement to resolve before cutover:** this Firebase implementation uses an email/password credential followed by an email verification link. Firebase's built-in Email/Password provider does not issue the numeric email OTP required by the original master plan. A verification link is not a numeric OTP. Do not treat this setup as satisfying numeric OTP. The feature branch's current Firebase login uses email/password, and numeric email OTP remains a release blocker. Production has not been changed; do not cut over until a compliant OTP design is implemented and tested or the product owner explicitly approves a documented requirement change.
+**Accepted authentication flow:** email/password sign-in, email verification through a Firebase email action link, and password recovery through a Firebase password-reset link sent to the address entered by the user. Numeric email OTP is not required for this release. The app handles Firebase action links through the configured HTTPS app origin; verify both link types end-to-end using a test account before cutover.
 
 ## Create Firestore
 
