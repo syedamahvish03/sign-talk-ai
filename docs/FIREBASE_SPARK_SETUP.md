@@ -14,11 +14,11 @@ This project is prepared for Firebase's no-cost Spark plan. Do not upgrade to Bl
 1. Open **Build → Authentication → Get started**.
 2. Open **Sign-in method** and enable **Email/Password**.
 3. In Authentication settings, add the Netlify production domain and any preview domain you use under **Authorized domains**.
-4. Keep email verification enabled in the app. Unverified accounts cannot sign in to the application; the resend-verification action is available on the login screen.
+4. Email verification is intentionally not required by the app. Users can register and sign in with email and password immediately. Keep Firebase Email/Password enabled; password recovery remains available.
 
-5. Configure the app as the custom email action handler for both **Email address verification** and **Password reset** templates. In each template's action URL settings, use the app's HTTPS origin (for example, `https://YOUR-NETLIFY-SITE.netlify.app/`). The app reads Firebase's `mode` and `oobCode` query parameters to complete these actions. Add the same origin under Authorized domains. Do not change the existing production template URL until the Firebase project and private test flow have been verified and the production cutover is explicitly approved.
+5. Keep the default Firebase **Password reset** email action. No email-verification action handler is needed for this release. Do not change production template settings without explicit approval.
 
-**Accepted authentication flow:** email/password sign-in, email verification through a Firebase email action link, and password recovery through a Firebase password-reset link sent to the address entered by the user. Numeric email OTP is not required for this release. The app handles Firebase action links through the configured HTTPS app origin; verify both link types end-to-end using a test account before cutover.
+**Accepted authentication flow:** email/password registration and sign-in without an email-verification gate, plus password recovery through Firebase's password-reset link. Numeric email OTP and email verification are out of scope for this release.
 
 ## Create Firestore
 
@@ -30,7 +30,7 @@ This project is prepared for Firebase's no-cost Spark plan. Do not upgrade to Bl
    Do not run this command during verification or without explicit production/backend deployment approval.
 5. Confirm the project selected in Firebase CLI is the same project created above.
 
-The checked-in rules keep each user's profile, conversations, messages, and personal signs inside that user's own account path. Emulator authorization tests cover verified/unverified access, cross-account denial, owner checks, conversation/message ownership, personal-sign privacy, and published-only public-library reads. Passing emulator tests confirms the checked-in rules behavior, not that these exact rules are currently published in the live Firebase project. An unverified account can create only its minimal profile record so signup can send a verification email; it cannot read its profile or access private data until Firebase marks its email as verified. The public sign library is read-only and only published records are readable by visitors.
+The checked-in rules keep each user's profile, conversations, messages, and personal signs inside that user's own account path. Any signed-in account may access only its own records, regardless of the email_verified claim. Emulator authorization tests cover unverified signed-in access, cross-account denial, owner checks, conversation/message ownership, personal-sign privacy, and published-only public-library reads. Passing emulator tests confirms the checked-in rules behavior, not that these exact rules are currently published in the live Firebase project.
 
 ## Add the web configuration
 
@@ -62,7 +62,7 @@ The web config is designed to be public. Never put a Firebase Admin SDK private 
 
 ## Current state and safe cutover
 
-The feature branch currently selects the configured Firebase project. This does not change the production branch or the live Netlify site, which remain on the existing production configuration. Firestore rules/indexes deployment, email action-handler customization, real email delivery, and end-to-end account testing still require verification. Deployment/cutover must be approved separately.
+The feature branch currently selects the configured Firebase project. This does not change the production branch or the live Netlify site, which remain on the existing production configuration. Firestore rules/indexes deployment and end-to-end account testing still require verification. Password reset email delivery must be tested with a real account. Deployment/cutover must be approved separately.
 
 
 ## Account deletion and legacy-provider retirement
