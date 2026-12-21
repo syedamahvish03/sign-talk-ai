@@ -12,8 +12,8 @@ Do not add a billing account or upgrade Firebase to Blaze. No paid Render servic
 ## Current repository state
 
 - Firebase client adapter, provider bridge, Firestore rules/indexes, and setup documentation are present on `feature/pocketbase-migration-audit`.
-- The feature-branch configuration now selects Firebase Authentication and contains the Firebase Web App client configuration. This is a development-branch change only; the production branch and live Netlify site remain unchanged.
-- Current-head CI was green on commit `31654d9bbd80b82831d7343c48a9bb074a836cdc`: Feature branch quality checks, dependency security checks, Firestore emulator authorization tests, and backend compatibility checks all completed successfully. A later documentation-only commit must be rechecked before release.
+- The feature-branch configuration now selects Firebase Authentication and contains the Firebase Web App client configuration. A committed `.firebaserc` pins the CLI default alias to `signtalk-ai-d570c`; an automated test checks that this alias matches the browser project's ID and that Firebase CLI rules/index paths resolve to the reviewed files. This is a development-branch change only; the production branch and live Netlify site remain unchanged.
+- The four required CI workflows were green on commit `80478e87e8d59ed91a9394cfc6904aaf60df0598`. Subsequent auth UI tests, Firebase project-target assertions, and documentation updates are being revalidated on the current feature-branch head; use the latest Actions run rather than relying on an older SHA.
 - The dependency audit reports **zero known vulnerabilities**. The transitive `semver` dependency was pinned to patched version `7.8.6` in `package.json` and `package-lock.json` to address GHSA-rfgr-cjwv-66j6. This is a repository dependency check, not a guarantee against future advisories.
 - CI validates the feature branch only. It does not prove real Firebase project configuration, email delivery, browser end-to-end flows, camera/microphone behavior, or production deployment readiness.
 - Conversation persistence uses a single Firestore batch for the parent and up to 499 messages, with an 8 MiB serialized-payload guard. This avoids partial multi-message conversation saves on Firebase.
@@ -38,7 +38,7 @@ Do not add a billing account or upgrade Firebase to Blaze. No paid Render servic
 2. Use a dedicated test inbox to complete real signup, click the verification email link, sign in, request a password-reset email, click its link, and set a new password. Verify both messages arrive at the exact requested address and that expired/reused links fail safely.
 3. Confirm Email/Password Authentication, the `asia-south1` Firestore database, and `gesturetalk-ai.netlify.app` authorized domain remain enabled.
 4. Configure and test the Firebase verification and password-reset email action handler as documented in `FIREBASE_SPARK_SETUP.md`; the current templates still use Firebase defaults.
-5. Configure Firebase CLI against `signtalk-ai-d570c` and compare the deployed rules/indexes with the reviewed repository files before any deployment.
+5. In Firebase Console, inspect the currently published rules and compare them with `firestore.rules`; inspect Firestore indexes and compare them with `firestore.indexes.json`. The repository's emulator tests validate only the checked-in rules. The feature branch now pins the Firebase CLI target and tests that configuration, but no live rules/indexes read or deployment has been performed. Do not deploy until explicitly approved.
 6. Run real profile/preferences, conversations, messages, personal-sign, and sign-library tests with two test accounts after the email-link flow succeeds.
 
 ## Legacy gesture endpoint security
@@ -58,7 +58,7 @@ Do not add a billing account or upgrade Firebase to Blaze. No paid Render servic
 ## Remaining product acceptance blockers
 
 1. **Authentication acceptance:** email/password, email-verification link, and password-reset email link are accepted; numeric email OTP is explicitly out of scope. Automated adapter and UI-flow tests pass; real signup, verification, sign-in, and password-reset delivery still need a dedicated inbox test.
-2. **Real Firebase verification:** project, Web App config, Email/Password provider, Firestore database, and authorized domain are configured. Production rules/indexes deployment, action-handler customization, and live email-delivery tests remain unverified.
+2. **Real Firebase verification:** project, Web App config, Email/Password provider, Firestore database, and authorized domain are configured. The feature branch pins and tests the Firebase CLI target; published production rules/indexes, action-handler customization, and live email-delivery tests remain unverified.
 3. **Account deletion:** a secure, confirmed account-deletion flow with recent-authentication checks and complete owner-data cascade is not implemented. Do not offer deletion until the full cascade and failure recovery are tested.
 4. **Export scope:** Firebase JSON export now uses paginated reads for conversations, messages, and personal signs. It is not a transactional point-in-time snapshot, and legacy-provider export/migration reconciliation remains outstanding.
 5. **Recognition quality:** the live recognizer remains a single-hand isolated-sign geometric matcher. Confidence/margin handling, robust temporal recognition, ambiguity confirmation, calibration, and signer-independent measured evaluation are not complete. Do not market it as an accurate continuous ISL translator.
