@@ -22,9 +22,14 @@ const { doc, setDoc, getDoc, updateDoc, deleteDoc, collection, query, where, get
     await assertSucceeds(setDoc(doc(unverified, "users/unverified-uid"), {
       display_name: "New account", sign_language: "ISL", created_at: new Date(),
     }));
-    await assertFails(getDoc(doc(unverified, "users/unverified-uid")));
-    await assertFails(updateDoc(doc(unverified, "users/unverified-uid"), { display_name: "Changed before verification" }));
-    await assertFails(deleteDoc(doc(unverified, "users/unverified-uid")));
+    await assertSucceeds(getDoc(doc(unverified, "users/unverified-uid")));
+    await assertSucceeds(updateDoc(doc(unverified, "users/unverified-uid"), { display_name: "Updated without email verification" }));
+    await assertSucceeds(setDoc(doc(unverified, "users/unverified-uid/conversations/conversation-1"), {
+      owner_id: "unverified-uid", title: "Available without verification", sign_language: "ISL",
+      direction: "mixed", started_at: new Date(), updated_at: new Date(),
+      ended_at: null, metadata: {},
+    }));
+    await assertSucceeds(deleteDoc(doc(unverified, "users/unverified-uid")));
     await assertFails(setDoc(doc(unverifiedExtra, "users/unverified-extra-uid"), {
       display_name: "Unverified account", sign_language: "ISL", created_at: new Date(),
       preferences: { speech_enabled: true },
@@ -35,9 +40,7 @@ const { doc, setDoc, getDoc, updateDoc, deleteDoc, collection, query, where, get
     await assertFails(setDoc(doc(unverifiedStringDate, "users/unverified-string-date-uid"), {
       display_name: "String timestamp", sign_language: "ISL", created_at: "not-a-timestamp",
     }));
-    await assertFails(setDoc(doc(unverified, "users/unverified-uid/conversations/not-yet-verified"), {
-      owner_id: "unverified-uid", title: "Blocked until verified",
-    }));
+    
     await assertSucceeds(setDoc(doc(owner, "users/owner-uid"), {
       display_name: "Owner", sign_language: "ISL", created_at: new Date(),
     }));
