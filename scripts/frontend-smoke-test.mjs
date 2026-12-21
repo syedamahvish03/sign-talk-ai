@@ -298,12 +298,14 @@ const firebaseSetup = readFileSync("docs/FIREBASE_SPARK_SETUP.md", "utf8");
 assert.ok(backendBridge.includes("config?.apiKey && config?.authDomain && config?.projectId && config?.appId") &&
   firebaseAdapter.includes("!config?.apiKey || !config?.authDomain || !config?.projectId || !config?.appId"),
   "Firebase must not be selected or initialized until all required public Web App configuration fields are present.");
-assert.ok(firebaseConfig.includes('authProvider: "supabase"') && firebaseConfig.includes("firebaseConfig: null") &&
+assert.ok(firebaseConfig.includes('authProvider: "firebase"') &&
+  firebaseConfig.includes('projectId: "signtalk-ai-d570c"') &&
+  firebaseConfig.includes('appId: "1:113104928241:web:e82caecc1320ff90ca1850"') &&
   releaseReadiness.includes("Firebase Authentication + Cloud Firestore") &&
   releaseReadiness.includes("free **Spark** plan") &&
   !releaseReadiness.includes("paid Starter web service") &&
   firebaseSetup.includes("Do not upgrade to Blaze"),
-  "The feature branch must keep Firebase disabled until configured and document only the selected free Firebase architecture.");
+  "The configured feature branch must select the verified Firebase Web App configuration and document only the selected free Firebase architecture.");
 
 assert.ok(!/console\\.(?:log|info|debug|warn|error)\\([^\\n]*,\\s*error\\s*\\)/.test(firebaseAdapter),
   "Firebase diagnostics must not expose raw authentication or profile error objects.");
