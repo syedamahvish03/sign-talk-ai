@@ -106,6 +106,16 @@
           <button id="save-account-settings" class="nav-btn" type="button">Save preferences</button>
           <button id="export-account-data" class="nav-btn" type="button" disabled>Export my data</button>
           <p id="account-settings-status" role="status" aria-live="polite"></p>
+          <section class="account-danger-zone" aria-labelledby="account-delete-title">
+            <h4 id="account-delete-title">Delete account</h4>
+            <p>This permanently deletes your Firebase sign-in and your profile, saved conversations, messages, and personal signs. Published sign-library content is not affected. Your current password is required.</p>
+            <label for="delete-account-password">Current password</label>
+            <input id="delete-account-password" type="password" autocomplete="current-password" />
+            <label for="delete-account-confirmation">Type DELETE to confirm</label>
+            <input id="delete-account-confirmation" type="text" autocomplete="off" />
+            <button id="delete-account-button" class="nav-btn" type="button" disabled>Delete my account permanently</button>
+            <p id="delete-account-status" role="status" aria-live="polite"></p>
+          </section>
         </section>
       </aside>
 
