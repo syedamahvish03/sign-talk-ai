@@ -107,3 +107,15 @@ Do not add a billing account or upgrade Firebase to Blaze. No paid Render servic
 - The recognizer now caches validated 21-point gesture templates (including invalid-template results) rather than parsing each template's JSON on every camera frame. This reduces repeated parsing work without changing the existing distance threshold or recognition labels.
 - Added automated tests for repeat-frame cache reuse, malformed template rejection, and valid matching behavior.
 - Accuracy calibration remains pending: the current recognizer is still a static 21-landmark geometric matcher. It does not yet use saved temporal movement frames for dynamic gesture recognition. Do not describe it as continuous fluent sign-language translation. Representative labelled ISL samples and real-device evaluation are required before changing thresholds or claiming accuracy improvements.
+
+
+## Current acceptance status — supersedes older checklist statements above
+
+- **Account deletion:** a Firebase-only reauthenticated deletion flow is implemented on this feature branch. It deletes owned nested messages, conversations, personal signs, the user profile, and then the Firebase Auth user. Published shared sign-library content is retained. Automated static tests are included; live account deletion has not been tested.
+- **Legacy data:** the project owner confirmed old Supabase data is not needed. The active Firebase page no longer loads the legacy Supabase browser client, and Firebase gesture loading is configured to skip legacy Netlify Blob records. No old Supabase project or Blob data has been deleted from external services.
+- **Accessibility:** global visible keyboard focus and reduced-motion support are covered by static smoke assertions. Manual keyboard-only, screen-reader, zoom/reflow, and contrast acceptance remain pending.
+- **Gesture matcher:** static 21-landmark template JSON is cached between frames. Automated tests cover cache reuse and malformed samples. The matcher still uses a fixed distance threshold, has no calibrated confidence/margin model, and does not use captured temporal movement frames.
+- **Device acceptance:** docs/DEVICE_AND_RECOGNITION_ACCEPTANCE.md now contains desktop/mobile camera, microphone, speech, privacy, accessibility, and test-result procedures. Automated static capability tests cover camera auth gating, mic user initiation, and the current matcher limitations. They cannot verify physical devices or browser permission behavior.
+- **Recognition accuracy:** no measured accuracy claim is approved. A consented, reviewer-labelled, signer-independent ISL dataset and held-out device testing are required before calibrating thresholds or reporting precision/recall/F1.
+- **CI:** use the latest GitHub Actions runs for the current feature-branch head. Older workflow success statements above are historical and must not be treated as current-head verification.
+- **Deployment:** no production deployment, merge to production-deploy, live account deletion, or destructive legacy service cleanup has been performed.
