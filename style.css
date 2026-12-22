@@ -1226,3 +1226,119 @@ body:not(.authenticated) .auth-card form[hidden] { display: none !important; }
   body:not(.authenticated) #auth-screen { align-items: flex-start; }
   body:not(.authenticated) .auth-card { margin: auto; }
 }
+
+
+/* Sign Talk AI workspace layout refinement — desktop and responsive */
+*, *::before, *::after { box-sizing: border-box; }
+html { min-width: 320px; }
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  height: auto;
+  padding: 24px 0;
+  overflow-x: hidden;
+  align-items: center;
+}
+.app-container {
+  width: min(96vw, 1680px);
+  height: min(92vh, 1100px);
+  min-height: 640px;
+  grid-template-columns: 330px minmax(0, 1fr);
+  overflow: hidden;
+}
+.sidebar {
+  width: 100%;
+  min-width: 0;
+  padding: 24px 20px;
+  gap: 18px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.sidebar nav { display: grid; gap: 10px; }
+.sidebar .mode-selector { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px !important; }
+.sidebar .nav-btn { width: 100%; min-height: 42px; margin: 0; white-space: normal; }
+.sidebar h1.logo { margin: 0 0 4px; font-size: clamp(25px, 2vw, 30px); line-height: 1.15; }
+.sidebar h3 { margin: 0 0 12px; font-size: 16px; line-height: 1.3; }
+.sidebar > section,
+.sidebar > .history-container,
+.sidebar > .saved-conversations-container {
+  min-width: 0;
+  padding: 18px 0;
+  margin: 0;
+  border-top: 1px solid rgba(148,163,184,.18);
+}
+.sidebar input:not([type="checkbox"]),
+.sidebar select {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 42px;
+  margin: 6px 0 12px;
+  padding: 9px 11px;
+  border: 1px solid #475569;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #f8fafc;
+}
+.sidebar label { display: block; line-height: 1.45; }
+.sidebar .speech-setting-toggle { display: flex; align-items: center; gap: 9px; margin: 10px 0; }
+.sidebar .speech-setting-toggle input { width: auto; margin: 0; }
+.sidebar ul { padding-left: 18px; overflow-wrap: anywhere; }
+.sidebar li { margin: 8px 0; line-height: 1.45; }
+.viewport {
+  min-width: 0;
+  padding: clamp(18px, 2.2vw, 34px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.video-card {
+  width: 100%;
+  min-width: 0;
+  min-height: clamp(360px, 54vh, 620px);
+  max-height: 66vh;
+  border: 1px solid rgba(148,163,184,.18);
+  border-radius: 18px;
+  background: radial-gradient(ellipse at center, #111827 0%, #020617 72%);
+}
+.output_canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+.result-overlay { z-index: 2; max-width: calc(100% - 32px); }
+#sentence-container,
+.speech-input-card {
+  width: 100%;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid rgba(148,163,184,.18);
+  border-radius: 16px;
+  background: rgba(15,23,42,.72);
+}
+#main-sentence-text { min-height: 54px; padding: 12px; border: 1px solid #334155; border-radius: 10px; background: #0b1627; }
+.speech-input-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.speech-input-heading h3 { margin: 0 0 6px; font-size: 19px; }
+.speech-input-heading p { margin: 0; color: #a8b6c9; }
+.speech-input-controls { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.speech-input-controls label { display: grid; gap: 6px; min-width: 170px; flex: 1; }
+.speech-input-controls select { min-height: 42px; padding: 8px 10px; border: 1px solid #475569; border-radius: 9px; background: #0f172a; color: #f8fafc; }
+.speech-input-controls .nav-btn { min-height: 42px; margin: 0; }
+#speech-transcript { min-height: 96px; margin-top: 12px; padding: 14px; border: 1px solid #334155; border-radius: 12px; background: #0b1627; }
+.camera-privacy-note { margin: -8px 2px 0; }
+#history-save-status, #account-settings-status, #personal-signs-status, #sign-library-status { overflow-wrap: anywhere; line-height: 1.45; }
+.saved-conversation-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.saved-conversation-row .saved-conversation-button { flex: 1 1 100%; min-width: 0; overflow-wrap: anywhere; }
+.account-danger-zone { overflow-wrap: anywhere; }
+@media (max-width: 1100px) {
+  body { display: block; padding: 0; }
+  .app-container { width: 100%; height: auto; min-height: 100vh; grid-template-columns: minmax(0, 1fr); border-radius: 0; }
+  .sidebar { max-height: 560px; border-right: 0; border-bottom: 1px solid #334155; }
+  .viewport { overflow: visible; }
+  .video-card { max-height: none; min-height: min(62vh, 520px); }
+}
+@media (max-width: 600px) {
+  .sidebar { padding: 18px 14px; max-height: none; }
+  .viewport { padding: 12px; }
+  .video-card { min-height: 300px; border-radius: 12px; }
+  #sentence-container, .speech-input-card { padding: 14px; }
+  .speech-input-controls { display: grid; grid-template-columns: 1fr 1fr; }
+  .speech-input-controls label { grid-column: 1 / -1; }
+  .speech-input-controls .nav-btn { width: 100%; }
+}
