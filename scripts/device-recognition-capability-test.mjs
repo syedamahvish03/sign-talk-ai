@@ -24,8 +24,12 @@ test("camera startup is gated on an authenticated user and stream is stopped on 
   assert.match(script, /function stopAuthenticatedCamera\(\)/);
   assert.match(script, /if \(nextUser && cameraModeEnabled\) await startAuthenticatedCamera\(\)/,
     "Camera startup after authentication must also respect the active workspace.");
-  assert.match(script, /if \(!nextUser\)\s*\{[\s\S]*?stopAuthenticatedCamera\(\)/,
-    "Signing out must stop the active camera stream.");
+  assert.match(script, /const nextOwnerId = nextUser\?\.id \|\| nextUser\?\.uid \|\| null;/,
+    "The auth-change handler must resolve the next account owner, including null on sign-out.");
+  assert.match(script, /const ownerChanged = gestureSessionOwnerId !== nextOwnerId;/,
+    "Signing out must be detected as an account-owner change.");
+  assert.match(script, /if \(ownerChanged\)\s*\{[\s\S]*?stopAuthenticatedCamera\(\)/,
+    "An account-owner change, including sign-out, must stop the active camera stream.");
 });
 
 test("microphone capture starts only after the explicit Start listening click", () => {
