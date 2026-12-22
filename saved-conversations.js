@@ -52,84 +52,35 @@
       for (const conversation of conversations) {
         const item = document.createElement("li");
         item.className = "saved-conversation-item";
-        const row = document.createElement("div");
-        row.className = "saved-conversation-row";
         const button = document.createElement("button");
         button.type = "button";
         button.className = "saved-conversation-button";
         button.dataset.conversationId = conversation.id;
-        const date = conversation.started_at ? new Date(conversation.started_at) : null;
-        const dateLabel = date && !Number.isNaN(date.getTime()) ? date.toLocaleString() : "";
-        button.textContent = [conversation.title || "Conversation", dateLabel].filter(Boolean).join(" · ");
-        const rename = document.createElement("button");
-        rename.type = "button";
-        rename.className = "saved-conversation-rename";
-        rename.textContent = "Rename";
-        rename.setAttribute("aria-label", `Rename ${conversation.title || "conversation"}`);
-        rename.addEventListener("click", async () => {
-          const nextTitle = window.prompt("Rename this conversation", conversation.title || "Conversation");
-          if (nextTitle === null || !nextTitle.trim()) return;
-          if (window.SignTalkBackend.getCurrentUser()?.id !== user.id) return;
-          rename.disabled = true;
-          try {
-            await window.SignTalkBackend.updateConversation(conversation.id, { title: nextTitle.trim() });
-            if (window.SignTalkBackend.getCurrentUser()?.id === user.id) await refreshSavedConversations();
-          } catch (error) {
-            if (window.SignTalkBackend.getCurrentUser()?.id === user.id) {
-              rename.disabled = false;
-              showMessage(list, error.message || "Could not rename this conversation.");
-            }
-          }
-        });
-
-        const remove = document.createElement("button");
-        remove.type = "button";
-        remove.className = "saved-conversation-delete";
-        remove.textContent = "Delete";
-        remove.setAttribute("aria-label", `Delete ${conversation.title || "conversation"}`);
-        remove.addEventListener("click", async () => {
-          if (!window.confirm("Delete this saved conversation and all its messages? This cannot be undone.")) return;
-          if (window.SignTalkBackend.getCurrentUser()?.id !== user.id) return;
-          remove.disabled = true;
-          try {
-            await window.SignTalkBackend.deleteConversation(conversation.id);
-            if (window.SignTalkBackend.getCurrentUser()?.id !== user.id) return;
-            if (detail.dataset.conversationId === conversation.id) {
-              detail.replaceChildren();
-              delete detail.dataset.conversationId;
-            }
-            await refreshSavedConversations();
-          } catch (error) {
-            if (window.SignTalkBackend.getCurrentUser()?.id === user.id) {
-              remove.disabled = false;
-              showMessage(list, error.message || "Could not delete this conversation.");
-            }
-          }
-        });
-        row.append(button, rename, remove);
-        item.appendChild(row);
+        const title = document.createElement("span");
+        title.className = "saved-conversation-title";
+        title.textContent = conversation.title || "Untitled conversation";
+        const date = conversation.updated_at || conversation.started_at;
+        const dateValue = date ? new Date(date) : null;
+        const dateLabel = dateValue && !Number.isNaN(dateValue.getTime())
+          ? dateValue.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })
+          : "Date unavailable";
+        const meta = document.createElement("span");
+        meta.className = "saved-conversation-date";
+        meta.textContent = dateLabel;
+        const arrow = document.createElement("span");
+        arrow.className = "saved-conversation-arrow";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "Open";
+        button.append(title, meta, arrow);
+        item.appendChild(button);
         list.appendChild(item);
       }
     } catch (error) {
       if (version === refreshVersion && window.SignTalkBackend.getCurrentUser()?.id === user.id) {
         list.replaceChildren();
-        const rawMessage = String(error?.message || "");
         const item = document.createElement("li");
         item.className = "saved-conversations-error";
-        if (/requires an index|create.*index/i.test(rawMessage)) {
-          item.textContent = "Firebase needs the saved-conversations database index to finish building. Open the Firebase index link below, then wait until its status is Enabled and refresh this list.";
-          const match = rawMessage.match(/https:\/\/console\.firebase\.google\.com\/[^\s)]+/);
-          if (match) {
-            const link = document.createElement("a");
-            link.href = match[0].replace(/[.,]+$/, "");
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
-            link.textContent = "Open required Firebase index";
-            item.append(document.createElement("br"), link);
-          }
-        } else {
-          item.textContent = rawMessage || "Could not load saved conversations.";
-        }
+        item.textContent = error.message || "Could not load saved conversations.";
         list.appendChild(item);
       }
     } finally {
