@@ -7,7 +7,7 @@
   toolbar.innerHTML='<div class="workspace-brand"><span class="workspace-brand-mark">ST</span><span>Sign Talk AI</span></div><label class="workspace-mode-label" for="workspace-mode">Workspace</label><select id="workspace-mode" aria-label="Choose a workspace"><option value="sign-word">Sign to text · Word</option><option value="sign-sentence">Sign to text · Sentence</option><option value="speech">Speech to sign cues</option><option value="training">Train a personal sign</option><option value="conversations">Conversations</option><option value="personal-signs">My signs</option><option value="library">Sign library</option><option value="settings">Account settings</option></select><div class="workspace-toolbar-actions"></div>';
   main.prepend(toolbar);
   const actions=toolbar.querySelector(".workspace-toolbar-actions"), audio=sidebar.querySelector(".voice-toggle");
-  if(audio)actions.appendChild(audio);
+  if(audio){audio.hidden=false;actions.appendChild(audio);}
   const video=main.querySelector(".video-card"), cameraNote=main.querySelector(".camera-privacy-note"), sentence=main.querySelector("#sentence-container"), speech=main.querySelector(".speech-input-card");
   const history=sidebar.querySelector(".history-container"),saved=sidebar.querySelector(".saved-conversations-container"),personal=sidebar.querySelector(".personal-signs-container"),library=sidebar.querySelector(".sign-library-container"),settings=sidebar.querySelector(".account-settings-container");
   const content=document.createElement("div");content.className="workspace-content";main.appendChild(content);
@@ -26,7 +26,8 @@
     if(mode==="sign-word")window.setMode?.("alpha");
     if(mode==="sign-sentence")window.setMode?.("sentence");
     if(mode==="training"&&openTraining)window.openModal?.();
-    train.hidden=!["sign-word","sign-sentence","training"].includes(mode);
+    train.hidden=mode!=="training";
+    if(audio)audio.hidden=!cameraMode;
     toolbar.dataset.activeMode=mode;
     window.dispatchEvent(new CustomEvent("sign-talk-workspace-change",{detail:{mode,cameraMode}}));
   }
