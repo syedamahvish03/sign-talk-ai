@@ -520,7 +520,7 @@ window.onload = async () => {
     await startAuthenticatedCamera();
     console.log("Authenticated gesture camera ready.");
   } else {
-    gestureDisplay.textContent = "Sign in to use the camera";
+    gestureDisplay.textContent = window.currentUser ? "Camera paused for this workspace" : "Sign in to use the camera";
     console.log("Camera remains off until a user signs in.");
   }
 };
