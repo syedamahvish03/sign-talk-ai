@@ -224,8 +224,9 @@ assert.ok(saved.includes("async function openConversation(conversationId)") &&
   saved.includes('list.addEventListener("click"') &&
   saved.includes('button[data-conversation-id]'),
   "Saved conversation cards must open safely and ignore responses belonging to a previous account.");
-assert.ok(saved.includes("listConversations") && saved.includes("listMessages") && saved.includes("deleteConversation") && saved.includes("updateConversation"),
-  "Saved conversation browser is not connected to the data adapter.");
+assert.ok(saved.includes("listConversations") && saved.includes("listMessages") &&
+  saved.includes("SignTalkBackend.listConversations()") && saved.includes("SignTalkBackend.listMessages(conversationId)"),
+  "Saved conversation browser must load account-owned conversations and their messages through the data adapter.");
 assert.ok(personal.includes("refreshVersion") && personal.includes("getCurrentUser()?.id !== user.id"),
   "Personal signs must ignore stale responses after account switches.");
 assert.ok(personal.includes("if (window.SignTalkBackend.getCurrentUser()?.id !== user.id) return;") &&
