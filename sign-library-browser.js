@@ -32,7 +32,7 @@
 
     list.replaceChildren();
     if (!filtered.length) {
-      showMessage(term ? "No published signs match your search." : "No published signs are available for this language yet.");
+      showMessage(term ? "No published signs match your search." : "No reviewed signs have been published for this language in the project yet. Your own trained signs are shown separately under My trained signs.");
       setStatus(`${entries.length} published sign(s) in ${activeLanguage}.`);
       return;
     }
