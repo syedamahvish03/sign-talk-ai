@@ -36,7 +36,8 @@
               Sentence Mode
             </button>
           </div>
-          <button type="button" class="nav-btn voice-toggle">🔇 Audio: OFF</button>
+          <button type="button" class="nav-btn voice-toggle" aria-pressed="false">🔇 Audio: OFF</button>
+          <p id="speech-output-status" class="speech-output-status" role="status" aria-live="polite">Spoken output is off.</p>
           <button type="button" class="nav-btn add-btn" onclick="openModal()">
             + Train New Word
           </button>
