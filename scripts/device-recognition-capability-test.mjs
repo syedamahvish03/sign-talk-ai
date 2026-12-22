@@ -18,7 +18,9 @@ test("live recognizer uses validated static 21-point templates and does not clai
 });
 
 test("camera startup is gated on an authenticated user and stream is stopped on sign-out", () => {
-  assert.match(script, /async function startAuthenticatedCamera\(\)\s*\{\s*if \(cameraStarted \|\| !window\.currentUser\) return;/);
+  assert.match(script, /async function startAuthenticatedCamera\(\)\s*\{\s*if \(cameraStarted \|\| !window\.currentUser \|\| !cameraModeEnabled\) return;/);
+  assert.match(script, /if \(!window\.currentUser \|\| !cameraModeEnabled\)\s*\{/,
+    "A pending camera start must be cancelled if the user signs out or switches to a non-camera workspace.");
   assert.match(script, /function stopAuthenticatedCamera\(\)/);
   assert.match(script, /if \(nextUser\) await startAuthenticatedCamera\(\)/);
   assert.match(script, /stopAuthenticatedCamera\(\);/);
