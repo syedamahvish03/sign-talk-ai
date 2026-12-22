@@ -58,10 +58,17 @@ window.setSpeechOutputSettings = function({ enabled, rate, language } = {}) {
   if (typeof language === "string" && /^[a-z]{2,3}(?:-[a-z0-9]{2,8})?$/i.test(language)) {
     speechOutputLanguage = language;
   }
-  if (audioBtn) audioBtn.innerText = isAudioEnabled ? "🔊 Audio: ON" : "🔇 Audio: OFF";
+  if (audioBtn) {
+    audioBtn.innerText = isAudioEnabled ? "🔊 Audio: ON" : "🔇 Audio: OFF";
+    audioBtn.setAttribute("aria-pressed", String(isAudioEnabled));
+  }
   if (speakEditedButton) speakEditedButton.disabled = !isAudioEnabled;
   const preferenceToggle = document.getElementById("speech-output-enabled");
   if (preferenceToggle) preferenceToggle.checked = isAudioEnabled;
+  const outputStatus = document.getElementById("speech-output-status");
+  if (outputStatus) outputStatus.textContent = isAudioEnabled
+    ? "Spoken output is on. Recognized signs and edited text can be spoken."
+    : "Spoken output is off. Turn it on to hear recognized signs.";
 };
 
 audioBtn.onclick = () => {
@@ -89,29 +96,42 @@ if (speechLanguageControl) {
 }
 
 function speak(text) {
-  if (!isAudioEnabled || !text) return;
+  const cleanText = String(text || "").trim();
+  if (!isAudioEnabled || !cleanText) return;
+  const engine = window.speechSynthesis;
+  const outputStatus = document.getElementById("speech-output-status");
+  if (!engine || typeof window.SpeechSynthesisUtterance !== "function") {
+    if (outputStatus) outputStatus.textContent = "Spoken output is not supported by this browser.";
+    return;
+  }
 
-  // Don't interrupt if already speaking
-  if (isSpeaking) return;
-
-  const utterance = new SpeechSynthesisUtterance(text);
-
+  // Replace stale speech instead of silently ignoring the next recognized phrase.
+  engine.cancel();
+  isSpeaking = false;
+  const utterance = new window.SpeechSynthesisUtterance(cleanText);
   utterance.rate = speechOutputRate;
   utterance.lang = speechOutputLanguage;
   utterance.pitch = 1;
   utterance.volume = 1;
+  const voices = engine.getVoices?.() || [];
+  const languagePrefix = speechOutputLanguage.toLowerCase().split("-")[0];
+  const matchingVoice = voices.find((voice) => voice.lang?.toLowerCase() === speechOutputLanguage.toLowerCase()) ||
+    voices.find((voice) => voice.lang?.toLowerCase().startsWith(languagePrefix + "-"));
+  if (matchingVoice) utterance.voice = matchingVoice;
 
   isSpeaking = true;
-
+  if (outputStatus) outputStatus.textContent = "Speaking…";
   utterance.onend = () => {
     isSpeaking = false;
+    if (outputStatus && isAudioEnabled) outputStatus.textContent = "Spoken output is ready.";
   };
-
-  utterance.onerror = () => {
+  utterance.onerror = (event) => {
     isSpeaking = false;
+    if (outputStatus) outputStatus.textContent = "Browser speech output failed" +
+      (event?.error ? ": " + event.error : ".") + " Check your device volume and available voices.";
   };
-
-  window.speechSynthesis.speak(utterance);
+  engine.resume?.();
+  engine.speak(utterance);
 }
 
 window.speakSignTalkText = speak;
