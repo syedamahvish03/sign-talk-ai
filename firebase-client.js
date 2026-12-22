@@ -208,7 +208,7 @@
     const user=requireUser();
     const query=userRef(user.uid).collection("conversations").where("owner_id","==",user.uid);
     const docs=await readAllPages(query,user.uid);
-    const items=docs.map(doc=>{const v=docData(v);return {...v,started_at:iso(v.started_at),updated_at:iso(v.updated_at),ended_at:iso(v.ended_at)};});
+    const items=docs.map(doc=>{const v=docData(doc);return {...v,started_at:iso(v.started_at),updated_at:iso(v.updated_at),ended_at:iso(v.ended_at)};});
     return newestFirst(items,"updated_at");
   }
   async function saveMessage({conversationId,content,sender,language="ISL",sequence=0}) {
