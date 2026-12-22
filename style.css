@@ -1455,3 +1455,55 @@ body.authenticated button:focus-visible,body.authenticated input:focus-visible,b
 @media(max-width:1050px){body.authenticated{padding:0!important}body.authenticated .app-container{grid-template-columns:minmax(0,1fr)!important;width:100%!important;height:auto!important;min-height:100vh!important;border:0!important;border-radius:0!important;overflow:visible!important}body.authenticated .viewport{order:0!important;height:auto!important;overflow:visible!important;padding:clamp(12px,3vw,22px)!important}body.authenticated .sidebar{order:1!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:20px!important;border-right:0!important;border-top:1px solid #29384c!important}body.authenticated .video-card{aspect-ratio:16/9!important;min-height:clamp(230px,52vw,480px)!important}}
 @media(max-width:600px){body.authenticated .sidebar{padding:17px 14px!important}body.authenticated .viewport{padding:12px!important;gap:11px!important}body.authenticated .video-card{min-height:230px!important;border-radius:13px!important}body.authenticated .result-overlay{bottom:9px!important;padding:9px 12px!important}body.authenticated #sentence-container,body.authenticated .speech-input-card{padding:14px!important;border-radius:12px!important}body.authenticated .speech-input-controls{grid-template-columns:repeat(2,minmax(0,1fr))!important}body.authenticated .speech-input-controls label{grid-column:1/-1!important}body.authenticated .speech-input-controls .nav-btn{min-width:0!important;font-size:11px!important}body.authenticated .saved-conversation-button{padding:10px!important}}
 @media(prefers-reduced-motion:reduce){body.authenticated *,body.authenticated *::before,body.authenticated *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+/* Unified workspace navigation: one mode selector, one focused work surface */
+[hidden]{display:none!important}
+body.authenticated .app-container{display:block!important;width:min(1480px,100%)!important;height:auto!important;min-height:calc(100vh - 40px)!important;margin:0 auto!important;overflow:visible!important}
+body.authenticated .viewport{display:flex!important;flex-direction:column!important;width:100%!important;height:auto!important;min-height:calc(100vh - 40px)!important;overflow:visible!important;padding:clamp(14px,2.2vw,30px)!important;gap:20px!important}
+body.authenticated .workspace-toolbar{position:sticky!important;top:0!important;z-index:20!important;display:flex!important;align-items:center!important;gap:14px!important;width:100%!important;min-width:0!important;padding:13px 16px!important;border:1px solid #2a3b52!important;border-radius:16px!important;background:rgba(16,29,47,.96)!important;box-shadow:0 12px 34px rgba(0,0,0,.25)!important;backdrop-filter:blur(16px)!important}
+body.authenticated .workspace-brand{display:flex!important;align-items:center!important;gap:10px!important;flex:0 0 auto!important;color:#f8fafc!important;font-size:16px!important;font-weight:750!important;letter-spacing:-.025em!important;white-space:nowrap!important}
+body.authenticated .workspace-brand-mark{display:grid!important;place-items:center!important;width:34px!important;height:34px!important;border-radius:10px!important;background:linear-gradient(135deg,#0fb98d,#087b69)!important;color:#fff!important;font-size:11px!important;font-weight:800!important;letter-spacing:-.04em!important}
+body.authenticated .workspace-mode-label{margin:0 0 0 auto!important;color:#9aacc1!important;font-size:11px!important;font-weight:650!important;letter-spacing:.07em!important;text-transform:uppercase!important;white-space:nowrap!important}
+body.authenticated #workspace-mode{width:min(340px,38vw)!important;min-width:190px!important;min-height:43px!important;margin:0!important;padding:9px 38px 9px 13px!important;border:1px solid #3b506b!important;border-radius:11px!important;background:#0a1626!important;color:#f8fafc!important;font-size:13px!important;font-weight:600!important}
+body.authenticated .workspace-toolbar-actions{display:flex!important;align-items:center!important;gap:9px!important;flex:0 0 auto!important}
+body.authenticated .workspace-toolbar .voice-toggle{width:auto!important;min-width:105px!important;min-height:41px!important;margin:0!important;padding:9px 13px!important;border:1px solid rgba(52,211,153,.35)!important;border-radius:10px!important;background:#087b62!important;color:#ecfdf5!important;font-size:12px!important;font-weight:700!important;white-space:nowrap!important}
+body.authenticated .workspace-train-button{min-height:41px!important;padding:9px 13px!important;border:1px solid rgba(52,211,153,.35)!important;border-radius:10px!important;background:#087b62!important;color:#ecfdf5!important;font-size:12px!important;font-weight:700!important;white-space:nowrap!important}
+body.authenticated .workspace-content{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:16px!important;width:100%!important;min-width:0!important;margin:0 auto!important}
+body.authenticated .workspace-content>[hidden]{display:none!important}
+body.authenticated .workspace-content .video-card{width:100%!important;max-width:1100px!important;align-self:center!important;aspect-ratio:16/9!important;min-height:0!important;max-height:calc(100vh - 190px)!important;border-radius:18px!important}
+body.authenticated .workspace-content .camera-privacy-note{width:100%!important;max-width:1100px!important;align-self:center!important;margin:-5px auto 0!important}
+body.authenticated .workspace-content #sentence-container,body.authenticated .workspace-content .speech-input-card,body.authenticated .workspace-content .history-container,body.authenticated .workspace-content .saved-conversations-container,body.authenticated .workspace-content .personal-signs-container,body.authenticated .workspace-content .sign-library-container,body.authenticated .workspace-content .account-settings-container{width:min(100%,1100px)!important;align-self:center!important;margin:0 auto!important;padding:clamp(17px,2.2vw,27px)!important;border:1px solid #293b52!important;border-radius:16px!important;background:#111f32!important;box-shadow:0 12px 32px rgba(0,0,0,.15)!important}
+body.authenticated .workspace-content .history-container,body.authenticated .workspace-content .saved-conversations-container,body.authenticated .workspace-content .personal-signs-container,body.authenticated .workspace-content .sign-library-container,body.authenticated .workspace-content .account-settings-container{border-top:1px solid #293b52!important}
+body.authenticated .workspace-content h3{margin:0 0 12px!important;color:#f1f5f9!important;font-size:clamp(17px,1.7vw,21px)!important;letter-spacing:-.02em!important}
+body.authenticated .workspace-content label{color:#c3d0df!important}
+body.authenticated .workspace-content .nav-btn{width:auto!important;min-height:40px!important;padding:9px 14px!important;border-radius:10px!important}
+body.authenticated .workspace-content .saved-conversations-container #refresh-saved-conversations{display:none!important}
+body.authenticated .workspace-content #saved-conversations-list{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))!important;gap:10px!important}
+body.authenticated .workspace-content .saved-conversation-button{min-height:70px!important;padding:13px 14px!important}
+body.authenticated .workspace-content .speech-input-controls{display:grid!important;grid-template-columns:minmax(0,1fr) repeat(2,minmax(125px,auto))!important;gap:10px!important}
+body.authenticated .workspace-content .speech-input-controls label{grid-column:1/-1!important}
+body.authenticated .workspace-content #speech-transcript{min-height:130px!important}
+body.authenticated .workspace-content .account-danger-zone{max-width:620px!important}
+body.authenticated .workspace-content .account-danger-zone input{width:100%!important}
+body.authenticated .workspace-content .sign-library-container>input{width:100%!important;max-width:520px!important}
+body.authenticated .workspace-content .personal-signs-container>ul,body.authenticated .workspace-content .sign-library-container>ul{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))!important;gap:10px!important}
+@media(max-width:760px){
+ body.authenticated{padding:0!important}
+ body.authenticated .app-container{width:100%!important;min-height:100dvh!important}
+ body.authenticated .viewport{min-height:100dvh!important;padding:12px!important;gap:13px!important}
+ body.authenticated .workspace-toolbar{position:relative!important;top:auto!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:10px!important;padding:11px!important;border-radius:13px!important}
+ body.authenticated .workspace-brand{font-size:14px!important}
+ body.authenticated .workspace-brand-mark{width:31px!important;height:31px!important}
+ body.authenticated .workspace-mode-label{grid-column:1!important;grid-row:2!important;margin:0!important}
+ body.authenticated #workspace-mode{grid-column:1/-1!important;grid-row:3!important;width:100%!important;min-width:0!important}
+ body.authenticated .workspace-toolbar-actions{grid-column:2!important;grid-row:1!important}
+ body.authenticated .workspace-toolbar .voice-toggle,body.authenticated .workspace-train-button{min-width:0!important;min-height:36px!important;padding:7px 9px!important;font-size:10px!important}
+ body.authenticated .workspace-content{gap:11px!important}
+ body.authenticated .workspace-content .video-card{min-height:0!important;max-height:none!important;aspect-ratio:4/3!important;border-radius:13px!important}
+ body.authenticated .workspace-content .speech-input-controls{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.authenticated .workspace-content .speech-input-controls label{grid-column:1/-1!important}
+ body.authenticated .workspace-content .nav-btn{width:100%!important;min-width:0!important}
+ body.authenticated .workspace-content .history-container,body.authenticated .workspace-content .saved-conversations-container,body.authenticated .workspace-content .personal-signs-container,body.authenticated .workspace-content .sign-library-container,body.authenticated .workspace-content .account-settings-container,body.authenticated .workspace-content .speech-input-card,body.authenticated .workspace-content #sentence-container{padding:15px!important}
+}
+@media(max-width:390px){body.authenticated .workspace-brand{font-size:12px!important}body.authenticated .workspace-toolbar-actions{gap:5px!important}body.authenticated .workspace-toolbar .voice-toggle,body.authenticated .workspace-train-button{font-size:9px!important;padding:6px!important}}
