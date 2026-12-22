@@ -197,9 +197,11 @@ assert.ok(!/console\.(?:log|info|debug)\([^\n]*entry/.test(history),
   "Conversation text and transcript entries must never be written to browser diagnostic logs.");
 assert.ok(speech.includes("sign-talk-auth-change") && speech.includes("recognition.stop()") && speech.includes("Sign in before using the microphone"),
   "Microphone recognition must stop and clear when the account signs out.");
-assert.ok(saved.includes('className = "saved-message-replay"') &&
-  saved.includes("window.speakSignTalkText(body.textContent)"),
-  "Saved conversation messages must offer speech replay without injecting message HTML.");
+assert.ok(saved.includes('body.textContent = message.content || ""') &&
+  saved.includes("article.append(sender, body)") &&
+  !saved.includes("saved-message-replay") &&
+  !saved.includes("innerHTML"),
+  "Saved conversation messages must render safely as clean readable message cards without redundant per-message action buttons.");
 assert.ok(/id="speech-transcript"[^>]*contenteditable="true"[^>]*role="textbox"[^>]*aria-multiline="true"/.test(html) &&
   speech.includes('transcript.addEventListener("input"') && speech.includes('saveButton.disabled = !editedText'),
   "Speech transcript must be editable, accessible, and keep save/sign-cue state synchronized.");
