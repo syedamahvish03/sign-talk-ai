@@ -158,7 +158,8 @@ assert.ok(auth.includes("usesPocketBaseAuth") && auth.includes("SignTalkPocketBa
 assert.ok(gestures.includes("savePersonalSign") && gestures.includes("get-gestures"),
   "Gesture training must preserve the legacy path and support PocketBase personal signs.");
 assert.ok(!formatter.includes("start-btn") && !formatter.includes("reset-btn") && !formatter.includes("download-btn") &&
-  !formatter.includes("gesture-controls") && !formatter.includes("setInterval(() => {"),
+  !formatter.includes("gesture-controls") && !formatter.includes("gesture-timer-overlay") &&
+  !formatter.includes("START CAPTURE") && !formatter.includes("CLEAR ALL") && !formatter.includes("DOWNLOAD LOG"),
   "Obsolete fixed capture, clear-all, and download-log controls must not be injected by the formatter.");
 assert.ok(/id="main-sentence-text"[^>]*contenteditable="true"[^>]*role="textbox"/.test(html) &&
   html.includes('id="speak-edited-text"') && gestures.includes('speakEditedButton.addEventListener("click"') &&
