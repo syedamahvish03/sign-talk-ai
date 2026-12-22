@@ -427,9 +427,19 @@ async function loadGesturesFromDB() {
 
 let cameraStarted = false;
 let cameraStartPromise = null;
+let cameraModeEnabled = true;
+
+window.setSignTalkCameraMode = (enabled) => {
+  cameraModeEnabled = Boolean(enabled);
+  if (!cameraModeEnabled) {
+    stopAuthenticatedCamera();
+    return;
+  }
+  if (window.currentUser) startAuthenticatedCamera();
+};
 
 async function startAuthenticatedCamera() {
-  if (cameraStarted || !window.currentUser) return;
+  if (cameraStarted || !window.currentUser || !cameraModeEnabled) return;
   if (cameraStartPromise) return cameraStartPromise;
 
   cameraStartPromise = (async () => {
@@ -501,12 +511,12 @@ window.addEventListener("sign-talk-auth-change", async (event) => {
   }
   gestureSessionOwnerId = nextOwnerId;
   await loadGesturesFromDB();
-  if (nextUser) await startAuthenticatedCamera();
+  if (nextUser && cameraModeEnabled) await startAuthenticatedCamera();
 });
 
 window.onload = async () => {
   await loadGesturesFromDB();
-  if (window.currentUser) {
+  if (window.currentUser && cameraModeEnabled) {
     await startAuthenticatedCamera();
     console.log("Authenticated gesture camera ready.");
   } else {
