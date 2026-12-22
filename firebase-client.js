@@ -190,16 +190,26 @@
       direction,started_at:now,updated_at:now,ended_at:null,metadata:{}});
     return {id:ref.id,title:cleanTitle,sign_language:language,direction,started_at:new Date().toISOString()};
   }
+  function newestFirst(items, field) {
+    return items.sort((a,b) => {
+      const left = Date.parse(a[field] || "") || 0;
+      const right = Date.parse(b[field] || "") || 0;
+      return right - left;
+    });
+  }
   async function listConversations() {
-    const user=requireUser(), snap=await userRef(user.uid).collection("conversations").where("owner_id","==",user.uid).orderBy("updated_at","desc").limit(100).get();
-    return snap.docs.map(doc=>{const v=docData(doc);return {...v,started_at:iso(v.started_at),updated_at:iso(v.updated_at),ended_at:iso(v.ended_at)};});
+    const user=requireUser();
+    const snap=await userRef(user.uid).collection("conversations")
+      .where("owner_id","==",user.uid).limit(100).get();
+    const items=snap.docs.map(doc=>{const v=docData(doc);return {...v,started_at:iso(v.started_at),updated_at:iso(v.updated_at),ended_at:iso(v.ended_at)};});
+    return newestFirst(items,"updated_at");
   }
   async function listAllConversations() {
     const user=requireUser();
-    const query=userRef(user.uid).collection("conversations")
-      .where("owner_id","==",user.uid).orderBy("updated_at","desc");
+    const query=userRef(user.uid).collection("conversations").where("owner_id","==",user.uid);
     const docs=await readAllPages(query,user.uid);
-    return docs.map(doc=>{const v=docData(doc);return {...v,started_at:iso(v.started_at),updated_at:iso(v.updated_at),ended_at:iso(v.ended_at)};});
+    const items=docs.map(doc=>{const v=docData(v);return {...v,started_at:iso(v.started_at),updated_at:iso(v.updated_at),ended_at:iso(v.ended_at)};});
+    return newestFirst(items,"updated_at");
   }
   async function saveMessage({conversationId,content,sender,language="ISL",sequence=0}) {
     const user=requireUser(), text=String(content||"").trim();
@@ -218,16 +228,16 @@
   }
   async function listMessages(conversationId) {
     const user=requireUser(), snap=await userRef(user.uid).collection("conversations").doc(conversationId)
-      .collection("messages").where("owner_id","==",user.uid).orderBy("sequence","asc").limit(500).get();
-    return snap.docs.map(doc=>{const v=docData(doc);return {...v,created_at:iso(v.created_at)};});
+      .collection("messages").where("owner_id","==",user.uid).limit(500).get();
+    return snap.docs.map(doc=>{const v=docData(doc);return {...v,created_at:iso(v.created_at)};}).sort((a,b)=>(Number(a.sequence)||0)-(Number(b.sequence)||0));
   }
   async function listAllMessages(conversationId) {
     if(typeof conversationId!=="string"||!conversationId.trim()) throw new Error("A conversation is required.");
     const user=requireUser();
     const query=userRef(user.uid).collection("conversations").doc(conversationId)
-      .collection("messages").where("owner_id","==",user.uid).orderBy("sequence","asc");
+      .collection("messages").where("owner_id","==",user.uid);
     const docs=await readAllPages(query,user.uid);
-    return docs.map(doc=>{const v=docData(doc);return {...v,created_at:iso(v.created_at)};});
+    return docs.map(doc=>{const v=docData(doc);return {...v,created_at:iso(v.created_at)};}).sort((a,b)=>(Number(a.sequence)||0)-(Number(b.sequence)||0));
   }
   async function updateConversation(id,{title,endedAt,metadata}={}) {
     const user=requireUser(), patch={updated_at:window.firebase.firestore.FieldValue.serverTimestamp()};
@@ -337,15 +347,14 @@
     return {id:ref.id};
   }
   async function listPersonalSigns() {
-    const user=requireUser(),snap=await userRef(user.uid).collection("personal_signs").where("owner_id","==",user.uid).orderBy("created_at","desc").limit(300).get();
-    return snap.docs.map(doc=>{const v=docData(doc);return {...v,landmarkFrames:v.landmark_frames||[],languageCode:v.language_code,created_at:iso(v.created_at)};});
+    const user=requireUser(),snap=await userRef(user.uid).collection("personal_signs").where("owner_id","==",user.uid).limit(300).get();
+    return snap.docs.map(doc=>{const v=docData(doc);return {...v,landmarkFrames:v.landmark_frames||[],languageCode:v.language_code,created_at:iso(v.created_at)};}).sort((a,b)=>(Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0));
   }
   async function listAllPersonalSigns() {
     const user=requireUser();
-    const query=userRef(user.uid).collection("personal_signs")
-      .where("owner_id","==",user.uid).orderBy("created_at","desc");
+    const query=userRef(user.uid).collection("personal_signs").where("owner_id","==",user.uid);
     const docs=await readAllPages(query,user.uid);
-    return docs.map(doc=>{const v=docData(doc);return {...v,landmarkFrames:v.landmark_frames||[],languageCode:v.language_code,created_at:iso(v.created_at)};});
+    return docs.map(doc=>{const v=docData(doc);return {...v,landmarkFrames:v.landmark_frames||[],languageCode:v.language_code,created_at:iso(v.created_at)};}).sort((a,b)=>(Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0));
   }
   async function updatePersonalSign(id,{name,languageCode,description,landmarks,isActive}={}) {
     const user=requireUser(),p={updated_at:window.firebase.firestore.FieldValue.serverTimestamp()};
