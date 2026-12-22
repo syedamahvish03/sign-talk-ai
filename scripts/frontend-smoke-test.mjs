@@ -157,8 +157,9 @@ assert.ok(auth.includes("usesPocketBaseAuth") && auth.includes("SignTalkPocketBa
   "Auth UI is not connected to the PocketBase provider adapter.");
 assert.ok(gestures.includes("savePersonalSign") && gestures.includes("get-gestures"),
   "Gesture training must preserve the legacy path and support PocketBase personal signs.");
-assert.ok(formatter.includes("setCaptureControlsEnabled") && formatter.includes("window.speakSignTalkText?.(finalStr)") && formatter.includes("!window.currentUser"),
-  "Legacy formatter controls must require authentication and use shared speech preferences.");
+assert.ok(!formatter.includes("start-btn") && !formatter.includes("reset-btn") && !formatter.includes("download-btn") &&
+  !formatter.includes("gesture-controls") && !formatter.includes("setInterval(() => {"),
+  "Obsolete fixed capture, clear-all, and download-log controls must not be injected by the formatter.");
 assert.ok(/id="main-sentence-text"[^>]*contenteditable="true"[^>]*role="textbox"/.test(html) &&
   html.includes('id="speak-edited-text"') && gestures.includes('speakEditedButton.addEventListener("click"') &&
   gestures.includes("const finalText = mainSentenceElement?.textContent?.trim() || full"),
@@ -174,8 +175,9 @@ assert.ok(history.includes("historyOwnerId") && history.includes("historyOwnerId
 assert.ok(gestures.includes("gestureSessionOwnerId !== nextOwnerId") &&
   gestures.includes("sentenceWords = [];") && gestures.includes("clearTimeout(sentenceTimeout)") &&
   gestures.includes("window.speechSynthesis?.cancel()") && gestures.includes("isAudioEnabled = false") &&
-  gestures.includes("lastSavedSignerText") && formatter.includes("captureOwnerId !== nextOwnerId"),
-  "Live sentence state, speech playback, and legacy capture timers must be isolated on direct account switches.");
+  gestures.includes("lastSavedSignerText") && !formatter.includes("captureOwnerId") &&
+  !formatter.includes("timerTask"),
+  "Live sentence state and speech playback must be isolated on direct account switches without legacy capture timers.");
 assert.ok(firebase.includes("async function saveConversation") && firebase.includes("batch.set(ref") && firebase.includes("await batch.commit()"),
   "Firebase conversation and message writes must commit atomically in one batch.");
 assert.ok(history.includes("SignTalkBackend.saveConversation") && speech.includes("SignTalkBackend.saveConversation"),
