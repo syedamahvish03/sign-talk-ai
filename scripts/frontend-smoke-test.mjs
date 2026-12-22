@@ -80,6 +80,20 @@ const personal = readFileSync("personal-signs.js", "utf8");
 const libraryBrowser = readFileSync("sign-library-browser.js", "utf8");
 const account = readFileSync("account-settings.js", "utf8");
 const visualizer = readFileSync("sign-visualizer.js", "utf8");
+const settingsStart = html.indexOf('<section class="account-settings-container"');
+const settingsEnd = html.indexOf("</section>", html.indexOf('<details class="account-advanced-settings"'));
+const settingsMarkup = html.slice(settingsStart, settingsEnd);
+assert.ok(settingsStart >= 0 && settingsMarkup.includes(">Profile</h4>") &&
+  settingsMarkup.includes(">Communication</h4>") &&
+  settingsMarkup.includes('id="speech-language"') &&
+  settingsMarkup.includes('<details class="account-advanced-settings">') &&
+  settingsMarkup.includes('id="export-account-data"') &&
+  settingsMarkup.includes('id="delete-account-button"') &&
+  (html.match(/id="speech-language"/g) || []).length === 1,
+  "Account settings must present a focused profile and communication view, with optional account actions kept collapsed.");
+assert.ok(account.includes("if (speechLanguage) speechLanguage.disabled = true;") &&
+  account.includes("if (speechLanguage) speechLanguage.disabled = false;"),
+  "Spoken-language preference must be disabled while signed out and enabled for an authenticated user.");
 assert.ok(gestures.includes("Legacy training saves normalized hand-landmark samples to a shared library") && gestures.includes("Training saves normalized hand-landmark coordinates and short movement samples to your private account") && gestures.includes("Legacy sign training writes normalized hand-landmark samples to a shared library"),
   "Training privacy notice must accurately reflect the active backend storage mode.");
 
