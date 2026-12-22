@@ -445,7 +445,9 @@ async function startAuthenticatedCamera() {
   cameraStartPromise = (async () => {
     try {
       await camera.start();
-      if (!window.currentUser) {
+      // A workspace switch or sign-out may happen while camera permission is pending.
+      // Do not leave the camera running unless both the account and camera workspace are still active.
+      if (!window.currentUser || !cameraModeEnabled) {
         if (typeof camera.stop === "function") camera.stop();
         const stream = videoElement.srcObject;
         if (stream?.getTracks) stream.getTracks().forEach((track) => track.stop());
