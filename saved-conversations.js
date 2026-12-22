@@ -112,7 +112,25 @@
       }
     } catch (error) {
       if (version === refreshVersion && window.SignTalkBackend.getCurrentUser()?.id === user.id) {
-        showMessage(list, error.message || "Could not load saved conversations.");
+        list.replaceChildren();
+        const rawMessage = String(error?.message || "");
+        const item = document.createElement("li");
+        item.className = "saved-conversations-error";
+        if (/requires an index|create.*index/i.test(rawMessage)) {
+          item.textContent = "Firebase needs the saved-conversations database index to finish building. Open the Firebase index link below, then wait until its status is Enabled and refresh this list.";
+          const match = rawMessage.match(/https:\/\/console\.firebase\.google\.com\/[^\s)]+/);
+          if (match) {
+            const link = document.createElement("a");
+            link.href = match[0].replace(/[.,]+$/, "");
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Open required Firebase index";
+            item.append(document.createElement("br"), link);
+          }
+        } else {
+          item.textContent = rawMessage || "Could not load saved conversations.";
+        }
+        list.appendChild(item);
       }
     } finally {
       refreshButton.disabled = false;
