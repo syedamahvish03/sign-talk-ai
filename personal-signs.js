@@ -48,7 +48,7 @@
       if (version !== refreshVersion || window.SignTalkBackend.getCurrentUser()?.id !== user.id) return;
       list.replaceChildren();
       if (!signs.length) {
-        addMessage("No personal signs yet. Use Train New Word to add your first sign.");
+        addMessage("No custom signs have been trained on this account yet. Use Train New Word to record your first sign; built-in references are listed separately in Sign library.");
         setStatus("");
         return;
       }
