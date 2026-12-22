@@ -12,23 +12,25 @@ assert.ok(matcherStart >= 0 && matcherEnd > matcherStart, "Gesture matcher bound
 const matcher = script.slice(matcherStart, matcherEnd);
 
 test("live recognizer uses validated static 21-point templates and does not claim temporal matching", () => {
-  assert.match(matcher, /gesture\.points_json/);
-  assert.match(matcher, /parsed\.length === 21/);
+  assert.match(matcher, /gesture\\.points_json/);
+  assert.match(matcher, /parsed\\.length === 21/);
   assert.doesNotMatch(matcher, /landmark_frames|landmarkFrames/, "Temporal frames are not yet part of live matching.");
 });
 
 test("camera startup is gated on an authenticated user and stream is stopped on sign-out", () => {
-  assert.match(script, /async function startAuthenticatedCamera\(\)\s*\{\s*if \(cameraStarted \|\| !window\.currentUser \|\| !cameraModeEnabled\) return;/);
-  assert.match(script, /if \(!window\.currentUser \|\| !cameraModeEnabled\)\s*\{/,
+  assert.match(script, /async function startAuthenticatedCamera\\(\\)\\s*\\{\\s*if \\(cameraStarted \\|\\| !window\\.currentUser \\|\\| !cameraModeEnabled\\) return;/);
+  assert.match(script, /if \\(!window\\.currentUser \\|\\| !cameraModeEnabled\\)\\s*\\{/,
     "A pending camera start must be cancelled if the user signs out or switches to a non-camera workspace.");
-  assert.match(script, /function stopAuthenticatedCamera\(\)/);
-  assert.match(script, /if \(nextUser && cameraModeEnabled\) await startAuthenticatedCamera\(\)/,\n    "Camera startup after authentication must also respect the active workspace.");\n  assert.match(script, /if \(!nextUser\)\s*\{[\\s\\S]*?stopAuthenticatedCamera\(\)/,\n    "Signing out must stop the active camera stream.");
-  assert.match(script, /stopAuthenticatedCamera\(\);/);
+  assert.match(script, /function stopAuthenticatedCamera\\(\\)/);
+  assert.match(script, /if \\(nextUser && cameraModeEnabled\\) await startAuthenticatedCamera\\(\\)/,
+    "Camera startup after authentication must also respect the active workspace.");
+  assert.match(script, /if \\(!nextUser\\)\\s*\\{[\\s\\S]*?stopAuthenticatedCamera\\(\\)/,
+    "Signing out must stop the active camera stream.");
 });
 
 test("microphone capture starts only after the explicit Start listening click", () => {
-  assert.match(speech, /startButton\.addEventListener\("click"/);
-  assert.match(speech, /recognition\.start\(\)/);
+  assert.match(speech, /startButton\\.addEventListener\\("click"/);
+  assert.match(speech, /recognition\\.start\\(\\)/);
   assert.match(speech, /"not-allowed"/);
   assert.match(speech, /"audio-capture"/);
 });
