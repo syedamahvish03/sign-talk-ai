@@ -37,6 +37,7 @@
       saveButton.disabled = true;
       if (exportButton) exportButton.disabled = true;
       if (deleteAccountButton) deleteAccountButton.disabled = true;
+      if (speechLanguage) speechLanguage.disabled = true;
       if (speechOutputEnabled) speechOutputEnabled.disabled = true;
       if (speechOutputRate) speechOutputRate.disabled = true;
       setStatus("Settings will be available after the cloud backend is configured.");
@@ -55,6 +56,7 @@
       saveButton.disabled = true;
       if (exportButton) exportButton.disabled = true;
       if (deleteAccountButton) deleteAccountButton.disabled = true;
+      if (speechLanguage) speechLanguage.disabled = true;
       if (speechOutputEnabled) {
         speechOutputEnabled.disabled = true;
         speechOutputEnabled.checked = false;
@@ -76,6 +78,7 @@
     saveButton.disabled = false;
     if (exportButton) exportButton.disabled = false;
     if (deleteAccountButton) deleteAccountButton.disabled = !(window.SIGNTALK_CONFIG?.authProvider === "firebase" && typeof window.SignTalkBackend.deleteAccount === "function");
+    if (speechLanguage) speechLanguage.disabled = false;
     if (speechOutputEnabled) speechOutputEnabled.disabled = false;
     if (speechOutputRate) speechOutputRate.disabled = false;
     signLanguage.value = user.sign_language || "ISL";
