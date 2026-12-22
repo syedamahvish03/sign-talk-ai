@@ -82,41 +82,65 @@
           <p id="sign-library-status" role="status" aria-live="polite"></p>
         </section>
         <section class="account-settings-container" aria-labelledby="account-settings-title">
-          <h3 id="account-settings-title">Account preferences</h3>
-          <p id="account-settings-user" class="account-settings-user">Sign in to manage your preferences.</p>
-          <label for="display-name-setting">Display name</label>
-          <input id="display-name-setting" type="text" maxlength="120" autocomplete="name" placeholder="Your display name" />
-          <label for="sign-language-select">Sign language</label>
-          <select id="sign-language-select">
-            <option value="ISL">Indian Sign Language (ISL)</option>
-            <option value="ASL">American Sign Language (ASL)</option>
-            <option value="BSL">British Sign Language (BSL)</option>
-          </select>
-          <label class="speech-setting-toggle" for="speech-output-enabled">
-            <input id="speech-output-enabled" type="checkbox" />
-            Enable spoken output
-          </label>
-          <label for="speech-output-rate">Speech rate</label>
-          <select id="speech-output-rate">
-            <option value="0.75">Slow</option>
-            <option value="0.9">Comfortable</option>
-            <option value="1">Normal</option>
-            <option value="1.15">Fast</option>
-            <option value="1.3">Faster</option>
-          </select>
-          <button id="save-account-settings" class="nav-btn" type="button">Save preferences</button>
-          <button id="export-account-data" class="nav-btn" type="button" disabled>Export my data</button>
+          <header class="account-settings-heading">
+            <p class="account-settings-eyebrow">YOUR ACCOUNT</p>
+            <h3 id="account-settings-title">Settings</h3>
+            <p>Manage your profile and communication preferences.</p>
+          </header>
+          <div class="account-settings-card">
+            <h4>Profile</h4>
+            <p id="account-settings-user" class="account-settings-user">Sign in to manage your preferences.</p>
+            <label for="display-name-setting">Name shown in your account</label>
+            <input id="display-name-setting" type="text" maxlength="120" autocomplete="name" placeholder="Enter your name" />
+            <label for="sign-language-select">Preferred sign language</label>
+            <select id="sign-language-select">
+              <option value="ISL">Indian Sign Language (ISL)</option>
+              <option value="ASL">American Sign Language (ASL)</option>
+              <option value="BSL">British Sign Language (BSL)</option>
+            </select>
+          </div>
+          <div class="account-settings-card">
+            <h4>Communication</h4>
+            <p class="account-settings-help">Choose how Sign Talk AI listens and speaks.</p>
+            <label for="speech-language">Your spoken language</label>
+            <select id="speech-language">
+              <option value="en-IN">English (India)</option>
+              <option value="hi-IN">Hindi</option>
+              <option value="ur-PK">Urdu</option>
+              <option value="en-US">English (US)</option>
+            </select>
+            <label class="speech-setting-toggle" for="speech-output-enabled">
+              <input id="speech-output-enabled" type="checkbox" />
+              <span>Read recognized text aloud</span>
+            </label>
+            <label for="speech-output-rate">Speaking speed</label>
+            <select id="speech-output-rate">
+              <option value="0.75">Slow</option>
+              <option value="0.9">Comfortable</option>
+              <option value="1">Normal</option>
+              <option value="1.15">Fast</option>
+              <option value="1.3">Faster</option>
+            </select>
+          </div>
+          <button id="save-account-settings" class="nav-btn account-settings-save" type="button">Save changes</button>
           <p id="account-settings-status" role="status" aria-live="polite"></p>
-          <section class="account-danger-zone" aria-labelledby="account-delete-title">
-            <h4 id="account-delete-title">Delete account</h4>
-            <p>This permanently deletes your Firebase sign-in and your profile, saved conversations, messages, and personal signs. Published sign-library content is not affected. Your current password is required.</p>
-            <label for="delete-account-password">Current password</label>
-            <input id="delete-account-password" type="password" autocomplete="current-password" />
-            <label for="delete-account-confirmation">Type DELETE to confirm</label>
-            <input id="delete-account-confirmation" type="text" autocomplete="off" />
-            <button id="delete-account-button" class="nav-btn" type="button" disabled>Delete my account permanently</button>
-            <p id="delete-account-status" role="status" aria-live="polite"></p>
-          </section>
+          <details class="account-advanced-settings">
+            <summary>Account data and account removal</summary>
+            <div class="account-advanced-content">
+              <p>Download a copy of your saved information, or permanently remove your account.</p>
+              <button id="export-account-data" class="nav-btn" type="button" disabled>Download my data</button>
+              <section class="account-danger-zone" aria-labelledby="account-delete-title">
+                <h4 id="account-delete-title">Permanently delete account</h4>
+                <p>This removes your sign-in and private profile, conversations, messages, and personal signs. This action cannot be undone. Your current password is required.</p>
+                <label for="delete-account-password">Current password</label>
+                <input id="delete-account-password" type="password" autocomplete="current-password" />
+                <label for="delete-account-confirmation">Type DELETE to confirm</label>
+                <input id="delete-account-confirmation" type="text" autocomplete="off" />
+                <button id="delete-account-button" class="nav-btn" type="button" disabled>Delete my account</button>
+                <p id="delete-account-status" role="status" aria-live="polite"></p>
+              </section>
+            </div>
+          </details>
         </section>
       </aside>
 
@@ -164,13 +188,6 @@
             <span class="privacy-note">Microphone is used only when you start listening</span>
           </div>
           <div class="speech-input-controls">
-            <label for="speech-language">Spoken language</label>
-            <select id="speech-language">
-              <option value="en-IN">English (India)</option>
-              <option value="hi-IN">Hindi</option>
-              <option value="ur-PK">Urdu</option>
-              <option value="en-US">English (US)</option>
-            </select>
             <button id="speech-start-button" class="nav-btn" type="button">Start listening</button>
             <button id="speech-stop-button" class="nav-btn" type="button" disabled>Stop</button>
             <button id="speech-clear-button" class="nav-btn" type="button">Clear text</button>
