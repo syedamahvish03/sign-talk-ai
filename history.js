@@ -121,27 +121,3 @@ if (saveSessionButton) {
         }
     });
 }
-
-window.downloadHistory = function() {
-    if (window.sentenceLog.length === 0) {
-        alert("Wait! The log is empty. You must sign a sentence and click CLEAR ALL first to save it.");
-        return;
-    }
-    
-    let content = "SIGN TALK AI - SESSION HISTORY\n";
-    content += "====================================\n\n";
-    
-    window.sentenceLog.forEach((item, i) => {
-        content += `${i + 1}. [${item.time}] [${item.sender || "signer"}] ${item.text}\n`;
-    });
-    
-    const blob = new Blob([content], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = "Sign_Talk_History.txt";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    console.log("💾 .txt file generated successfully!");
-};
