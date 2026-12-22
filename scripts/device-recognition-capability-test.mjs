@@ -22,7 +22,7 @@ test("camera startup is gated on an authenticated user and stream is stopped on 
   assert.match(script, /if \(!window\.currentUser \|\| !cameraModeEnabled\)\s*\{/,
     "A pending camera start must be cancelled if the user signs out or switches to a non-camera workspace.");
   assert.match(script, /function stopAuthenticatedCamera\(\)/);
-  assert.match(script, /if \(nextUser\) await startAuthenticatedCamera\(\)/);
+  assert.match(script, /if \(nextUser && cameraModeEnabled\) await startAuthenticatedCamera\(\)/,\n    "Camera startup after authentication must also respect the active workspace.");\n  assert.match(script, /if \(!nextUser\)\s*\{[\\s\\S]*?stopAuthenticatedCamera\(\)/,\n    "Signing out must stop the active camera stream.");
   assert.match(script, /stopAuthenticatedCamera\(\);/);
 });
 
