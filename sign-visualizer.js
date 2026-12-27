@@ -170,7 +170,7 @@
   async function renderCues(text) {
     const version = ++renderVersion;
     if (!text.trim()) {
-      showMessage("Speak a phrase to see matching sign references.");
+      showMessage("Type a phrase above or start listening to find matching sign references.");
       return;
     }
     if (!["pocketbase", "firebase"].includes(window.SIGNTALK_CONFIG?.authProvider) || !window.SignTalkBackend) {
@@ -180,8 +180,12 @@
 
     const user = window.SignTalkBackend.getCurrentUser();
     const ownerId = user?.id || user?.uid || null;
+    if (!ownerId) {
+      showMessage("Sign in to use your personal signs and the published sign library.");
+      return;
+    }
     const languageCode = user?.sign_language || "ISL";
-    showMessage("Looking for matching sign references…");
+    showMessage("Looking for exact word and phrase matches in " + languageCode + "…");
 
     try {
       const signs = await getSigns(languageCode);
@@ -191,7 +195,7 @@
       container.replaceChildren();
 
       if (!matches.length) {
-        showMessage("No matching published or personal sign cues were found for this phrase yet.");
+        showMessage("No exact sign matches were found. Check the Sign Library or train this word under Train a personal sign. We will not substitute an unrelated gesture.");
         return;
       }
 
@@ -237,6 +241,22 @@
   window.addEventListener("sign-talk-speech-result", () => {
     const transcript = window.getSignTalkSpeechTranscript?.() || "";
     renderCues(transcript);
+  });
+
+  const cueInput = document.getElementById("sign-cue-test-text");
+  const cueButton = document.getElementById("sign-cue-test-button");
+  function runTypedCueTest() {
+    const value = cueInput?.value?.trim() || "";
+    if (!value) {
+      showMessage("Enter a word or short phrase first.");
+      cueInput?.focus();
+      return;
+    }
+    renderCues(value);
+  }
+  cueButton?.addEventListener("click", runTypedCueTest);
+  cueInput?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") runTypedCueTest();
   });
 
   window.addEventListener("sign-talk-personal-signs-updated", () => {
