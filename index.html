@@ -75,6 +75,7 @@
 
         <section class="sign-library-container" aria-labelledby="sign-library-title">
           <h3 id="sign-library-title">Sign library</h3>
+          <p class="sign-library-intro">Browse reviewed ISL sign references. Open a sign to view its hand-pose or movement demonstration.</p>
           <label for="sign-library-search">Find a published sign</label>
           <input id="sign-library-search" type="search" placeholder="Search words or descriptions" />
           <button id="refresh-sign-library" class="nav-btn" type="button">Refresh library</button>
@@ -199,7 +200,14 @@
           <div id="speech-transcript" class="speech-transcript" contenteditable="true" role="textbox" aria-label="Editable speech transcript" aria-multiline="true" aria-live="polite" spellcheck="true"></div>
           <section class="speech-sign-cues" aria-labelledby="speech-sign-cues-title">
             <h4 id="speech-sign-cues-title">Available sign cues</h4>
-            <p class="speech-sign-cues-note">Reviewed hand-pose and movement references from your selected sign-language library. These are visual cues, not a complete sign-language translation.</p>
+            <p class="speech-sign-cues-note">Enter a phrase or use the microphone. Sign Talk AI finds exact matching reviewed references and your own trained signs. It does not claim to translate full sentences.</p>
+            <div class="sign-cue-quick-test">
+              <label for="sign-cue-test-text">Try sign cues with typed text</label>
+              <div class="sign-cue-quick-test-row">
+                <input id="sign-cue-test-text" type="text" maxlength="240" placeholder="Try: hello, thank you…" />
+                <button id="sign-cue-test-button" class="nav-btn" type="button">Find cues</button>
+              </div>
+            </div>
             <div id="speech-sign-cues-list" aria-live="polite"></div>
           </section>
           <p class="speech-privacy-hint">The app does not save microphone recordings. Browser speech recognition may be processed by your browser's speech service.</p>
