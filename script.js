@@ -163,6 +163,32 @@ function speak(text) {
 
 window.speakSignTalkText = speak;
 
+const speechTestButton = document.getElementById("speech-test-button");
+if (speechTestButton) {
+  speechTestButton.addEventListener("click", () => {
+    const testStatus = document.getElementById("speech-test-status");
+    if (!isAudioEnabled) {
+      if (testStatus) testStatus.textContent = "Spoken output is currently off. Enable it above and save your settings first.";
+      return;
+    }
+    if (testStatus) testStatus.textContent = "Playing a short voice test…";
+    speak("Hello! Your Sign Talk AI voice is working.");
+    if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== "function") {
+      if (testStatus) testStatus.textContent = "This browser does not support speech output.";
+      return;
+    }
+    const outputStatus = document.getElementById("speech-output-status");
+    const checkPlayback = () => {
+      if (testStatus && outputStatus?.textContent?.includes("failed")) {
+        testStatus.textContent = outputStatus.textContent;
+      } else if (testStatus && outputStatus?.textContent?.includes("successfully")) {
+        testStatus.textContent = "Voice test completed. Did you hear the sample?";
+      }
+    };
+    window.setTimeout(checkPlayback, 1800);
+  });
+}
+
 if (speakEditedButton) {
   speakEditedButton.addEventListener("click", () => {
     const text = mainSentenceElement?.textContent?.trim() || "";
