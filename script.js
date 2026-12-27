@@ -95,17 +95,26 @@ if (speechLanguageControl) {
   });
 }
 
+let speechRequestId = 0;
+
 function speak(text) {
   const cleanText = String(text || "").trim();
-  if (!isAudioEnabled || !cleanText) return;
-  const engine = window.speechSynthesis;
   const outputStatus = document.getElementById("speech-output-status");
+  if (!cleanText) {
+    if (outputStatus) outputStatus.textContent = "Enter or recognize some text before playing speech.";
+    return;
+  }
+  if (!isAudioEnabled) {
+    if (outputStatus) outputStatus.textContent = "Turn on spoken output in Account Settings or tap Audio: ON first.";
+    return;
+  }
+  const engine = window.speechSynthesis;
   if (!engine || typeof window.SpeechSynthesisUtterance !== "function") {
-    if (outputStatus) outputStatus.textContent = "Spoken output is not supported by this browser.";
+    if (outputStatus) outputStatus.textContent = "Speech synthesis is unavailable in this browser. Try Chrome or enable text-to-speech on your device.";
     return;
   }
 
-  // Replace stale speech instead of silently ignoring the next recognized phrase.
+  const requestId = ++speechRequestId;
   engine.cancel();
   isSpeaking = false;
   const utterance = new window.SpeechSynthesisUtterance(cleanText);
@@ -119,19 +128,37 @@ function speak(text) {
     voices.find((voice) => voice.lang?.toLowerCase().startsWith(languagePrefix + "-"));
   if (matchingVoice) utterance.voice = matchingVoice;
 
-  isSpeaking = true;
-  if (outputStatus) outputStatus.textContent = "Speaking…";
+  utterance.onstart = () => {
+    if (requestId !== speechRequestId) return;
+    isSpeaking = true;
+    if (outputStatus) outputStatus.textContent = "Voice is playing…";
+  };
   utterance.onend = () => {
+    if (requestId !== speechRequestId) return;
     isSpeaking = false;
-    if (outputStatus && isAudioEnabled) outputStatus.textContent = "Spoken output is ready.";
+    if (outputStatus && isAudioEnabled) outputStatus.textContent = "Speech finished successfully.";
   };
   utterance.onerror = (event) => {
+    if (requestId !== speechRequestId) return;
     isSpeaking = false;
-    if (outputStatus) outputStatus.textContent = "Browser speech output failed" +
-      (event?.error ? ": " + event.error : ".") + " Check your device volume and available voices.";
+    if (outputStatus) outputStatus.textContent = "Speech playback failed" +
+      (event?.error ? " (" + event.error + ")" : "") +
+      ". Check media volume and Android Text-to-speech voice installation.";
   };
+
+  if (outputStatus) outputStatus.textContent = "Preparing voice…";
+  // Chrome on Android can drop a new utterance if speak() follows cancel() immediately.
   engine.resume?.();
-  engine.speak(utterance);
+  window.setTimeout(() => {
+    if (requestId !== speechRequestId || !isAudioEnabled) return;
+    try {
+      engine.resume?.();
+      engine.speak(utterance);
+    } catch (error) {
+      isSpeaking = false;
+      if (outputStatus) outputStatus.textContent = "Could not start speech playback: " + (error?.message || "unknown error");
+    }
+  }, 120);
 }
 
 window.speakSignTalkText = speak;
