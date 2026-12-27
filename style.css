@@ -1608,8 +1608,8 @@ body.authenticated .viewport {
 }
 body.authenticated .workspace-toolbar {
   display: grid !important;
-  grid-template-columns: auto minmax(0,1fr) auto !important;
-  grid-template-areas: "brand selector actions" !important;
+  grid-template-columns: auto minmax(70px,auto) minmax(220px,1fr) auto !important;
+  grid-template-areas: "brand label selector actions" !important;
   align-items: center !important;
   gap: 12px 18px !important;
   padding: 13px 16px !important;
@@ -1618,13 +1618,13 @@ body.authenticated .workspace-toolbar {
   background: rgba(17,31,50,.96) !important;
 }
 body.authenticated .workspace-brand { grid-area: brand !important; }
-body.authenticated .workspace-mode-label { grid-area: selector !important; margin: 0 0 5px !important; }
+body.authenticated .workspace-mode-label { grid-area: label !important; margin: 0 !important; }
 body.authenticated #workspace-mode {
   grid-area: selector !important;
-  align-self: end !important;
+  align-self: center !important;
   width: 100% !important;
   min-width: 0 !important;
-  margin-top: 18px !important;
+  margin: 0 !important;
 }
 body.authenticated .workspace-toolbar-actions { grid-area: actions !important; }
 body.authenticated .workspace-toolbar #speech-output-status {
