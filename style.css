@@ -1800,3 +1800,66 @@ body.authenticated .workspace-toolbar select:focus-visible {
     margin: 0 0 10px !important;
   }
 }
+
+
+/* Sign cue testing and sign-library demonstrations */
+.sign-cue-quick-test {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid rgba(148,163,184,.18);
+  border-radius: 12px;
+  background: rgba(15,23,42,.38);
+}
+.sign-cue-quick-test-row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 9px;
+}
+.sign-cue-quick-test-row input {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid rgba(148,163,184,.28);
+  border-radius: 9px;
+  background: rgba(2,6,23,.55);
+  color: inherit;
+}
+.sign-library-intro { max-width: 720px; line-height: 1.6; color: var(--muted, #aab7c8); }
+.sign-library-item {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 180px;
+  gap: 8px 16px;
+  align-items: start;
+  padding: 16px;
+  margin: 12px 0;
+  border: 1px solid rgba(148,163,184,.18);
+  border-radius: 13px;
+  background: rgba(15,23,42,.35);
+}
+.sign-library-item strong { grid-column: 1; }
+.sign-library-item p { grid-column: 1; margin: 0; line-height: 1.55; }
+.sign-library-preview {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  width: 180px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border: 1px solid rgba(148,163,184,.16);
+  border-radius: 10px;
+  background: #07111f;
+}
+.sign-library-preview-label, .sign-library-meta {
+  grid-column: 1;
+  color: var(--muted, #aab7c8);
+  font-size: 12px;
+}
+@media (max-width: 560px) {
+  .sign-cue-quick-test-row { grid-template-columns: 1fr; }
+  .sign-cue-quick-test-row button { width: 100%; }
+  .sign-library-item { grid-template-columns: minmax(0,1fr) 112px; gap: 8px 10px; padding: 12px; }
+  .sign-library-preview { width: 112px; grid-column: 2; grid-row: 1 / span 3; }
+}
